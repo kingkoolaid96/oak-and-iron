@@ -1,0 +1,59 @@
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+import main
+
+
+class LauncherTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.engine = Path(self.tmp.name) / "engine"
+        self.worlds = self.engine / "worlds"
+        self.worlds.mkdir(parents=True)
+        self.config = self.engine / "minetest.conf"
+        self.exe = self.engine / "bin" / "luanti"
+        (self.engine / "games" / main.GAME_ID).mkdir(parents=True)
+        (self.engine / "games" / main.GAME_ID / "game.conf").touch()
+        self.patches = patch.multiple(main, ENGINE=self.engine, WORLD_ROOT=self.worlds, CONFIG=self.config)
+        self.patches.start()
+        self.addCleanup(self.patches.stop)
+
+    def test_world_validation(self):
+        self.assertEqual(main.world_path("My World"), self.worlds / "My World")
+        for value in ("../escape", "/tmp", "CON", "", "a/b", "-option"):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                main.world_path(value)
+
+    def test_existing_world_game_id(self):
+        world = self.worlds / "Old"
+        world.mkdir()
+        (world / "world.mt").write_text("gameid = voxelibre\n",encoding="utf-8")
+        with self.assertRaises(ValueError):
+            main.world_path("Old")
+        (world / "world.mt").write_text("gameid = oak_and_iron\n",encoding="utf-8")
+        self.assertEqual(main.world_path("Old"),world)
+
+    def test_endpoint(self):
+        self.assertEqual(main.endpoint("example.org","30000","Player_1"),("example.org","30000","Player_1"))
+        self.assertEqual(main.endpoint("::1","1","Player"),("::1","1","Player"))
+        for host,port,name in (("https://example.org","30000","Player"),("host","0","Player"),
+                               ("host","65536","Player"),("host","30000","bad name"),("--go","30000","Player")):
+            with self.subTest(host=host,port=port,name=name), self.assertRaises(ValueError):
+                main.endpoint(host,port,name)
+
+    def test_commands(self):
+        with patch.object(main,"executable",return_value=self.exe):
+            solo = main.command("solo",world="My World")
+            self.assertIn("--go",solo)
+            self.assertEqual(solo[solo.index("--world")+1],str(self.worlds/"My World"))
+            self.assertIn(main.GAME_ID,solo)
+            join = main.command("join",host="localhost",player="Player",password_file=Path("private"))
+            self.assertIn("--password-file",join)
+            self.assertNotIn("--password",join)
+            self.assertEqual(join[join.index("--address")+1],"localhost")
+
+
+if __name__ == "__main__":
+    unittest.main()
