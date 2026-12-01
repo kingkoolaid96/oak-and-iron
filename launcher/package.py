@@ -45,7 +45,21 @@ def digest(path):
     return h.hexdigest()
 
 
-def build(engine, source, out, engine_version):
+def copy_additional_sources(target, sources):
+    records=[]
+    for source in sources:
+        source=Path(source).resolve()
+        if not source.is_file():
+            raise ValueError("Additional source archive is missing: "+str(source))
+        destination=target/source.name
+        if destination.exists():
+            raise FileExistsError("Source archive already exists: "+str(destination))
+        shutil.copy2(source,destination)
+        records.append({"filename":source.name,"sha256":digest(destination)})
+    return records
+
+
+def build(engine, source, out, engine_version, additional_sources=()):
     engine, source, out = (p.resolve() for p in (engine,source,out))
     archive_suffix = ".zip" if os.name == "nt" else ".tar.gz"
     if out.exists() or Path(str(out)+archive_suffix).exists():
@@ -89,11 +103,12 @@ def build(engine, source, out, engine_version):
         notices=staging/"sources"
         notices.mkdir()
         shutil.copy2(source,notices/("luanti-"+source.name))
+        additional_source_records=copy_additional_sources(notices,additional_sources)
         # Include the exact game's source, including launcher and inherited notices.
         subprocess.run(["git","-C",str(GAME),"archive","--format=zip","--output="+str(notices/"oak-and-iron-source.zip"),"HEAD"],check=True)
         shutil.copy2(HERE/"README.md",staging/"README.md")
         commit=subprocess.check_output(["git","-C",str(GAME),"rev-parse","HEAD"],text=True).strip()
-        (staging/"build-info.json").write_text(json.dumps({"engine_version":engine_version,"engine_source_sha256":digest(source),"game_commit":commit},indent=2)+"\n",encoding="utf-8")
+        (staging/"build-info.json").write_text(json.dumps({"engine_version":engine_version,"engine_source_sha256":digest(source),"additional_sources":additional_source_records,"game_commit":commit},indent=2)+"\n",encoding="utf-8")
         # Do not ship test-created logs or configuration.
         for name in ("debug.txt","minetest.conf"):
             (bundled/name).unlink(missing_ok=True)
@@ -106,10 +121,11 @@ def build(engine, source, out, engine_version):
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--engine",type=Path,required=True,help="Clean extracted run-in-place engine directory")
-    parser.add_argument("--engine-source",type=Path,required=True,help="Exact corresponding source archive, including required third-party source")
+    parser.add_argument("--engine-source",type=Path,required=True,help="Exact corresponding Luanti source archive")
+    parser.add_argument("--additional-source",type=Path,action="append",default=[],help="Additional source archive for a bundled third-party runtime; may be repeated")
     parser.add_argument("--engine-version",required=True,help="Exact engine version or commit")
     parser.add_argument("--out",type=Path,required=True,help="New output directory, outside engine input")
     args=parser.parse_args()
     if subprocess.check_output(["git","-C",str(GAME),"status","--porcelain","--untracked-files=no"],text=True).strip():
         parser.error("Commit tracked changes before packaging so source and binaries match.")
-    build(args.engine,args.engine_source,args.out,args.engine_version)
+    build(args.engine,args.engine_source,args.out,args.engine_version,args.additional_source)
