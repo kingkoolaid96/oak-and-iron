@@ -1,6 +1,6 @@
 # Oak & Iron — Game Design
 
-Living design document. Last updated: 2026-11-30.
+Living design document. Last updated: 2026-12-01.
 
 This records agreed design decisions, not a list of implemented features. Tentative ideas and unresolved details are identified separately.
 
@@ -28,13 +28,13 @@ Avoid planned world wipes. Test updates before deployment, back up world and pla
 
 ## Skills
 
-The current list is exactly 15 skills. Prefer broad parent skills over niche skills. Do not add or merge skills without an explicit design decision.
+The current list is exactly 14 skills. Prefer broad parent skills over niche skills. Do not add or merge skills without an explicit design decision.
 
 | Gathering | Crafting | General |
 | --- | --- | --- |
 | Mining | Smithing | Scholar |
-| Forestry | Carpentry | Construction |
-| Foraging | Masonry | Cooking |
+| Forestry | Carpentry | Cooking |
+| Foraging | Masonry | |
 | Fishing | Tailoring | |
 | Farming | Leatherworking | |
 | Animal Husbandry | Butchering | |
@@ -51,17 +51,28 @@ The current list is exactly 15 skills. Prefer broad parent skills over niche ski
 
 ### Skill scope
 
-- Smithing encompasses metal tool, weapon and armor craftsmanship.
-- Carpentry encompasses woodworking, bowmaking, fletching and shipbuilding.
-- Masonry encompasses stonecutting.
+- Smithing encompasses metal tool, weapon and armor craftsmanship, including structural fittings.
+- Carpentry encompasses woodworking, bowmaking, fletching, wooden buildings, furniture, carts, wagons and shipbuilding.
+- Masonry encompasses stonecutting, stone buildings, foundations, brickwork and fortifications.
+- Construction is a gameplay activity, not a separate skill; wooden and stone construction use Carpentry and Masonry respectively.
 - Farming includes herbal cultivation.
 - Animal Husbandry includes taming, breeding and animal care; it remains separate from Farming.
-- Scholar handles maps, books, almanacs and recipes, with additional functions TBD. Enchanting is a promising possible function. Foraging is its primary gathering counterpart, with other materials supplied as needed.
+- Scholar focuses primarily on enchanting, alongside maps, books, almanacs and recipes. Enchanting should fit the low-fantasy setting; exact mechanics are TBD. Foraging is its primary gathering counterpart, with other materials supplied as needed.
 - Hunting, sailing and lockpicking are activities, not separate skills.
 
-## Craftsmanship and shipbuilding
+## Craftsmanship and construction
 
 Item quality, material quality and item improvement are planned systems. Exact formulas and quality ranges are TBD.
+
+### Housing and vehicles
+
+- Proper housing should be more attractive and useful than makeshift shelters built by stacking ordinary blocks. Retain basic voxel block placement.
+- Use modular structural framing and progressive assembly to allow creative layouts within a controlled building process. Wooden and stone components use Carpentry and Masonry respectively.
+- Houses, carts, wagons and vessels do not require craftable blueprint items. A construction layout or frame is a building interface, not a Scholar-produced prerequisite.
+- Relevant skill, material quality and tool quality should influence available components and finished quality. Exact building rules and housing benefits are TBD.
+- Preserve the existing rule against automatic building decay.
+
+### Shipbuilding
 
 Shipbuilding is part of Carpentry. Its depth comes from physically watching a project take shape, not complicated engineering interfaces.
 
@@ -113,7 +124,7 @@ Shipbuilding is part of Carpentry. Its depth comes from physically watching a pr
 ## Other future considerations
 
 - A native character selection system allowing multiple independent characters under one account. Separate Luanti accounts are sufficient initially.
-- Restrained magic and supernatural content; enchanting under Scholar is under consideration.
+- Restrained magic and supernatural content; detailed enchanting mechanics under Scholar are TBD.
 - Reevaluate inherited achievements, experience, redstone and other Minecraft-inspired mechanics after the initial sandbox cleanup.
 - Economy, settlements, additional crafting depth and other gameplay details will be developed as the game evolves.
 
