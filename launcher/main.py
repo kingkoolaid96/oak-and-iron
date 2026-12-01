@@ -4,13 +4,17 @@ import ipaddress
 import json
 import os
 import re
+import signal
+import socket
 import subprocess
 import sys
 import tempfile
+import time
 import tkinter as tk
 from tkinter import ttk, messagebox
 
 GAME_ID = "oak_and_iron"
+MAPGENS = ("v7", "valleys", "carpathian", "v5", "flat", "fractal", "singlenode", "v6")
 ROOT = Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
 ENGINE = ROOT / "engine"
 WORLD_ROOT = ENGINE / "worlds"
@@ -48,6 +52,65 @@ def world_path(name):
             if game != GAME_ID:
                 raise ValueError("This world belongs to a different game. Do not migrate it without a backup.")
     return path
+
+
+def list_worlds():
+    """Return recognized Oak & Iron worlds from disk, sorted for display."""
+    if not WORLD_ROOT.is_dir():
+        return []
+    found = []
+    root = WORLD_ROOT.resolve()
+    for path in WORLD_ROOT.iterdir():
+        if path.is_symlink() or not path.is_dir():
+            continue
+        try:
+            if path.resolve().parent != root:
+                continue
+            meta = path / "world.mt"
+            if not meta.is_file():
+                continue
+            settings = {}
+            for line in meta.read_text(encoding="utf-8").splitlines():
+                if "=" in line and not line.lstrip().startswith("#"):
+                    key, value = line.split("=", 1)
+                    settings[key.strip()] = value.strip()
+            if settings.get("gameid") == GAME_ID:
+                found.append(path.name)
+        except (OSError, UnicodeError):
+            continue
+    return sorted(found, key=str.casefold)
+
+
+def world_creation_config(base_config, seed, mapgen):
+    """Build an isolated config for initializing one new world."""
+    if mapgen not in MAPGENS:
+        raise ValueError("Choose a supported map generation type.")
+    seed = seed.strip()
+    if len(seed) > 64 or (seed and not re.fullmatch(r"[A-Za-z0-9 _-]+", seed)):
+        raise ValueError("Seed: leave blank for random, or use up to 64 letters, digits, spaces, underscores or hyphens.")
+    base_config = base_config or ""
+    separator = "" if not base_config else ("\n" if base_config.endswith("\n") else "\n\n")
+    settings = (
+        "mg_name = " + mapgen + "\n"
+        + ("fixed_map_seed = " + seed if seed else "fixed_map_seed =") + "\n"
+        "bind_address = 127.0.0.1\n"
+        "server_announce = false\n"
+    )
+    return base_config + separator + settings
+
+
+def world_creation_command(name, config_file, port):
+    world = world_path(name)
+    if world.exists():
+        raise ValueError("A world with that name already exists.")
+    if not isinstance(port, int) or not 1 <= port <= 65535:
+        raise ValueError("World creation requires a valid local UDP port.")
+    if not (ENGINE / "games" / GAME_ID / "game.conf").is_file():
+        raise FileNotFoundError("Oak & Iron game files are missing from the package.")
+    return [
+        str(executable()), "--server", "--config", str(config_file),
+        "--gameid", GAME_ID, "--world", str(world), "--port", str(port),
+    ]
 
 
 def endpoint(host, port, player):
@@ -118,6 +181,7 @@ class Launcher(tk.Tk):
         self.configure(bg=BG)
         self.protocol("WM_DELETE_WINDOW", self.close)
         self.child = None
+        self.creation_job = None
         self.secret = None
         prefs = load_prefs()
         def pref(key, default):
@@ -146,13 +210,22 @@ class Launcher(tk.Tk):
         solo, multi, tools = [ttk.Frame(tabs, padding=18) for _ in range(3)]
         for tab, title in ((solo,"Singleplayer"), (multi,"Multiplayer"), (tools,"Tools")):
             tabs.add(tab, text=title)
-        ttk.Label(solo, text="Choose or create a local world").pack(anchor="w")
-        worlds = sorted(p.name for p in WORLD_ROOT.glob("*") if p.is_dir() and (p/"world.mt").is_file())
-        ttk.Combobox(solo, textvariable=self.world, values=worlds).pack(fill="x", pady=10)
+        ttk.Label(solo, text="Your worlds").pack(anchor="w")
         self.buttons = []
-        self.add_button(solo, "Play world", lambda: self.launch("solo"))
-        ttk.Label(solo, text="A new name creates a new world. Existing worlds are never deleted.",
-                  wraplength=480).pack(anchor="w", pady=15)
+        world_area = ttk.Frame(solo)
+        world_area.pack(fill="both", expand=True, pady=(8, 5))
+        self.world_canvas = tk.Canvas(world_area, bg=PANEL, bd=0, highlightthickness=0)
+        world_scroll = ttk.Scrollbar(world_area, orient="vertical", command=self.world_canvas.yview)
+        self.world_canvas.configure(yscrollcommand=world_scroll.set)
+        self.world_canvas.pack(side="left", fill="both", expand=True)
+        world_scroll.pack(side="right", fill="y")
+        self.world_list = ttk.Frame(self.world_canvas)
+        self.world_list_window = self.world_canvas.create_window((0, 0), window=self.world_list, anchor="nw")
+        self.world_list.bind("<Configure>", self.update_world_scrollregion)
+        self.world_canvas.bind("<Configure>", lambda event: self.world_canvas.itemconfigure(self.world_list_window, width=event.width))
+        self.world_play_buttons = []
+        self.create_button = self.add_button(solo, "Create a world", self.open_create_world)
+        self.refresh_worlds()
         for label, variable, secret in (("Server address",self.host,False),("UDP port",self.port,False),
                                        ("Player name",self.player,False),("Password (optional)",self.password,True)):
             row = ttk.Frame(multi)
@@ -172,6 +245,198 @@ class Launcher(tk.Tk):
         b = ttk.Button(parent,text=label,command=callback)
         b.pack(fill="x",pady=8)
         self.buttons.append(b)
+        return b
+
+    def update_world_scrollregion(self, _event=None):
+        self.world_canvas.configure(scrollregion=self.world_canvas.bbox("all"))
+
+    def refresh_worlds(self):
+        for button in self.world_play_buttons:
+            if button in self.buttons:
+                self.buttons.remove(button)
+            button.destroy()
+        self.world_play_buttons.clear()
+        for child in self.world_list.winfo_children():
+            child.destroy()
+        worlds = list_worlds()
+        if not worlds:
+            ttk.Label(self.world_list, text="No worlds yet. Create one to get started.").pack(anchor="w", padx=8, pady=8)
+        for name in worlds:
+            button = self.add_button(
+                self.world_list, f"Play  •  {name}",
+                lambda world=name: self.launch("solo", world_name=world),
+            )
+            self.world_play_buttons.append(button)
+        self.update_world_scrollregion()
+
+    def open_create_world(self):
+        if self.child is not None or self.creation_job is not None:
+            return
+        dialog = tk.Toplevel(self)
+        dialog.title("Create a world")
+        dialog.transient(self)
+        dialog.resizable(False, False)
+        form = ttk.Frame(dialog, padding=18)
+        form.pack(fill="both", expand=True)
+        name = tk.StringVar()
+        seed = tk.StringVar()
+        mapgen = tk.StringVar(value="v7")
+        ttk.Label(form, text="World name").grid(row=0, column=0, sticky="w", pady=5)
+        name_entry = ttk.Entry(form, textvariable=name, width=34)
+        name_entry.grid(row=0, column=1, sticky="ew", pady=5)
+        ttk.Label(form, text="Seed (optional)").grid(row=1, column=0, sticky="w", pady=5)
+        ttk.Entry(form, textvariable=seed, width=34).grid(row=1, column=1, sticky="ew", pady=5)
+        ttk.Label(form, text="Leave blank for a random seed.").grid(row=2, column=1, sticky="w", pady=(0, 8))
+        ttk.Label(form, text="Map generation").grid(row=3, column=0, sticky="w", pady=5)
+        ttk.Combobox(form, textvariable=mapgen, values=MAPGENS, state="readonly", width=31).grid(
+            row=3, column=1, sticky="ew", pady=5
+        )
+        form.columnconfigure(1, weight=1)
+
+        def submit():
+            try:
+                self.start_world_creation(name.get(), seed.get(), mapgen.get(), dialog)
+            except (OSError, ValueError) as error:
+                messagebox.showerror("Could not create world", str(error), parent=dialog)
+                name_entry.focus_set()
+
+        ttk.Button(form, text="Create", command=submit).grid(row=4, column=1, sticky="e", pady=(12, 0))
+        dialog.bind("<Return>", lambda _event: submit())
+        dialog.grab_set()
+        name_entry.focus_set()
+
+    def start_world_creation(self, name, seed, mapgen, dialog):
+        world = world_path(name)
+        if world.exists():
+            raise ValueError("A world with that name already exists.")
+        base_config = CONFIG.read_text(encoding="utf-8") if CONFIG.is_file() else ""
+        config_text = world_creation_config(base_config, seed, mapgen)
+        WORLD_ROOT.mkdir(parents=True, exist_ok=True)
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+            probe.bind(("127.0.0.1", 0))
+            port = probe.getsockname()[1]
+        tempdir = tempfile.TemporaryDirectory(prefix="oak-iron-world-create-")
+        log_stream = None
+        try:
+            config_path = Path(tempdir.name) / "creation.conf"
+            config_path.write_text(config_text, encoding="utf-8")
+            log_path = Path(tempdir.name) / "engine.log"
+            args = world_creation_command(name, config_path, port)
+            log_stream = log_path.open("wb")
+            process_options = {"cwd": ENGINE, "stdout": log_stream, "stderr": subprocess.STDOUT}
+            if os.name == "nt":
+                process_options["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
+            else:
+                process_options["start_new_session"] = True
+            process = subprocess.Popen(args, **process_options)
+        except Exception:
+            if log_stream is not None:
+                log_stream.close()
+            tempdir.cleanup()
+            raise
+        self.creation_job = {
+            "process": process,
+            "tempdir": tempdir,
+            "log_stream": log_stream,
+            "log_path": log_path,
+            "name": name.strip(),
+            "ready": False,
+            "error": None,
+            "stage": "starting",
+            "deadline": time.monotonic() + 60,
+        }
+        dialog.destroy()
+        self.status.set("Creating the world. This can take a minute; it will not launch automatically.")
+        self.set_buttons_enabled(False)
+
+    def request_creation_stop(self, job):
+        process = job["process"]
+        try:
+            if os.name == "nt":
+                process.send_signal(signal.CTRL_BREAK_EVENT)
+            else:
+                process.send_signal(signal.SIGINT)
+        except (OSError, ValueError):
+            try:
+                process.terminate()
+            except OSError:
+                pass
+
+    def finish_world_creation(self, job, success):
+        try:
+            job["log_stream"].close()
+        except OSError:
+            pass
+        try:
+            with job["log_path"].open("rb") as log:
+                log.seek(max(0, job["log_path"].stat().st_size - 8192))
+                log_tail = log.read().decode("utf-8", errors="replace").splitlines()[-16:]
+        except OSError:
+            log_tail = []
+        name = job["name"]
+        error = job["error"] or "The engine did not finish initializing the new world."
+        job["tempdir"].cleanup()
+        self.creation_job = None
+        self.refresh_worlds()
+        self.set_buttons_enabled(True)
+        if success:
+            self.world.set(name)
+            self.status.set(f'World "{name}" created. Choose its Play button when you are ready.')
+        else:
+            self.status.set("World creation failed. See the error for engine details.")
+            details = error + ("\n\n" + "\n".join(log_tail) if log_tail else "")
+            messagebox.showerror("World creation failed", details, parent=self)
+
+    def poll_world_creation(self):
+        job = self.creation_job
+        if job is None:
+            return
+        process = job["process"]
+        now = time.monotonic()
+        try:
+            with job["log_path"].open("rb") as log:
+                log.seek(max(0, job["log_path"].stat().st_size - 16384))
+                output = log.read().decode("utf-8", errors="replace")
+        except OSError:
+            output = ""
+        if job["stage"] == "starting":
+            if 'Server for gameid="oak_and_iron" listening' in output:
+                job["ready"] = True
+                job["stage"] = "stopping"
+                job["stop_time"] = now
+                self.request_creation_stop(job)
+            elif process.poll() is not None:
+                job["error"] = f"Engine exited before the world was ready (code {process.returncode})."
+                self.finish_world_creation(job, False)
+            elif now >= job["deadline"]:
+                job["error"] = "Timed out while waiting for the engine to initialize the world."
+                job["stage"] = "stopping"
+                job["stop_time"] = now
+                self.request_creation_stop(job)
+        elif job["stage"] == "stopping":
+            if process.poll() is not None:
+                success = job["ready"] and process.returncode == 0 and job["name"] in list_worlds()
+                if not success and not job["error"]:
+                    job["error"] = f"Engine exited during world creation (code {process.returncode})."
+                self.finish_world_creation(job, success)
+            elif now - job["stop_time"] >= 15:
+                job["error"] = job["error"] or "The engine did not stop after initialization."
+                job["stage"] = "terminating"
+                job["stop_time"] = now
+                process.terminate()
+        elif job["stage"] == "terminating":
+            if process.poll() is not None:
+                self.finish_world_creation(job, False)
+            elif now - job["stop_time"] >= 5:
+                process.kill()
+                job["stage"] = "killed"
+        elif job["stage"] == "killed" and process.poll() is not None:
+            self.finish_world_creation(job, False)
+
+    def set_buttons_enabled(self, enabled):
+        state = "!disabled" if enabled else "disabled"
+        for button in self.buttons:
+            button.state([state])
 
     def open_data(self):
         try:
@@ -184,11 +449,14 @@ class Launcher(tk.Tk):
         except OSError as e:
             messagebox.showerror("Oak & Iron",str(e),parent=self)
 
-    def launch(self, mode):
-        if self.child is not None:
+    def launch(self, mode, world_name=None):
+        if self.child is not None or self.creation_job is not None:
             return
         try:
-            args = command(mode,self.world.get(),self.host.get(),self.port.get(),self.player.get())
+            target_world = world_name if world_name is not None else self.world.get()
+            args = command(mode,target_world,self.host.get(),self.port.get(),self.player.get())
+            if mode == "solo":
+                self.world.set(target_world)
             if mode == "join" and self.password.get():
                 # Luanti reads the first line. Never expose a password as a command-line argument.
                 self.secret = tempfile.TemporaryDirectory(prefix="oak-iron-auth-")
@@ -204,8 +472,7 @@ class Launcher(tk.Tk):
             # Preserve the engine's native log, and avoid running commands through a shell.
             self.child = subprocess.Popen(args,cwd=ENGINE)
             self.status.set("Oak & Iron is running. Exit the game normally to return.")
-            for b in self.buttons:
-                b.state(["disabled"])
+            self.set_buttons_enabled(False)
         except (OSError, ValueError) as e:
             self.password.set("")
             self.cleanup()
@@ -220,16 +487,19 @@ class Launcher(tk.Tk):
             self.secret = None
 
     def poll(self):
+        self.poll_world_creation()
         if self.child is not None and self.child.poll() is not None:
             result = self.child.returncode
             self.child = None
             self.status.set("Ready to play" if result == 0 else f"Game exited ({result}). See engine/debug.txt.")
             self.cleanup()
-            for b in self.buttons:
-                b.state(["!disabled"])
+            self.set_buttons_enabled(True)
         self.after(300,self.poll)
 
     def close(self):
+        if self.creation_job is not None:
+            messagebox.showinfo("Oak & Iron","Wait for world creation to finish before closing the launcher.",parent=self)
+            return
         if self.child is not None and self.child.poll() is None:
             messagebox.showinfo("Oak & Iron","Exit the game normally before closing the launcher.",parent=self)
             return
