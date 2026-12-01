@@ -1,13 +1,15 @@
 local S = core.get_translator("vl_announcements")
 
 vl_announcements.register_provider({
-	id = "oak_and_iron",
+	-- Historical provider ID is part of the public mod API and player metadata.
+	-- Display branding and release IDs are independent of it.
+	id = "voxelibre",
 	name = "Oak & Iron",
 	icon = "oak_and_iron_icon.png",
 	order = 0,
 })
 
-vl_announcements.register_announcement("oak_and_iron", {
+vl_announcements.register_announcement("voxelibre", {
 	id = "0.0.1",
 	version = "0.0.1",
 	title = S("A New Beginning"),

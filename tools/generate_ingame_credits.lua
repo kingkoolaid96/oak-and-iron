@@ -1,10 +1,13 @@
 #! /usr/bin/env lua
 -- Script to automatically generate mods/HUD/mcl_credits/people.lua from CREDITS.md
--- Run from MCL2 root folder
+-- Run from the Oak & Iron project root
 
 local colors = {
 	["Creator of MineClone"] = "0x0A9400",
 	["Creator of VoxeLibre"] = "0xFBF837",
+	["Oak & Iron development"] = "0xFF51D5",
+	["Upstream VoxeLibre maintainer"] = "0xFFFFFF",
+	["Upstream VoxeLibre previous maintainers"] = "0xFFFFFF",
 	["Maintainers"] = "0xFF51D5",
 	["Developers"] = "0xF84355",
 	["Past Developers"] = "0xF84355",
@@ -37,10 +40,10 @@ for line in from:lines() do
 			to:write("\t}},\n")
 		end
 		local title = line:sub(4, #line)
-		to:write("\t{S(\"" .. title .. "\"), " .. (colors[title] or "0xFFFFFF") .. ", {\n")
+		to:write("\t{S(" .. string.format("%q", title) .. "), " .. (colors[title] or "0xFFFFFF") .. ", {\n")
 		started_block = true
 	elseif line:find("*") == 1 then
-		to:write("\t\t\"" .. line:sub(3, #line) .. "\",\n")
+		to:write("\t\t" .. string.format("%q", line:sub(3, #line)) .. ",\n")
 	end
 end
 

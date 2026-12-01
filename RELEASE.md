@@ -1,148 +1,16 @@
-## Standard Release
+# Oak & Iron release process
 
-### Before releasing
+## Prepare
 
-Make sure all PRs in the release milestone are merged and you are working on a clean branch based on the master branch, up-to-date with the one on the repo.
+1. Create a release branch from current `master`. Ensure the intended changes are reviewed and tested with a pinned compatible Luanti version.
+2. Update the public `version` in `game.conf` using Oak & Iron's own version series, beginning with 0.0.1. Do not change `mapgen_version` merely because the public version changes. Map-generator compatibility changes require a separate reviewed migration and tests.
+3. Update `CREDITS.md` while preserving upstream attribution. Run `lua tools/generate_ingame_credits.lua` from the project root and review the generated changes.
+4. Add Oak & Iron release notes in `releasenotes/` (for example `0_0_1-a-new-beginning.md`). Add the corresponding announcement in `mods/HUD/vl_announcements/oak_and_iron.lua`; retain the stable internal announcement provider ID and register the newest announcement first.
+5. Run the relevant regression tests, including [rebrand validation](docs/REBRAND_VALIDATION.md). Verify license and source obligations for the game and all bundled components.
+6. Review and merge via pull request after tests pass. Tag the approved commit (for example `0.0.1`) and publish only verified artifacts and their checksums, source archives and notices through the Oak & Iron repository.
 
-### Release process
+## Hotfixes
 
-1. Update CREDITS.md
-2. Update version in game.conf
-3. Run the script:
-```
-lua tools/generate_ingame_credits.lua
-```
-4. Make a commit for the above:
-```
-git add CREDITS.md
-git add mods/HUD/mcl_credits/people.lua
-git add game.conf
-git commit -m "Updated release credits and set version for v0.87"
-```
-5. Add release notes to the `releasenotes` folder, named like
-```
-0_87-the_prismatic_release.md
-```
-and an announcement to the `mods/HUD/vl_announcements/oak_and_iron.lua` file
-6. Make a commit for the release notes:
-Both *.md file and in-game announcements
-```
-git add releasenotes/0_87-the_prismatic_release.md
-git add mods/HUD/vl_announcements
-git commit -m "Add release notes for v0.87"
-```
-7. **Tag and push to the tag:**
-```
-git tag 0.87.0
-git push origin 0.87.0
-```
-8. Update version in game.conf to the next version with -SNAPSHOT suffix:
-```
-git commit -m "Post-release set version 0.88.0-SNAPSHOT"
-```
-9. Push the above to a new branch, and make the release PR. Merge to finalize release process.
+Start from the latest suitable release or master commit, apply only the necessary fix, increment the public patch version, and repeat the same review, regression, and packaging checks. Preserve map-generator compatibility unless the fix explicitly requires a tested change.
 
-### Publishing
-
-Publish the tagged Oak & Iron source and release notes through the project's own GitHub repository. If Oak & Iron is later listed on a package platform, verify that the listing points to this repository before publishing there.
-
-### After releasing
-
-...inform people.
-
-* Publish the release notes through Oak & Iron-controlled project channels.
-
-
-## Hotfix Release
-
-### Before releasing
-
-First, determine if the current state of the master branch is fine for the Hotfix.
-In general, Hotfixes shouldn't contain new features to minimize the risk of regressions.
-
-* If it hasn't been long since the release, and the only PRs merged so far are bugfixes and/or documentation changes,
-it is certainly fine to use it as a base for the release.
-* If there are some features merged, but they are aimed at fixing/alleviating important issues with the last released version, it may still be fine.
-* If there are some simple QoL features merged that are irrelevant to the last release, it may still be fine to use it as a base for the Hotfix.
-* If there are major features or large overhauls merged, it *most probably* is **not** fine to use as a base for the Hotfix.
-
-If you decided that the current state of the master branch can be used as the Hotfix version, make sure that all the PRs merged since the last release
-are in the Hotfix milestone and you are working on a clean branch based on the master branch, up-to-date with the one on the repo.
-In this case, **skip** the following section.
-
-### Prepare release branch
-
-If you decided that the current state of the master branch shouldn't be used as the Hotfix version, you must prepare a release branch.
-
-1. Create release branch from the last release tag, push it:
-```
-git checkout -b release/0.89.4 0.89.3
-git push origin release/0.89.4
-```
-2. Cherry-pick the relevant commits from the master branch, or merge them from other (PR) branches.
-3. Make sure your local copy of the branch contains all the relevant changes, **do not rebase**.
-
-### Release process
-
-1. Update CREDITS.md if it is needed
-2. Update version in game.conf
-3. If you've changed CREDITS.md, run the script:
-```
-lua tools/generate_ingame_credits.lua
-```
-4. Make a commit for the above:
-```
-git add game.conf
-git commit -m "Set version for hotfix v0.87.1"
-```
-or, if credits got updated:
-```
-git add CREDITS.md
-git add mods/HUD/mcl_credits/people.lua
-git add game.conf
-git commit -m "Updated release credits and set version for hotfix v0.87.1"
-```
-5. Add a section in the last releasnotes, like this:
-```
-## 0.87.1 hotfix
-```
-and describe the changes there
-
-6. Make a commit for the releasenotes changes:
-```
-git add releasenotes/0_87-the_prismatic_release.md
-git commit -m "Update release notes for hotfix v0.87.1"
-```
-7. **Tag and push to the tag:**
-```
-git tag 0.87.1
-git push origin 0.87.1
-```
-8. If you are skipping some changes from the master branch (and thus are using a prepared branch from the previous section),
-push to the remote and skip the next two steps:
-```
-git push origin release/0.82.1
-```
-9. If you're releasing master branch, update version in game.conf to the next version with -SNAPSHOT suffix:
-```
-git commit -m "Post-hotfix reset version 0.88.0-SNAPSHOT"
-```
-10. If you're releasing master branch, push the above to a new branch, and make the release PR. Merge to finalize release process.
-
-11. Do the following if and only if you're releasing a prepared branch: cherry-pick the release notes commit onto a new branch,
-then push it and open a new PR to update the relase notes in master
-```
-git checkout -b notes/0.89.4 master
-git cherry-pick #insert relevant commit hash here
-git push origin notes/0.89.4
-```
-
-### Publishing
-
-Publish the tagged Oak & Iron source and release notes through the project's own GitHub repository. If Oak & Iron is later listed on a package platform, verify that the listing points to this repository before publishing there.
-
-### After releasing
-
-...inform people.
-
-* Publish the hotfix notes through Oak & Iron-controlled project channels.
+Upstream historical versions and release notes are not Oak & Iron releases. Do not publish to upstream channels or package listings.

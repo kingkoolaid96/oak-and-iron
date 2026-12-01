@@ -6,8 +6,14 @@ Oak & Iron is an early-development game for the [Luanti](https://www.luanti.org/
 
 1. Install and open Luanti.
 2. Download the Oak & Iron source archive from GitHub and extract it.
-3. Rename the extracted folder to `oak-and-iron`, then place it (the folder containing `game.conf`) in Luanti's `games` directory. If needed, consult Luanti's documentation for the location of its user data directory on your operating system.
+3. Rename the extracted folder to `oak_and_iron`, then place it (the folder containing `game.conf`) in Luanti's `games` directory. If needed, consult Luanti's documentation for the location of its user data directory on your operating system.
 4. Restart Luanti, open **Start Game**, select **Oak & Iron**, create a world, and start playing.
+
+### Game identity and existing worlds
+
+The stable internal game ID is `oak_and_iron` (underscores). The GitHub repository name uses hyphens, but the installed game directory and standalone launcher must use the internal ID. Luanti records that ID in each world's `world.mt`.
+
+For worlds already created under another ID, keep the original installation and world intact. Back up the entire world and test on a separate copy. Do not blindly edit `world.mt` or force an old world to load. Migration from `oak-and-iron`, VoxeLibre or MineClone IDs requires validation of the source version, mod set, map-generator metadata, and saved data; there is no supported automatic migration yet. New worlds should be created under `oak_and_iron`.
 
 ## How to play
 

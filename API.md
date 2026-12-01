@@ -4,7 +4,7 @@ Oak & Iron makes very extensive use of groups. Making sure your items and object
 Groups are explained in `GROUPS.md`.
 
 ## Mod naming convention
-Mods mods in Oak & Iron follow a simple naming convention: Mods with the prefix "`vl_`" and “`mcl_`” are specific to Oak & Iron (formerly known as MineClone2), although they may be based on an existing standalone. Mods which lack this prefix are *usually* verbatim copies of a standalone mod. Some modifications may still have been applied, but the APIs are held compatible.
+Oak & Iron inherits the `vl_` and `mcl_` namespaces from VoxeLibre and MineClone. Mods without these prefixes are often derived from standalone mods. Preserve existing mod names, registered item/entity IDs, dependency names, API symbols, settings keys and persisted metadata unless an intentional engineering change includes compatibility analysis and a tested migration. Public-facing branding is independent of these identifiers. Use `oak_and_iron` as the installed game ID.
 
 ## Adding items
 ### Special fields
@@ -47,7 +47,7 @@ A lot of things are possible by using one of the APIs in the mods. Many of them 
 ### Mobs
 * Mobs: `ENTITIES/mcl_mobs`
 
-Oak & Iron uses its own mobs framework, which is a fork of Mobs Redo [`mobs`] by TenPlus1.
+Oak & Iron inherits its mobs framework from VoxeLibre, which forked Mobs Redo [`mobs`] by TenPlus1.
 
 You can add your own mobs, spawn eggs and spawning rules with this mod.
 API documnetation is included in `ENTITIES/mcl_mobs/api.txt`.

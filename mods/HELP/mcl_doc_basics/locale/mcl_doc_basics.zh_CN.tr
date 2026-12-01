@@ -625,7 +625,7 @@ You can view your current position in the debug screen (open with [F5]).=你可�
 # MCL2 extensions
 # 扩展内容 MCL2
 Creative Mode=创造模式 
-Enabling Creative Mode in Oak & Iron applies the following changes:=在 Oak & Iron 中启用创造模式会产生以下变化：
+Enabling Creative Mode in Oak & Iron applies the following changes:=在沃克斯利布尔（Oak & Iron）中启用创造模式会产生以下变化：
 • You keep the things you've placed=• 你放置的东西会保留下来
 • Creative inventory is available to obtain most items easily=• 可使用创造模式背包，便于轻松获取大多数物品
 • Hand breaks all default blocks instantly=• 用手能瞬间破坏所有默认方块
@@ -741,18 +741,19 @@ By holding down [Z], you can zoom the view at your crosshair. You need the “zo
 
 • Toggle Cinematic Mode: [F8]=• [F8]键 - 切换电影模式
 
-
+The world of VoxeLibre is made entirely out of blocks (voxels, to be precise). Blocks can be added or removed with the correct tools.=沃克斯利布尔（VoxeLibre）世界完全是由方块（准确地说是体素）构成的，使用合适的工具就能对方块进行添加或移除操作。
 
 • Right click: put 1 item of the item stack=• [鼠标右键] - 放置物品堆叠中的1个物品
+You may want to check out these online resources related to VoxeLibre.=你可能想查看一下这些与沃克斯利布尔（VoxeLibre）相关的在线资源。
 
+VoxeLibre download and forum discussion: <https://forum.minetest.net/viewtopic.php?f@=50&t@=16407>=沃克斯利布尔（VoxeLibre）下载及论坛讨论：<https://forum.minetest.net/viewtopic.php?f@=50&t@=16407>
 
-
-
-
+Here you find the most recent version of VoxeLibre and can discuss it.=在这里你可以找到沃克斯利布尔（VoxeLibre）的最新版本并进行讨论。
 Bug tracker: <https://github.com/Wuzzy2/MineClone2-Bugs>=漏洞追踪器：<https://github.com/Wuzzy2/MineClone2-Bugs>
 Report bugs here.=在这里报告你发现的漏洞。
 Minetest links:=《迷你测试》相关链接：
 
-
+The main place to find the most recent version of Minetest, the engine used by VoxeLibre.=这是查找《迷你测试》（沃克斯利布尔所使用的引擎）最新版本的主要地方。
 
 Minetest forums: <https://forums.minetest.net/>=《迷你测试》论坛：<https://forums.minetest.net/>
+• VoxeLibre: What you play right now=• 沃克斯利布尔（VoxeLibre）：你正在玩的游戏内容

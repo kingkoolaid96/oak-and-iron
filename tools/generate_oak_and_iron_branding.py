@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Regenerate Oak & Iron's Luanti icon and transparent menu/credits wordmark."""
 from __future__ import annotations
 
@@ -126,9 +127,12 @@ def make_logo() -> Path:
     fc_match = shutil.which("fc-match")
     if not ffmpeg or not fc_match:
         raise RuntimeError("Regenerating the wordmark requires ffmpeg and fontconfig (fc-match).")
-    font = subprocess.check_output(
-        [fc_match, "-f", "%{file}", "DejaVu Serif:style=Condensed Bold"], text=True
-    ).strip()
+    match = subprocess.check_output(
+        [fc_match, "-f", "%{family}\n%{file}", "DejaVu Serif:style=Condensed Bold"], text=True
+    ).splitlines()
+    if len(match) != 2 or "DejaVu Serif" not in match[0].split(",") or not Path(match[1]).is_file():
+        raise RuntimeError("Install the freely licensed DejaVu Serif font; no substitute is accepted.")
+    font = match[1]
     output = ROOT / "textures" / "oak_and_iron_logo.png"
     subprocess.run([
         ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i",

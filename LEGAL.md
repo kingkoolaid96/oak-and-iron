@@ -1,5 +1,15 @@
 # Legal information
 
+## Oak & Iron additions
+
+Oak & Iron is an independently maintained derivative of VoxeLibre, not a rename of the upstream project. The historical notices below describe the inherited work and remain in force; original component licenses and attribution are preserved.
+
+New Oak & Iron source code, including `tools/generate_oak_and_iron_branding.py`, is GPL-3.0-or-later. The original generated Oak & Iron icon and wordmark PNGs (`menu/icon.png`, `menu/header.png`, `menu/header.1.png`, `menu/header.2.png`, `menu/header.3.png`, `menu/HeaderTemplate.png`, `textures/oak_and_iron_icon.png`, and `textures/oak_and_iron_logo.png`) are dedicated to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), to the extent rights are held by the project. Their editable generation source is in the repository. The wordmark uses DejaVu Serif; regeneration should use that free font, not an arbitrary proprietary fallback. The font itself is not relicensed.
+
+New assets and dependencies require recorded provenance and a compatible free license before distribution. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Inherited legal notices
+
 This is a game inspired by Minecraft with unique content.
 
 Copying is an act of love. Please copy and share! <3

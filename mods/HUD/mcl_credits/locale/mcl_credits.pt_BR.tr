@@ -3,7 +3,8 @@ An open-source survival sandbox game in the spirit of Infiniminer and Minecraft=
 Sneak to skip=Agache para pular
 Jump to speed up (additionally sprint)=Pule para acelerar (arrancada adicional)
 ##[ people.lua ]##
-
+Creator of MineClone=Criador do MineClone
+Creator of VoxeLibre=Criador do VoxeLibre
 ##TODO: fuzzy matched - verify and remove the comment
 Maintainer=Mantedores
 Previous Maintainers=Mantedores Anteriores

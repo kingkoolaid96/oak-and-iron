@@ -1,9 +1,14 @@
 # textdomain: mcl_credits
+An open-source survival sandbox game in the spirit of Infiniminer and Minecraft=
 An open-source medieval fantasy sandbox RPG built on Luanti=
 Sneak to skip=
 Jump to speed up (additionally sprint)=
 ##[ people.lua ]##
-
+Oak & Iron development=
+Upstream VoxeLibre maintainer=
+Upstream VoxeLibre previous maintainers=
+Creator of MineClone=
+Creator of VoxeLibre=
 Maintainer=
 Previous Maintainers=
 Developers=

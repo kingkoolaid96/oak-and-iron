@@ -6,8 +6,10 @@ Survive, farm, build, explore, and play with friends in this early-development s
 
 1. Install [Luanti](https://www.luanti.org/).
 2. Download the source archive from the [Oak & Iron GitHub repository](https://github.com/kingkoolaid96/oak-and-iron) and extract it.
-3. Rename the extracted folder to `oak-and-iron` and place it (the folder containing `game.conf`) in Luanti's `games` directory.
+3. Rename the extracted folder to `oak_and_iron` and place it (the folder containing `game.conf`) in Luanti's `games` directory.
 4. Restart Luanti. Open **Start Game**, choose **Oak & Iron**, create a world, select it, and click **Play Game**.
+
+The internal game ID is `oak_and_iron`. For existing worlds with a different ID, see the [world compatibility guidance](GETTING_STARTED.md#game-identity-and-existing-worlds).
 
 ## Starting out
 
