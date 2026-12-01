@@ -335,7 +335,7 @@ function mcl_mobs.register_mob(name, def)
 		particlespawners = def.particlespawners,
 		spawn_check = def.spawn_check,
 		_vl_projectile = def._vl_projectile,
-		-- End of VoxeLibre extensions
+		-- End of game-specific extensions
 		on_spawn = def.on_spawn,
 		on_blast = def.on_blast or function(self,damage)
 			self.object:punch(self.object, 1.0, {

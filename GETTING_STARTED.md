@@ -2,80 +2,45 @@
 
 ## Installation
 
-To play VoxeLibre with the best possible performance and support, we recommend
-using the latest stable version of [Luanti](https://www.luanti.org/). However,
-we always make an effort to support at least two earlier versions to keep the
-game playable for everyone. The development versions of Luanti are not supported
-for gameplay due to their instability, but we encourage developers to run them
-to ensure faster support for upcoming engine versions.
+Oak & Iron is an early-development game for the [Luanti](https://www.luanti.org/) engine. For now, install it from the project's [GitHub repository](https://github.com/kingkoolaid96/oak-and-iron); it is not yet available from Luanti's online content browser.
 
-To install VoxeLibre (if you haven't already), open your Luanti client, go to
-the **Content** tab, press **Browse online content** and switch to the **Games**
-tab located at the top-left corner. From there, find VoxeLibre, open its package
-page and press **Install**. It's that easy!
-
+1. Install and open Luanti.
+2. Download the Oak & Iron source archive from GitHub and extract it.
+3. Rename the extracted folder to `oak-and-iron`, then place it (the folder containing `game.conf`) in Luanti's `games` directory. If needed, consult Luanti's documentation for the location of its user data directory on your operating system.
+4. Restart Luanti, open **Start Game**, select **Oak & Iron**, create a world, and start playing.
 
 ## How to play
 
 ### Basic controls
 
-VoxeLibre makes use of the control scheme provided by Luanti. Depending on your
-platform (PC, Mobile, or other), the specific keys or buttons corresponding to
-in-game actions may vary a lot. Open the **Settings** menu, navigate to the
-**Controls** category and inspect the control scheme from there, tweaking it as
-you see fit.
-
-The **Aux1** or **Special** action is assigned to sprinting.
+Oak & Iron uses Luanti's control scheme. Depending on your platform, the keys or buttons for actions may vary. Open **Settings → Controls** to inspect and adjust them. The **Aux1** or **Special** action is assigned to sprinting.
 
 ### Starting out
 
-* Punch a tree until it breaks and collect its trunk as blocks
-* Place the tree trunks into the 2×2 grid (the **crafting grid** in your
-  inventory menu) and craft wood planks out of them, 4 blocks per trunk
-* Place 4 wood planks in a 2×2 shape in the crafting grid to make a **crafting
-  table**
-* Press <kbd>Place</kbd> (right-click) on the crafting table to access a 3×3
-  crafting grid for more complex recipes
-* Use the **crafting guide** (book icon) to learn all possible crafting recipes
-* Craft a **wooden pickaxe** to dig stone and collect cobblestone, essential for
-  many recipes
-* All tools differ by type and tier. Try out axes, hoes, shovels and swords,
-  crafted by putting different materials in familiar shapes
-* Continue playing as you wish. Have fun!
+- Punch a tree and collect its trunk blocks.
+- Place a trunk in the 2×2 crafting grid to make planks.
+- Arrange four planks in a 2×2 shape to make a crafting table.
+- Use the table for a 3×3 crafting grid and consult the crafting guide for recipes.
+- Craft a wooden pickaxe to dig stone and collect cobblestone.
+- Try different tools and continue exploring, building, and crafting.
 
 ### Farming
 
-* Find some seeds
-* Craft a hoe
-* <kbd>Place</kbd> (right-click) on dirt or a similar block to cultivate it
-  to **farmland**
-* Place seeds on farmland and watch them grow under light
-* If near water, farmland becomes wet and speeds up growth
-* Harvest mature plants for food and replanting
+- Find seeds and craft a hoe.
+- Use the hoe on dirt or similar blocks to create farmland.
+- Plant seeds on farmland and give them light to grow. Nearby water keeps farmland wet and speeds growth.
+- Harvest mature crops for food and seeds.
 
 ### Cooking and smelting
 
-* Craft a **furnace** with 8 blocks of cobblestone
-* Upper slot must contain a cookable/smeltable item (e.g. potato or raw iron)
-* Lower slot must contain a fuel item (e.g. coal)
-* See tooltips in crafting guide to learn about fuels and cookable/smeltable
-  items
-* Upgrade to specialized blocks to speed it up: a **blast furnace** to smelt
-  metal or a **smoker** to cook food
+- Craft a furnace with eight cobblestone blocks.
+- Put a cookable or smeltable item in the upper slot and fuel (such as coal) in the lower slot.
+- Check the crafting guide for fuel and recipe details. A blast furnace smelts metal faster; a smoker cooks food faster.
 
 ### Additional help
 
-More information about the gameplay, blocks, items and much more can easily be
-accessed from inside the game. Navigate to the **Help** menu from the inventory
-and explore VoxeLibre's massive knowledge base.
+Open the **Help** menu from your inventory for in-game information about gameplay, blocks, and items.
 
 ### Special items
 
-The following items are interesting for use in creative mode and for adventure
-map builders in particular. They cannot be obtained in-game or from the creative
-inventory.
-
-* Barrier: `mcl_core:barrier`
-
-Use the `/giveme` chat command to obtain them. See the in-game help for an
-explanation.
+The barrier (`mcl_core:barrier`) is useful in creative mode and for adventure-map builders, but is not available through the creative inventory. Use `/giveme mcl_core:barrier` and consult in-game help for details.

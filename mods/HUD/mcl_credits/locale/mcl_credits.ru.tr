@@ -3,8 +3,7 @@ An open-source survival sandbox game in the spirit of Infiniminer and Minecraft=
 Sneak to skip=[Красться] для пропуска
 Jump to speed up (additionally sprint)=[Прыжок] или [Спринт] для промотки вперед
 ##[ people.lua ]##
-Creator of MineClone=Создатель MineClone
-Creator of VoxeLibre=Создатель VoxeLibre
+
 ##TODO: fuzzy matched - verify and remove the comment
 Maintainer=Мейнтейнеры
 Previous Maintainers=Бывшие мейнтейнеры

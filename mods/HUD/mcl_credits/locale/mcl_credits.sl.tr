@@ -3,8 +3,7 @@ An open-source survival sandbox game in the spirit of Infiniminer and Minecraft=
 Sneak to skip=Pritisnite tipko za prikradenje da preskočite
 Jump to speed up (additionally sprint)=Pritisnite tipko za skok za pohitritev (hitreje gre)
 ##[ people.lua ]##
-Creator of MineClone=Ustvarjalec MineClone-ta
-Creator of VoxeLibre=Ustvarjalec VoxeLibre-ta
+
 Maintainer=Vzdrževaleč
 Previous Maintainers=Nekdanji vzdrževalci
 Developers=Razvijalci

@@ -8,7 +8,7 @@ local states = {}
 
 vl_announcements = {}
 dofile(modpath .. "/api.lua")
-dofile(modpath .. "/voxelibre.lua")
+dofile(modpath .. "/oak_and_iron.lua")
 
 local function seen_key(provider)
 	return "vl_announcements:seen:" .. provider.id
@@ -86,10 +86,11 @@ local function article(state, provider, announcement)
 	else --archive and greeting
 		local poster_width = math.min(12, width)
 		local poster_height = 6.27
+		local game_name = announcement.game_name or provider.name
 		local widgets = {
 			"hypertext[", left, ",1.0;", width,
 				",0.55;release_title;<global halign='center' color='", mcl_formspec.label_color,
-				"'><big><b>", F(H(provider.name .. " " .. announcement.version .. " — " ..
+				"'><big><b>", F(H(game_name .. " " .. announcement.version .. " — " ..
 					announcement.title)), "</b></big>]",
 			announcement.poster and "hypertext[" .. (left + (width - poster_width) / 2) ..
 				",1.65;" .. poster_width .. "," .. poster_height .. ";;<img name=" .. F(announcement.poster) .. " height=360>]" or "",
@@ -205,7 +206,7 @@ end)
 core.register_on_leaveplayer(function(player) states[player:get_player_name()] = nil end)
 
 core.register_chatcommand("announcements", {
-	description = S("Show VoxeLibre announcements and release highlights."),
+	description = S("Show Oak & Iron announcements and release highlights."),
 	params = S("[clear|greeting]"),
 	func = function(name, param)
 		local player = core.get_player_by_name(name)

@@ -627,7 +627,7 @@ You can view your current position in the debug screen (open with [F5]).=Você p
 ##[ mcl_extension.lua ]##
 # MCL2 extensions
 Creative Mode=Modo Criativo
-Enabling Creative Mode in VoxeLibre applies the following changes:=Ativar do Modo Criativo no VoxeLibre aplica as seguintes alterações:
+Enabling Creative Mode in Oak & Iron applies the following changes:=Ativar do Modo Criativo no Oak & Iron aplica as seguintes alterações:
 • You keep the things you've placed=• Você mantém em mão as coisas que colocou
 • Creative inventory is available to obtain most items easily=• O inventário do criativo está disponível para obter a maioria dos itens facilmente
 • Hand breaks all default blocks instantly=• Mão quebra todos os blocos padrão instantaneamente

@@ -3,8 +3,7 @@ An open-source survival sandbox game in the spirit of Infiniminer and Minecraft=
 Sneak to skip=潜行来跳过
 Jump to speed up (additionally sprint)=跳跃来加速（另外还可疾跑）
 ##[ people.lua ]##
-Creator of MineClone=《我的世界克隆版》（MineClone）的创作者
-Creator of VoxeLibre=《沃克斯利布尔》（VoxeLibre）的创作者
+
 ##TODO: fuzzy matched - verify and remove the comment
 Maintainer=维护者
 Previous Maintainers=前任维护者

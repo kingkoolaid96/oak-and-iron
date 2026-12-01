@@ -3,8 +3,7 @@ An open-source survival sandbox game in the spirit of Infiniminer and Minecraft=
 Sneak to skip=Snik for å hoppe over
 Jump to speed up (additionally sprint)=Hopp for å auke farta (eller spurt)
 ##[ people.lua ]##
-Creator of MineClone=Skaparen av MineClone
-Creator of VoxeLibre=Skaparen av VoxeLibre
+
 Maintainer=Vedlikehaldar
 Previous Maintainers=Tidligare vedlikehaldarar
 Developers=Utviklarar

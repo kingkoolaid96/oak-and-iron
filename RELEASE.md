@@ -23,7 +23,7 @@ git commit -m "Updated release credits and set version for v0.87"
 ```
 0_87-the_prismatic_release.md
 ```
-and an announcement to the `mods/HUD/vl_announcements/voxelibre.lua` file
+and an announcement to the `mods/HUD/vl_announcements/oak_and_iron.lua` file
 6. Make a commit for the release notes:
 Both *.md file and in-game announcements
 ```
@@ -42,31 +42,15 @@ git commit -m "Post-release set version 0.88.0-SNAPSHOT"
 ```
 9. Push the above to a new branch, and make the release PR. Merge to finalize release process.
 
-### Release via ContentDB
+### Publishing
 
-1. Go to VoxeLibre page (https://content.minetest.net/packages/Wuzzy/mineclone2/)
-2. Click [+Release] button
-3. Enter the release tag number in the title and Git reference box. For example (without quotes): "0.87.0"
-4. In the minimum minetest version, put the oldest supported version (as of 19/05/2024 it is 5.6), leave the Maximum minetest version blank
-5. Click save. Release is now live.
+Publish the tagged Oak & Iron source and release notes through the project's own GitHub repository. If Oak & Iron is later listed on a package platform, verify that the listing points to this repository before publishing there.
 
 ### After releasing
 
 ...inform people.
 
-* Open a release meta issue on the tracker, unpin and close the issue for the previous release, pin the new one.
-* Upload video to YouTube.
-* Add a comment to the forum post with the release number and change log. Maintainer will update the main post with code link.
-* Add a Discord announcement post and @everyone with link to the release issue, release notes and other content, like video and forum post.
-* Add a Matrix announcement post and @room with links like above.
-* Share the news on reddit + Lemmy. Good subs to share with:
-  * r/linux_gaming
-  * r/opensourcegames
-  * r/opensource
-  * r/freesoftware
-  * r/linuxmasterrace
-  * r/VoxeLibre
-  * r/MineClone2 (*for now*)
+* Publish the release notes through Oak & Iron-controlled project channels.
 
 
 ## Hotfix Release
@@ -153,26 +137,12 @@ git cherry-pick #insert relevant commit hash here
 git push origin notes/0.89.4
 ```
 
-### Release via ContentDB
+### Publishing
 
-1. Go to VoxeLibre page (https://content.minetest.net/packages/Wuzzy/mineclone2/)
-2. Click [+Release] button
-3. Enter the release tag number in the title and Git reference box. For example (without quotes): "0.87.1"
-4. In the minimum minetest version, put the oldest supported version (as of 19/05/2024 it is 5.6), leave the Maximum minetest version blank
-5. Click save. Hotfix is now live.
+Publish the tagged Oak & Iron source and release notes through the project's own GitHub repository. If Oak & Iron is later listed on a package platform, verify that the listing points to this repository before publishing there.
 
 ### After releasing
 
 ...inform people.
 
-* Add a comment to the forum post with the release number and change log. Maintainer will update the main post with code link.
-* Add a Discord announcement post and @everyone with link to the release issue and release notes, and describe briefly what the hotfix does.
-* Add a Matrix announcement post and @room with content like above.
-* Share the news on reddit + Lemmy. Good subs to share with:
-  * r/linux_gaming
-  * r/opensourcegames
-  * r/opensource
-  * r/freesoftware
-  * r/linuxmasterrace
-  * r/VoxeLibre
-  * r/MineClone2 (*for now*)
+* Publish the hotfix notes through Oak & Iron-controlled project channels.

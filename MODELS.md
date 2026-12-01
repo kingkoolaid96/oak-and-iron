@@ -1,10 +1,10 @@
-# Models in Luanti/VoxeLibre
+# Models in Luanti/Oak & Iron
 
-Models are an important part of all entities & unique nodes in VoxeLibre. They provide a 3 dimensional map of an object for which textures are then applied to. This document is for modders, it quickly highlights some important information for the software needed to open models in VoxeLibre.
+Models are an important part of all entities & unique nodes in Oak & Iron. They provide a 3 dimensional map of an object for which textures are then applied to. This document is for modders, it quickly highlights some important information for the software needed to open models in Oak & Iron.
 
 ## Luanti Wiki
 
-For more detailed information on actually using blender to create and modify models for Luanti/VoxeLibre, please visit the Luanti wiki's page on using Blender [Here](https://wiki.luanti.org/Using_Blender)
+For more detailed information on actually using blender to create and modify models for Luanti/Oak & Iron, please visit the Luanti wiki's page on using Blender [Here](https://wiki.luanti.org/Using_Blender)
 
 ## Recommended software
 

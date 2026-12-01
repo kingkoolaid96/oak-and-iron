@@ -624,7 +624,7 @@ You can view your current position in the debug screen (open with [F5]).=デバ�
 ##[ mcl_extension.lua ]##
 # MCL2 extensions
 Creative Mode=クリエイティブモード
-Enabling Creative Mode in VoxeLibre applies the following changes:=VoxeLibre で Creative Mode を有効にすると、以下の変更が適用されます：
+Enabling Creative Mode in Oak & Iron applies the following changes:=Oak & Iron で Creative Mode を有効にすると、以下の変更が適用されます：
 • You keep the things you've placed=・あなたが置いたものを保つ
 • Creative inventory is available to obtain most items easily=・ほとんどのアイテムを簡単に入手できるクリエイティブインベントリが利用可能
 • Hand breaks all default blocks instantly=・すべてのデフォルトブロックを手で即座に壊せる
@@ -740,19 +740,18 @@ By holding down [Z], you can zoom the view at your crosshair. You need the “zo
 
 • Toggle Cinematic Mode: [F8]=・シネマティックモードの切替：[F8]
 
-The world of VoxeLibre is made entirely out of blocks (voxels, to be precise). Blocks can be added or removed with the correct tools.=VoxeLibreのワールドは、すべてがブロック（正確にはボクセル）で構成されています。ブロックは、適切なツールで追加や削除ができます。
+
 
 • Right click: put 1 item of the item stack=・右クリック：アイテムをスタックから1個置く
-You may want to check out these online resources related to VoxeLibre.=VoxeLibre に関連するオンライン資料もチェックしてみてください。
 
-VoxeLibre download and forum discussion: <https://forum.minetest.net/viewtopic.php?f@=50&t@=16407>=VoxeLibre のダウンロードと掲示板での意見交換：<https://forum.minetest.net/viewtopic.php?f@=50&t@=16407>
 
-Here you find the most recent version of VoxeLibre and can discuss it.=ここでは VoxeLibre の最新バージョンを確認し、意見を交換できます。
+
+
+
 Bug tracker: <https://github.com/Wuzzy2/MineClone2-Bugs>=バグ追跡：<https://github.com/Wuzzy2/MineClone2-Bugs>
 Report bugs here.=バグの報告はこちら。
 Minetest links:=Minetest リンク：
 
-The main place to find the most recent version of Minetest, the engine used by VoxeLibre.=VoxeLibre で使用されているエンジン、Minetest の最新版を入手できるメインサイトです。
+
 
 Minetest forums: <https://forums.minetest.net/>=Minetest の掲示板：<https://forums.minetest.net/>
-• VoxeLibre: What you play right now=・VoxeLibre：マインクローン2。今、プレイしているもの

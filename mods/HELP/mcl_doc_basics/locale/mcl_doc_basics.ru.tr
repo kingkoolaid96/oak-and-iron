@@ -625,7 +625,7 @@ You can view your current position in the debug screen (open with [F5]).=Вы м
 # MCL2 extensions
 # Расширения MCL2
 Creative Mode=Творческий режим
-Enabling Creative Mode in VoxeLibre applies the following changes:=При включении творческого режима в VoxeLibre применяются следующие изменения:
+Enabling Creative Mode in Oak & Iron applies the following changes:=При включении творческого режима в Oak & Iron применяются следующие изменения:
 • You keep the things you've placed=• У вас сохраняются вещи, которые вы размещаете в мире
 • Creative inventory is available to obtain most items easily=• Вам доступен творческий инвентарь для легкого получения большинства предметов
 • Hand breaks all default blocks instantly=• Рука мгновенно разбивает все стандартные блоки
@@ -741,19 +741,18 @@ By holding down [Z], you can zoom the view at your crosshair. You need the “zo
 
 • Toggle Cinematic Mode: [F8]=• [F8] - переключение кинематографического режима
 
-The world of VoxeLibre is made entirely out of blocks (voxels, to be precise). Blocks can be added or removed with the correct tools.=Мир VoxeLibre полностью состоит из блоков (вокселей, если быть точнее). Блоки могут быть добавлены или удалены с помощью правильных инструментов.
+
 
 • Right click: put 1 item of the item stack=• [Правая кнопка мыши] - положить только 1 предмет из всей удерживаемого курсором стака
-You may want to check out these online resources related to VoxeLibre.=Возможно, вы захотите ознакомиться с этими онлайн-ресурсами, связанными с VoxeLibre.
 
-VoxeLibre download and forum discussion: <https://forum.minetest.net/viewtopic.php?f@=50&t@=16407>=Официальный форум VoxeLibre: <https://forum.minetest.net/viewtopic.php?f@=50&t@=16407>
 
-Here you find the most recent version of VoxeLibre and can discuss it.=Здесь вы найдете самую последнюю версию VoxeLibre и сможете обсудить её.
+
+
+
 Bug tracker: <https://github.com/Wuzzy2/MineClone2-Bugs>=Баг-трекер: <https://github.com/Wuzzy2/MineClone2-Bugs>
 Report bugs here.=С помощью баг-трекера можно сообщить об ошибке, если вы её обнаружите.
 Minetest links:=Ссылки Minetest:
 
-The main place to find the most recent version of Minetest, the engine used by VoxeLibre.=Это основное место для скачивания свежих версий Minetest, движка, используемого VoxeLibre.
+
 
 Minetest forums: <https://forums.minetest.net/>=Форумы Minetest: <https://forums.minetest.net/>
-• VoxeLibre: What you play right now=• VoxeLibre: то, во что вы играете прямо сейчас

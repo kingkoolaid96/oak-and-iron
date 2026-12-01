@@ -1,47 +1,47 @@
-# Contributing to VoxeLibre
-So you want to contribute to VoxeLibre?
+# Contributing to Oak & Iron
+So you want to contribute to Oak & Iron?
 Wow, thank you! :-)
 
-VoxeLibre is maintained by Herowl. If you have any
+Oak & Iron is maintained by Herowl. If you have any
 problems or questions, contact us on Discord/Matrix (See Links section below).
 
-You can help with VoxeLibre's development in many different ways,
+You can help with Oak & Iron's development in many different ways,
 whether you're a programmer or not.
 
-## VoxeLibre's development target is to...
+## Oak & Iron's development target is to...
 - Create a stable, performant, moddable, free/libre game inspired by Minecraft
 using the Luanti engine, usable in both singleplayer and multiplayer.
 - Currently, a lot of features are already implemented.
 Polishing existing features is always welcome.
 
 ## Links
-* [Mesehub](https://git.minetest.land/VoxeLibre/VoxeLibre)
+* [Mesehub](https://github.com/kingkoolaid96/oak-and-iron)
 * [Discord](https://discord.gg/xE4z8EEpDC)
 * [YouTube](https://www.youtube.com/channel/UClI_YcsXMF3KNeJtoBfnk9A)
 * [Matrix](https://app.element.io/#/room/#voxelibre:matrix.org)
-* [Reddit](https://www.reddit.com/r/VoxeLibre/)
+* [Reddit](https://www.reddit.com/r/Oak & Iron/)
 * [Luanti forums](https://forum.luanti.org/viewtopic.php?f=50&t=16407)
 * [ContentDB](https://content.luanti.org/packages/wuzzy/mineclone2/)
 * [OpenCollective](https://opencollective.com/voxelibre)
 
 ## Using git
-VoxeLibre is developed using the version control system
+Oak & Iron is developed using the version control system
 [git](https://git-scm.com/). If you want to contribute code to the
 project, it is **highly recommended** that you learn the git basics.
 For non-programmers and people who do not plan to contribute code to
-VoxeLibre, git is not required. However, git is a tool that will be
+Oak & Iron, git is not required. However, git is a tool that will be
 referenced frequently because of its usefulness. As such, it is valuable
 in learning how git works and its terminology. It can also help you
 keeping your game updated, and easily test pull requests.
 
 Look at our wiki for some concrete guides:
-https://git.minetest.land/VoxeLibre/VoxeLibre/wiki/
+https://github.com/kingkoolaid96/oak-and-iron/wiki/
 
 ## How you can help as a non-programmer
 As someone who does not know how to write programs in Lua or does not
 know how to use the Luanti API, you can still help us out a lot. For
 example, by opening an issue in the
-[Issue tracker](https://git.minetest.land/VoxeLibre/VoxeLibre/issues),
+[Issue tracker](https://github.com/kingkoolaid96/oak-and-iron/issues),
 you can report a bug or request a feature.
 
 ### Rules about both bugs and feature requests
@@ -73,7 +73,7 @@ in singleplayer, post a screenshot of the message that Luanti showed
 when the crash happened (or copy the message into your issue). If you
 are a server admin, you can find error messages in the log file of the
 server.
-* Tell us which VoxeLibre and Luanti versions you are using (from Luanti 5.7 type /ver, for previous versions, check the game.conf or README.md file).
+* Tell us which Oak & Iron and Luanti versions you are using (from Luanti 5.7 type /ver, for previous versions, check the game.conf or README.md file).
 * Tell us how to reproduce the problem: What you were doing to trigger
 the bug, e.g. before the crash happened or what causes the faulty
 behavior.
@@ -82,14 +82,14 @@ behavior.
 * Ensure the requested feature fulfills our development targets and
 goals.
 * Begging or excessive attention seeking does not help us in the
-slightest, and may very well disrupt VoxeLibre development. It's better
+slightest, and may very well disrupt Oak & Iron development. It's better
 to put that energy into helping or researching the feature in question.
 After all, we're just volunteers working on our spare time.
-* Ensure the requested feature has not been implemented in VoxeLibre
+* Ensure the requested feature has not been implemented in Oak & Iron
 latest or development versions.
 
 ### Testing code
-If you want to help us with speeding up VoxeLibre development and
+If you want to help us with speeding up Oak & Iron development and
 making the game more stable, a great way to do that is by testing out
 new features from contributors. For most new things that get into the
 game, a pull request is created. A pull request is essentially a
@@ -101,13 +101,13 @@ tell us if the code works as expected without any issues. Ideally, you
 would report issues will pull requests similar to when you were
 reporting bugs that are the mainline (See Reporting bugs section). You
 can find currently open pull requests here:
-<https://git.minetest.land/VoxeLibre/VoxeLibre/pulls>. Note that pull
+<https://github.com/kingkoolaid96/oak-and-iron/pulls>. Note that pull
 requests that start with a `WIP:` are not done yet and therefore could
 still undergo substantial change. Testing these is still helpful however,
 because that is the reason developers put them up as WIP – so other people
 can have a look at the PR early. The wiki has an article with instructions
 on how to test Pull Requests:
-<https://git.minetest.land/VoxeLibre/VoxeLibre/wiki/Testing-Pull-Requests>.
+<https://github.com/kingkoolaid96/oak-and-iron/wiki/Testing-Pull-Requests>.
 
 ### Contributing assets
 To contribute assets, it can be useful to learn git basics and read
@@ -124,9 +124,9 @@ If you want to make such contributions, join our Discord server or Matrix space.
 Demands for textures will be communicated there.
 
 #### Sounds
-VoxeLibre currently does not have a consistent way to handle sounds.
+Oak & Iron currently does not have a consistent way to handle sounds.
 The sounds in the game come from different sources, like the SnowZone
-resource pack or minetest_game. Unfortunately, VoxeLibre does not play
+resource pack or minetest_game. Unfortunately, Oak & Iron does not play
 a sound in every situation you would get one in Minecraft. Any help with
 sounds is greatly appreciated, however, if you add new sounds, you should
 probably work together with a programmer to write the code to actually
@@ -136,7 +136,7 @@ changes made by the contributor. Use the README files in the mod to
 communicate this information.
 
 #### 3D Models
-Many of the 3D Models in VoxeLibre come from
+Many of the 3D Models in Oak & Iron come from
 [22i's repository](https://github.com/22i/minecraft-voxel-blender-models).
 Similar to the textures, we need people that can make 3D Models with
 Blender on demand. For example, adding a new original mob requires creation
@@ -150,7 +150,7 @@ also be credited in the Contributors section.
 ### Contributing Translations
 
 #### Workflow
-To add/update support for your language to VoxeLibre, you should take
+To add/update support for your language to Oak & Iron, you should take
 the steps documented in the section for Programmers, add/update the
 translation files of the mods that you want to update. You can add
 support for all mods, just some of them or only one mod; you can update
@@ -178,7 +178,7 @@ If you have commited the results yourself, you will also be credited in
 the Contributors section.
 
 ### Profiling
-If you own a server, a great way to help us improve VoxeLibre's code
+If you own a server, a great way to help us improve Oak & Iron's code
 is by giving us profiler results. Profiler results give us detailed
 information about the game's performance and let us know places to
 investigate optimization issues. This way we can make the game faster.
@@ -220,7 +220,7 @@ OpenCollective Funders are credited in their own section in
 they have made their donation Incognito).
 
 ## How you can help as a programmer
-(Almost) all the VoxeLibre development is done using pull requests.
+(Almost) all the Oak & Iron development is done using pull requests.
 
 ### Recommended workflow
 * Fork the repository (in case you have not already)
@@ -243,11 +243,11 @@ is no issue on the topic, open one. If there is an issue, tell us that
 you'd like to take care of it, to avoid duplicate work.
 
 ### Don't hesitate to ask for help
-We appreciate any contributing effort to VoxeLibre. If you are a
+We appreciate any contributing effort to Oak & Iron. If you are a
 relatively new programmer, you can reach us on Discord or Matrix
-for questions about git, Lua, Luanti API, VoxeLibre codebase or
-anything related to VoxeLibre. We can help you avoid writing code that
-would be deemed inadequate, or help you become familiar with VoxeLibre
+for questions about git, Lua, Luanti API, Oak & Iron codebase or
+anything related to Oak & Iron. We can help you avoid writing code that
+would be deemed inadequate, or help you become familiar with Oak & Iron
 better, or assist you use development tools.
 
 ### Maintain your own code, even if already got merged
@@ -384,7 +384,7 @@ end
 
 ### Developer status
 Active and trusted contributors are often granted write access to the
-VoxeLibre repository as a contributor. This means that they can push
+Oak & Iron repository as a contributor. This means that they can push
 directly to the branches of our repo (except for `master`).
 Pushing to others' branches without asking is discouraged, open a PR
 targeting that branch instead (PRs can target any branch).
@@ -429,7 +429,7 @@ technical guidelines
 
 * Run `tools/generate_ingame_credits.lua` to update the ingame credits
 from `CREDITS.md` and commit the result (if anything changed)
-* Launch VoxeLibre to make sure it still runs
+* Launch Oak & Iron to make sure it still runs
 * Update the version number in README.md
 * Use `git tag <version number>` to tag the latest commit with the
 version number

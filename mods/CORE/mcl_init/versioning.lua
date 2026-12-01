@@ -62,16 +62,19 @@ local function format_version(ver, or_earlier)
 end
 
 -- Current game version
-local game_version_str = Settings(core.get_game_info().path .. DIR_DELIM .. "game.conf"):get("version")
+local game_config = Settings(core.get_game_info().path .. DIR_DELIM .. "game.conf")
+local game_version_str = game_config:get("version")
+-- Oak & Iron's public release numbering is independent of the inherited mapgen version.
+local mapgen_version_str = game_config:get("mapgen_version") or game_version_str
 -- Active mapgen version; the user may activate this to use updates on new chunks
 local map_version = parse_version(core.get_mapgen_setting("vl_world_version") or "")
 -- Initial mapgen version; the user should not modify this, controls which upgrade LBMs are used
 local map_initial_version = parse_version(core.get_mapgen_setting("vl_world_initial_version") or "")
 if #map_version == 0 then
 	if start_time == 0 then
-		if game_version_str then
-			core.set_mapgen_setting("vl_world_version", game_version_str, true)
-			map_version = parse_version(game_version_str)
+		if mapgen_version_str then
+			core.set_mapgen_setting("vl_world_version", mapgen_version_str, true)
+			map_version = parse_version(mapgen_version_str)
 		end
 	end
 	if #map_version == 0 then -- old world, assume "0.87 or earlier"
@@ -108,7 +111,7 @@ mcl_vars.game_version_str = game_version_str
 mcl_vars.map_version = map_version
 mcl_vars.map_initial_version = map_initial_version
 mcl_vars.luanti_initial_version = luanti_initial_version
-core.log("action", "VoxeLibre mapgen version = "..format_version(map_version, true).." initial version = "..format_version(map_initial_version, true))
+core.log("action", "Oak & Iron mapgen version = "..format_version(map_version, true).." initial version = "..format_version(map_initial_version, true))
 core.log("action", "World created with Luanti version = "..format_version(luanti_initial_version))
 
 core.register_chatcommand("ver", {
