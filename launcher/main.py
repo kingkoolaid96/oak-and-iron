@@ -104,6 +104,11 @@ def save_prefs(data):
         path.unlink(missing_ok=True)
 
 
+def ensure_config():
+    CONFIG.parent.mkdir(parents=True, exist_ok=True)
+    CONFIG.touch(exist_ok=True)
+
+
 class Launcher(tk.Tk):
     def __init__(self):
         super().__init__()
@@ -193,6 +198,7 @@ class Launcher(tk.Tk):
                     f.write(self.password.get() + "\n")
                 args += ["--password-file",str(file)]
             self.password.set("")
+            ensure_config()
             save_prefs({"world":self.world.get(),"host":self.host.get(),"port":self.port.get(),"player":self.player.get()})
             WORLD_ROOT.mkdir(parents=True,exist_ok=True)
             # Preserve the engine's native log, and avoid running commands through a shell.

@@ -43,6 +43,16 @@ class LauncherTests(unittest.TestCase):
             with self.subTest(host=host,port=port,name=name), self.assertRaises(ValueError):
                 main.endpoint(host,port,name)
 
+    def test_config_initialization_creates_empty_config(self):
+        self.assertFalse(self.config.exists())
+        main.ensure_config()
+        self.assertEqual(self.config.read_text(encoding="utf-8"), "")
+
+    def test_config_initialization_preserves_existing_config(self):
+        self.config.write_text("server_announce = false\n", encoding="utf-8")
+        main.ensure_config()
+        self.assertEqual(self.config.read_text(encoding="utf-8"), "server_announce = false\n")
+
     def test_commands(self):
         with patch.object(main,"executable",return_value=self.exe):
             solo = main.command("solo",world="My World")
