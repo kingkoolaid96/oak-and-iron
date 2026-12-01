@@ -34,13 +34,7 @@ def copy_game(target):
         dest = target / rel
         dest.parent.mkdir(parents=True,exist_ok=True)
         shutil.copy2(source,dest)
-    # Preserve the upstream version until Oak & Iron adopts its own release numbering.
-    conf = target / "game.conf"
-    lines = conf.read_text(encoding="utf-8").splitlines()
-    lines = [("title = Oak & Iron" if line.split("=",1)[0].strip()=="title"
-              else "description = Oak & Iron development build" if line.split("=",1)[0].strip()=="description"
-              else line) for line in lines]
-    conf.write_text("\n".join(lines)+"\n",encoding="utf-8")
+
 
 
 def digest(path):
@@ -53,7 +47,8 @@ def digest(path):
 
 def build(engine, source, out, engine_version):
     engine, source, out = (p.resolve() for p in (engine,source,out))
-    if out.exists():
+    archive_suffix = ".zip" if os.name == "nt" else ".tar.gz"
+    if out.exists() or Path(str(out)+archive_suffix).exists():
         raise FileExistsError("Output already exists; choose a fresh directory. Never overwrite a player's package.")
     if out.is_relative_to(engine) or engine.is_relative_to(out) or out == GAME:
         raise ValueError("Use separate input and output folders.")
@@ -63,7 +58,7 @@ def build(engine, source, out, engine_version):
     if not source.is_file():
         raise ValueError("Provide the exact corresponding engine source archive.")
     # Never accept an engine directory that has already been played in.
-    for name in ("worlds","worldmods","mods","clientmods","screenshots","cache","minetest.conf","debug.txt","client"):
+    for name in ("worlds","worldmods","mods","clientmods","screenshots","cache","minetest.conf","debug.txt"):
         p=engine/name
         if p.is_file() or (p.is_dir() and any(p.iterdir())):
             raise ValueError("Engine input contains user data: "+name+"; use a pristine engine.")
@@ -103,7 +98,7 @@ def build(engine, source, out, engine_version):
         for name in ("debug.txt","minetest.conf"):
             (bundled/name).unlink(missing_ok=True)
         staging.rename(out)
-    archive=shutil.make_archive(str(out),"zip",root_dir=out.parent,base_dir=out.name)
+    archive=shutil.make_archive(str(out),"zip" if os.name=="nt" else "gztar",root_dir=out.parent,base_dir=out.name)
     print("Portable package:",archive)
     print("SHA-256:",digest(Path(archive)))
 
