@@ -18,6 +18,7 @@ ID = "oak_and_iron"
 EXE = "OakAndIron" + (".exe" if os.name == "nt" else "")
 # Luanti 5.18.0 builtins on which the adapted menu is based.
 MENU_BASE_HASHES = {
+    "fstk/tabview.lua": "6f4dc3258403df80cf45abcb47663b2d5b8cc015fec151a4a793912ae456b4d7",
     "common/settings/dlg_settings.lua": "63e5671bb6a61ff7cf47ef1eeb5c38ad0abbf770782bb57f53ad951e64fb6739",
     "mainmenu/init.lua": "903b001d914ce88f6264266616df8ab9ce65fc03acd1b988bc6b950c0d30bb5c",
     "mainmenu/tab_about.lua": "24f16f475c56ebbc8ab659babe40443369075f56775578b51738ec4dc716875d",

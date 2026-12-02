@@ -67,7 +67,27 @@ assert(#contentdb.download_queue == 0)
         theme = (package.HERE / 'menu_overlay' / 'mainmenu' / 'game_theme.lua').read_text(encoding='utf8')
         self.assertIn('pkgmgr.find_by_gameid("oak_and_iron")', theme)
         self.assertIn('mm_game_theme.set_game(game)', theme)
-        self.assertNotIn('mm_game_theme.set_game_single("header", gamedetails)', theme)
+        self.assertIn('core.set_topleft_text("")', theme)
+        self.assertIn('mm_game_theme.set_game_single("header", gamedetails)', theme)
+
+    def test_title_wordmark_leaves_vertical_room_in_native_header(self):
+        import struct
+        menu = package.GAME / 'menu'
+        for name in ('header.png', 'header.1.png', 'header.2.png', 'header.3.png'):
+            data = (menu / name).read_bytes()
+            width, height = struct.unpack('>II', data[16:24])
+            self.assertGreaterEqual(width, 900, name)
+            self.assertGreaterEqual(height, 180, name)
+            self.assertGreaterEqual(width / height, 4.5, name)
+
+    def test_native_menu_can_add_spacing_below_the_wordmark(self):
+        mainmenu = (package.HERE / 'menu_overlay' / 'mainmenu' / 'init.lua').read_text(encoding='utf8')
+        tabview_path = package.HERE / 'menu_overlay' / 'fstk' / 'tabview.lua'
+        self.assertIn('tv_main.anchor_offset_y = -0.75', mainmenu)
+        self.assertTrue(tabview_path.is_file())
+        tabview = tabview_path.read_text(encoding='utf8')
+        self.assertIn('self.anchor_offset_y or 0', tabview)
+        self.assertIn('fstk/tabview.lua', package.MENU_BASE_HASHES)
 
     def test_packager_checks_engine_binary_and_builtin_integrity(self):
         from unittest.mock import patch

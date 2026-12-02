@@ -99,6 +99,8 @@ local function init_globals()
 
 	-- Create main tabview
 	local tv_main = tabview_create("maintab", {x = MAIN_TAB_W, y = MAIN_TAB_H}, {x = 0, y = 0})
+	-- Give the centered wordmark more breathing room above the tabs.
+	tv_main.anchor_offset_y = -0.75
 
 	tv_main:set_autosave_tab(true)
 	tv_main:add(tabs.local_game)

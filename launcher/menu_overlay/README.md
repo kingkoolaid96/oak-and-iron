@@ -1,6 +1,6 @@
 # Oak & Iron menu overlay
 
-The Lua files in `mainmenu/` and `common/settings/` are derived from Luanti 5.18.0's
+The Lua files in `mainmenu/`, `common/settings/`, and `fstk/tabview.lua` are derived from Luanti 5.18.0's
 `builtin` menu and settings code. Original copyright and LGPL-2.1-or-later SPDX
 notices are retained in derived files. The corresponding unmodified Luanti source
 archive is supplied in the package's `sources/` directory; the modified menu
