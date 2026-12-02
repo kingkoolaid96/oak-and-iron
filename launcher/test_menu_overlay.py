@@ -67,7 +67,16 @@ assert(#contentdb.download_queue == 0)
         theme = (package.HERE / 'menu_overlay' / 'mainmenu' / 'game_theme.lua').read_text(encoding='utf8')
         self.assertIn('pkgmgr.find_by_gameid("oak_and_iron")', theme)
         self.assertIn('mm_game_theme.set_game(game)', theme)
-        self.assertNotIn('mm_game_theme.set_game_single("header", gamedetails)', theme)
+        self.assertIn('core.set_topleft_text("")', theme)
+        self.assertIn('mm_game_theme.set_game_single("header", gamedetails)', theme)
+
+    def test_title_wordmark_fills_the_native_header_area(self):
+        import struct
+        menu = package.GAME / 'menu'
+        for name in ('header.png', 'header.1.png', 'header.2.png', 'header.3.png'):
+            data = (menu / name).read_bytes()
+            width, height = struct.unpack('>II', data[16:24])
+            self.assertGreaterEqual(width / height, 6.0, name)
 
     def test_packager_checks_engine_binary_and_builtin_integrity(self):
         from unittest.mock import patch

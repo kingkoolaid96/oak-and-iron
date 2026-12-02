@@ -76,7 +76,9 @@ function mm_game_theme.set_game(gamedetails)
 	mm_game_theme.gameid = gamedetails.id
 	mm_game_theme.set_music(gamedetails)
 
-	core.set_topleft_text(gamedetails.name)
+	-- Use the game's Oak & Iron wordmark in the centered theme header rather
+	-- than the engine's small, left-aligned top-left text.
+	core.set_topleft_text("")
 
 	local have_bg = false
 	local have_overlay = mm_game_theme.set_game_single("overlay", gamedetails)
@@ -85,12 +87,9 @@ function mm_game_theme.set_game(gamedetails)
 		have_bg = mm_game_theme.set_game_single("background", gamedetails)
 	end
 
-	mm_game_theme.clear_single("header")
+	mm_game_theme.set_game_single("header", gamedetails)
 	mm_game_theme.clear_single("footer")
 	core.set_clouds(false)
-
-	-- The inherited game headers still carry the old upstream branding.
-	-- Keep the game background and the Oak & Iron title without showing it.
 
 	local c = COLORS[core.settings:get("menu_theme")]
 	if not core.settings:has("menu_theme") and os.date("%m-%d") == "10-31" then

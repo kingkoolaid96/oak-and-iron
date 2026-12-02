@@ -10,6 +10,16 @@ vl_announcements.register_provider({
 })
 
 vl_announcements.register_announcement("voxelibre", {
+	id = "0.1.1",
+	version = "0.1.1",
+	title = S("A Clearer Welcome"),
+	intro = S("Oak & Iron's main menu now greets you with a larger, centered wordmark above the navigation."),
+	details = {{title = S("A clearer title screen"), entries = {
+		S("The Oak & Iron wordmark is now larger and centered above the main-menu tabs."),
+	}}},
+})
+
+vl_announcements.register_announcement("voxelibre", {
 	id = "0.1.0",
 	version = "0.1.0",
 	title = S("A Standalone Way to Play"),
