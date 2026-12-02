@@ -625,7 +625,7 @@ You can view your current position in the debug screen (open with [F5]).=Вы м
 # MCL2 extensions
 # Расширения MCL2
 Creative Mode=Творческий режим
-Enabling Creative Mode in VoxeLibre applies the following changes:=При включении творческого режима в VoxeLibre применяются следующие изменения:
+Enabling Creative Mode in Oak & Iron applies the following changes:=При включении творческого режима в Oak & Iron применяются следующие изменения:
 • You keep the things you've placed=• У вас сохраняются вещи, которые вы размещаете в мире
 • Creative inventory is available to obtain most items easily=• Вам доступен творческий инвентарь для легкого получения большинства предметов
 • Hand breaks all default blocks instantly=• Рука мгновенно разбивает все стандартные блоки

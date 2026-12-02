@@ -1,23 +1,20 @@
-Survive, farm, build, explore, play with friends, and do much more. Inspired by a well-known block game, pushing beyond.
+# How to Play Oak & Iron
 
-How to play:
+Survive, farm, build, explore, and play with friends in this early-development sandbox game for Luanti. Its planned skill and profession systems are not included yet.
 
-#### Download Luanti
-- Navigate to https://www.luanti.org/ to download the client.
-- Once installed, open it and select the "Content" tab
+## Install and start
 
-#### Install VoxeLibre from ContentDB
-- Click "Browse online content" and click the Games button on top
-- Find "VoxeLibre" and click its panel
-- Click "Install" (top-right) and wait for the download to finish
-- Click "Back" twice to return to the main menu
+1. Install [Luanti](https://www.luanti.org/).
+2. Download the source archive from the [Oak & Iron GitHub repository](https://github.com/kingkoolaid96/oak-and-iron) and extract it.
+3. Rename the extracted folder to `oak_and_iron` and place it (the folder containing `game.conf`) in Luanti's `games` directory.
+4. Restart Luanti. Open **Start Game**, choose **Oak & Iron**, create a world, select it, and click **Play Game**.
 
-#### Create new world and play
-- Click the "Start Game" tab
-- At the bottom, click the VoxeLibre icon (ball-like with VL on it)
-- Click "New", give your world a name
-- You can leave "Seed" blank or put in numbers or a word of your choice
-- Pick a mapgen or leave the default (recommended: v7, valleys or carpathian)
-- Pick mapgen options on the right (recommended: all enabled) and click "Create"
-- Select your new world
-- Click "Play Game" and enjoy!
+The internal game ID is `oak_and_iron`. For existing worlds with a different ID, see the [world compatibility guidance](GETTING_STARTED.md#game-identity-and-existing-worlds).
+
+## Starting out
+
+- Punch a tree and collect its trunk blocks.
+- Craft planks from a trunk, then use four planks to make a crafting table.
+- Use the table's 3×3 grid and the in-game crafting guide to discover recipes.
+- Craft a wooden pickaxe to dig stone and collect cobblestone.
+- Explore tools, farming, cooking, building, and the in-game Help menu.

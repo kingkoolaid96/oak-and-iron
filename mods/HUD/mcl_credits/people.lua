@@ -2,16 +2,19 @@ local modname = minetest.get_current_modname()
 local S = minetest.get_translator(modname)
 
 return {
+	{S("Oak & Iron development"), 0xFF51D5, {
+		"kingkoolaid96 (project maintainer; AI-assisted development)",
+	}},
 	{S("Creator of MineClone"), 0x0A9400, {
 		"davedevils",
 	}},
 	{S("Creator of VoxeLibre"), 0xFBF837, {
 		"Wuzzy",
 	}},
-	{S("Maintainer"), 0xFFFFFF, {
+	{S("Upstream VoxeLibre maintainer"), 0xFFFFFF, {
 		"Herowl",
 	}},
-	{S("Previous Maintainers"), 0xFFFFFF, {
+	{S("Upstream VoxeLibre previous maintainers"), 0xFFFFFF, {
 		"Fleckenstein",
 		"kay27",
 		"cora",

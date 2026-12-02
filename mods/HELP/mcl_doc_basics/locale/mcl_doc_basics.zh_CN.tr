@@ -625,7 +625,7 @@ You can view your current position in the debug screen (open with [F5]).=你可�
 # MCL2 extensions
 # 扩展内容 MCL2
 Creative Mode=创造模式 
-Enabling Creative Mode in VoxeLibre applies the following changes:=在沃克斯利布尔（VoxeLibre）中启用创造模式会产生以下变化：
+Enabling Creative Mode in Oak & Iron applies the following changes:=在沃克斯利布尔（Oak & Iron）中启用创造模式会产生以下变化：
 • You keep the things you've placed=• 你放置的东西会保留下来
 • Creative inventory is available to obtain most items easily=• 可使用创造模式背包，便于轻松获取大多数物品
 • Hand breaks all default blocks instantly=• 用手能瞬间破坏所有默认方块

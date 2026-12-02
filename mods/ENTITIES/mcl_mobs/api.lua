@@ -424,7 +424,7 @@ local function warn_user_error ()
 	--minetest.log("time_since_warning: " .. time_since_warning)
 	if time_since_warning > CRASH_WARN_FREQUENCY then
 		last_crash_warn_time = current_time
-		minetest.log("A game crashing bug was prevented. Please provide debug.log information to VoxeLibre dev team for investigation. (Search for: --- Bug report start)")
+		minetest.log("A game crashing bug was prevented. Please provide debug.log information to the Oak & Iron dev team for investigation. (Search for: --- Bug report start)")
 	end
 end
 

@@ -626,7 +626,7 @@ You can view your current position in the debug screen (open with [F5]).=Svoj tr
 ##[ mcl_extension.lua ]##
 # MCL2 extensions
 Creative Mode=Ustvarjalni način
-Enabling Creative Mode in VoxeLibre applies the following changes:=Omogočanje ustvarjalnega načina v igri VoxeLibre prinaša naslednje spremembe:
+Enabling Creative Mode in Oak & Iron applies the following changes:=Omogočanje ustvarjalnega načina v igri Oak & Iron prinaša naslednje spremembe:
 • You keep the things you've placed=• Obdržite stvari, ki ste jih postavili
 • Creative inventory is available to obtain most items easily=• Na voljo je ustvarjalni inventar za preprosto pridobivanje večine predmetov
 • Hand breaks all default blocks instantly=• Roka v trenutku zlomi vse privzete bloke

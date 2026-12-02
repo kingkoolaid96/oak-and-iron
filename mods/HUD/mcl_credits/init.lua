@@ -3,7 +3,7 @@ local S = minetest.get_translator(modname)
 
 mcl_credits = {
 	players = {},
-	description = S("An open-source survival sandbox game in the spirit of Infiniminer and Minecraft"),
+	description = S("An open-source medieval fantasy sandbox RPG built on Luanti"),
 	people = dofile(minetest.get_modpath(modname) .. "/people.lua"),
 }
 
@@ -58,7 +58,7 @@ function mcl_credits.show(player)
 	}
 	add_hud_element({
 		[mcl_vars.hud_type_field] = "image",
-		text = "voxelibre_logo.png",
+		text = "oak_and_iron_logo.png",
 		scale = {x = 1, y = 1},
 	}, huds, 300, 0)
 	add_hud_element({
@@ -89,7 +89,7 @@ function mcl_credits.show(player)
 	end
 	huds.icon = add_hud_element({
 		[mcl_vars.hud_type_field] = "image",
-		text = "voxelibre_icon.png",
+		text = "oak_and_iron_icon.png",
 		scale = {x = 1, y = 1},
 	}, huds, y)
 	mcl_credits.players[name] = huds

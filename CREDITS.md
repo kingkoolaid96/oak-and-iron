@@ -1,15 +1,20 @@
 # Credits
 
+Oak & Iron's original development and the inherited upstream contributions are listed separately. Upstream roles refer to their original projects, not the current Oak & Iron team.
+
+## Oak & Iron development
+* kingkoolaid96 (project maintainer; AI-assisted development)
+
 ## Creator of MineClone
 * davedevils
 
 ## Creator of VoxeLibre
 * Wuzzy
 
-## Maintainer
+## Upstream VoxeLibre maintainer
 * Herowl
 
-## Previous Maintainers
+## Upstream VoxeLibre previous maintainers
 * Fleckenstein
 * kay27
 * cora

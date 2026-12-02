@@ -90,3 +90,6 @@ Structure generation became more deterministic.=Strukturgenerering vart meir det
 Mob spawning, performance, textures, sounds, and model compatibility were improved.=Maning av skapningar, yting, teksturar, lydar og modellkompatibilitet vart forbetra.
 
 Item duplication, world generation, and other bugs were fixed.=Gjenstandskloning, verdengenerering og andre feil vart fiksa.
+
+##[ oak_and_iron.lua ]##
+Show Oak & Iron announcements and release highlights.=Vis kunngjeringar og nøkkelpunkt for utgjevingar frå Oak & Iron.

@@ -69,3 +69,12 @@ Structure generation became more deterministic.=
 Mob spawning, performance, textures, sounds, and model compatibility were improved.=
 
 Item duplication, world generation, and other bugs were fixed.=
+
+##[ oak_and_iron.lua ]##
+Show Oak & Iron announcements and release highlights.=
+A New Beginning=
+Oak & Iron is an independent medieval fantasy sandbox RPG built on Luanti. This first release establishes the game's name and visual identity; planned RPG systems are still in development.=
+What this release includes=
+The game title, icon, and main-menu branding now use Oak & Iron.=
+The current release establishes the game's identity and early-development foundation.=
+Use-based skills and professions are planned, but are not part of this release.=

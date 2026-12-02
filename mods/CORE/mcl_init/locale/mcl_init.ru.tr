@@ -1,5 +1,5 @@
 # textdomain: mcl_init
 ##[ versioning.lua ]##
-Display the game version.=Показать версию VoxeLibre.
+Display the game version.=Показать версию игры.
 Version: @1 @2=
 Map generator active version: @1=
