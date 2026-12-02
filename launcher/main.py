@@ -129,6 +129,14 @@ def endpoint(host, port, player):
     return host, str(int(port)), player
 
 
+def native_menu_command():
+    """Open the bundled engine's actual main menu, with Oak & Iron available."""
+    exe = executable()
+    if not (ENGINE / "games" / GAME_ID / "game.conf").is_file():
+        raise FileNotFoundError("Oak & Iron game files are missing from the package.")
+    return [str(exe), "--config", str(CONFIG), "--gameid", GAME_ID]
+
+
 def command(mode, world="", host="", port="30000", player="", password_file=None):
     exe = executable()
     if not (ENGINE / "games" / GAME_ID / "game.conf").is_file():
@@ -507,5 +515,18 @@ class Launcher(tk.Tk):
         self.destroy()
 
 
+def start_native_menu():
+    args = native_menu_command()
+    ensure_config()
+    return subprocess.run(args, cwd=ENGINE).returncode
+
+
 if __name__ == "__main__":
-    Launcher().mainloop()
+    try:
+        sys.exit(start_native_menu())
+    except (OSError, ValueError) as error:
+        root = tk.Tk()
+        root.withdraw()
+        messagebox.showerror("Could not start Oak & Iron", str(error), parent=root)
+        root.destroy()
+        sys.exit(1)

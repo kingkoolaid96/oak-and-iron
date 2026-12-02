@@ -53,6 +53,28 @@ class LauncherTests(unittest.TestCase):
         main.ensure_config()
         self.assertEqual(self.config.read_text(encoding="utf-8"), "server_announce = false\n")
 
+    def test_native_menu_command_uses_bundled_game_without_skipping_menu(self):
+        with patch.object(main, "executable", return_value=self.exe):
+            args = main.native_menu_command()
+        self.assertEqual(args, [str(self.exe), "--config", str(self.config), "--gameid", main.GAME_ID])
+        self.assertNotIn("--go", args)
+
+    def test_native_menu_rejects_missing_game(self):
+        (self.engine / "games" / main.GAME_ID / "game.conf").unlink()
+        with patch.object(main, "executable", return_value=self.exe):
+            with self.assertRaises(FileNotFoundError):
+                main.native_menu_command()
+
+    def test_start_opens_native_menu_with_existing_config_intact(self):
+        self.config.write_text("name = Player\nmenu_last_game = oak_and_iron\n", encoding="utf-8")
+        with patch.object(main, "executable", return_value=self.exe), \
+             patch.object(main.subprocess, "run") as run:
+            run.return_value.returncode = 0
+            result = main.start_native_menu()
+        self.assertEqual(result, 0)
+        self.assertEqual(self.config.read_text(encoding="utf-8"), "name = Player\nmenu_last_game = oak_and_iron\n")
+        run.assert_called_once_with([str(self.exe), "--config", str(self.config), "--gameid", main.GAME_ID], cwd=self.engine)
+
     def test_commands(self):
         with patch.object(main,"executable",return_value=self.exe):
             solo = main.command("solo",world="My World")

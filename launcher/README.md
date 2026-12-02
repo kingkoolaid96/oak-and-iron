@@ -4,14 +4,14 @@ Development preview; not a released binary. GPL-3.0-or-later. The Luanti engine 
 
 ## Player experience
 
-Extract the entire distribution to a writable directory. On Windows run OakAndIron.exe; on Linux extract the tar.gz and run ./OakAndIron. No separate Luanti or Python installation is needed. Linux still requires compatible system graphics/audio libraries. Start a local world or enter a multiplayer address, UDP port, player name and optional password. The launcher starts the engine directly, skipping its main menu. The engine's in-game UI and some inherited art/branding remain unchanged. Exit normally to return to the launcher.
+Extract the entire distribution to a writable directory. On Windows run OakAndIron.exe; on Linux extract the tar.gz and run ./OakAndIron. No separate Luanti or Python installation is needed. Linux still requires compatible system graphics/audio libraries. The launcher uses Oak & Iron's adapted Luanti menu: create and select worlds, host or join a server, manage mods and texture packs, and adjust settings. Oak & Iron is the fixed game; the menu does not offer other games. In multiplayer, connect directly or add, edit, remove and join your saved server entries. Servers in that list are user-designated, not automatically verified as Oak & Iron.
 
 ## Build a release
 
 Build on each target OS (64-bit Windows and x86-64 Linux initially). Use Python 3.10 or later with working Tkinter, Git, and a virtual environment. Install PyInstaller 6.16.0 in the environment. On Linux install the distribution's python3-tk and native build/runtime dependencies if needed.
 
 1. Clone this repository, checkout the desired commit and ensure tracked changes are clean.
-2. Choose and record an exact Luanti release compatible with the game. Use the same engine release for both platforms. Check the engine version against the inherited game requirements and run the smoke tests below. Do not use an unpinned latest binary.
+2. Use the Luanti 5.18.0 engine release for this launcher menu overlay. The adapted menu files are based on that version's built-in Lua APIs. Check the engine version against the inherited game requirements and run the smoke tests below. Do not use an unpinned latest binary.
 3. On Windows, extract the official portable Windows ZIP for the chosen release. On Linux, build Luanti at that exact tag with the dependencies and instructions in the corresponding upstream source (https://github.com/luanti-org/luanti); set CMake RUN_IN_PLACE=TRUE and BUILD_CLIENT=TRUE. Stage the compiled run-in-place distribution with its bin, builtin, client resources, textures, fonts, locale files and required libraries/licenses. Do not supply a system-installed executable alone. Use a pristine, writable engine folder; the packager rejects several common user-data locations and checks game discovery.
 4. Obtain the exact corresponding engine source archive including any patches and required third-party sources. Retain the engine's license notices. For public releases also document the actual build configuration, toolchain, dependency versions and source/license obligations for bundled libraries, Python, Tcl/Tk and PyInstaller. Do not publish until these have been verified.
 5. Run from the game repository root:
@@ -42,17 +42,17 @@ Use a separate server installation from your client and stop it gracefully befor
 
 ## Saves, security and updates
 
-The portable distribution stores worlds in engine/worlds, engine settings in engine/minetest.conf and launcher preferences in launcher-settings.json. Passwords are never saved in launcher preferences; an optional password is passed using Luanti's password-file option through a temporary file and removed when the child exits normally. A crash may leave that file behind; local system access is assumed trusted. Do not use a shared or untrusted installation. The launcher does not send credentials to any external service, download code, or auto-update.
+The portable distribution stores worlds in engine/worlds and engine settings in engine/minetest.conf. The native Luanti menu manages its own connection details and settings; review those files before sharing a package. The native Content tab can access online content and install it when requested; the standalone wrapper itself does not auto-update.
 
-Use a new directory for each version. Stop all game/server processes, back up the old package and worlds, then copy worlds and reviewed settings into the new package; test with a copy first. Never run the same world in two processes. Existing VoxeLibre worlds with another game ID are intentionally rejected by the launcher; migration needs separate validation. Do not change world.mt blindly. Automatic migration, updates, server browser and installers are not included in this first version.
+Use a new directory for each version. Stop all game/server processes, back up the old package and worlds, then copy worlds and reviewed settings into the new package; test with a copy first. Never run the same world in two processes. Worlds made for another game need separate compatibility validation; do not change world.mt blindly. The wrapper does not automatically migrate or update installations.
 
 ## Release smoke tests (both platforms)
 
 - Clean machine without Luanti/Python: launch package, create world, exit, reopen and verify world persistence.
 - Join a compatible test server with and without password; test wrong password and unreachable server.
 - Start dedicated server, connect, stop gracefully and verify persistence.
-- Verify game discovery and that the default engine menu is bypassed; check engine errors and in-game exit.
-- Confirm no passwords appear in settings or process arguments; inspect logs and temporary-file cleanup.
+- Verify game discovery and that the native engine menu opens with Oak & Iron available; check engine errors and in-game exit.
+- Review native Luanti credential handling and settings before distribution.
 - Test spaces in package paths, Linux executable permissions, package relocation, and an update using backed-up worlds.
 - Verify source archives, credits, required dependency licenses, checksums and platform compatibility before distribution.
 

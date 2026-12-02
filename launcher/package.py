@@ -16,6 +16,27 @@ HERE = Path(__file__).resolve().parent
 GAME = HERE.parent
 ID = "oak_and_iron"
 EXE = "OakAndIron" + (".exe" if os.name == "nt" else "")
+# Luanti 5.18.0 builtins on which the adapted menu is based.
+MENU_BASE_HASHES = {
+    "common/settings/dlg_settings.lua": "63e5671bb6a61ff7cf47ef1eeb5c38ad0abbf770782bb57f53ad951e64fb6739",
+    "mainmenu/init.lua": "903b001d914ce88f6264266616df8ab9ce65fc03acd1b988bc6b950c0d30bb5c",
+    "mainmenu/tab_about.lua": "24f16f475c56ebbc8ab659babe40443369075f56775578b51738ec4dc716875d",
+    "mainmenu/tab_local.lua": "33611e30c6737d9336996b4dc803cacdf54c97647b6627b1026a1f54646cee20",
+    "mainmenu/tab_online.lua": "46dd9d792b168964f8625e588d734eed8b582e06ec69ad672c2004b58249d179",
+    "mainmenu/tab_content.lua": "e9c7b3c616b0d420f1868daf8f1cd83553b3e9ec30b00234110bd2691b248d7d",
+    "mainmenu/dlg_create_world.lua": "774a207af83b4864bd00c1a0cda9316ef1f286232ab2713312ed8c7d1c897926",
+    "mainmenu/game_theme.lua": "89018968200cc7bf06a3bbc6918f10632d632d20d64d53a99fe050425304374d",
+    "mainmenu/content/contentdb.lua": "59ae20f9bb0c20e4635fc4bc4fde505e5efe0d634a5948c87850a6258bdbc086",
+    "mainmenu/content/dlg_contentdb.lua": "e99f9624b11dd4a430004546b308799496abffd1de39be32337729046193b0ea",
+    "mainmenu/content/dlg_install.lua": "15bc490148b42cf297e78841972bb932e11f083167a7ff6fceef0e175a3eb74e",
+    "mainmenu/content/pkgmgr.lua": "c6b2de2e178635d281a2ad95856d0f3e043b80f01ce520e88b22383778f438cb",
+    "mainmenu/content/update_detector.lua": "91f8fcea7caea522406237b99b407f20f30a46efe065510f4bf4ec2dcc262d3a",
+}
+
+
+def copy_menu_overlay(builtin):
+    """Overlay our Luanti 5.18 menu onto a staged, package-relative engine."""
+    shutil.copytree(HERE / "menu_overlay", builtin, dirs_exist_ok=True)
 
 
 def copy_game(target):
@@ -45,6 +66,18 @@ def digest(path):
     return h.hexdigest()
 
 
+def verify_engine_compatibility(engine, binary):
+    version = subprocess.run([str(binary), "--version"], cwd=engine,
+                             capture_output=True, text=True, timeout=30, check=True)
+    first = (version.stdout + version.stderr).splitlines()
+    if not first or not (first[0] == "Luanti 5.18.0" or first[0].startswith("Luanti 5.18.0 ")):
+        raise ValueError("Engine binary is not Luanti 5.18.0.")
+    for relative, expected in MENU_BASE_HASHES.items():
+        path = engine / "builtin" / relative
+        if not path.is_file() or digest(path) != expected:
+            raise ValueError("Incompatible Luanti builtin: " + relative)
+
+
 def copy_additional_sources(target, sources):
     records=[]
     for source in sources:
@@ -60,6 +93,8 @@ def copy_additional_sources(target, sources):
 
 
 def build(engine, source, out, engine_version, additional_sources=()):
+    if engine_version != "5.18.0":
+        raise ValueError("The adapted menu requires Luanti 5.18.0.")
     engine, source, out = (p.resolve() for p in (engine,source,out))
     archive_suffix = ".zip" if os.name == "nt" else ".tar.gz"
     if out.exists() or Path(str(out)+archive_suffix).exists():
@@ -69,6 +104,8 @@ def build(engine, source, out, engine_version, additional_sources=()):
     suffix = ".exe" if os.name=="nt" else ""
     if not (engine/"builtin").is_dir() or not any((engine/"bin"/(n+suffix)).is_file() for n in ("luanti","minetest")):
         raise ValueError("Expected an extracted run-in-place Luanti distribution with bin/ and builtin/.")
+    binary = next(engine/"bin"/(n+suffix) for n in ("luanti", "minetest") if (engine/"bin"/(n+suffix)).is_file())
+    verify_engine_compatibility(engine, binary)
     if not source.is_file():
         raise ValueError("Provide the exact corresponding engine source archive.")
     # Never accept an engine directory that has already been played in.
@@ -86,6 +123,7 @@ def build(engine, source, out, engine_version, additional_sources=()):
         staging.mkdir()
         bundled=staging/"engine"
         shutil.copytree(engine,bundled,ignore=shutil.ignore_patterns("worlds","worldmods","clientmods","screenshots","cache","debug.txt"))
+        copy_menu_overlay(bundled/"builtin")
         games=bundled/"games"
         if games.exists():
             shutil.rmtree(games)
@@ -128,4 +166,6 @@ if __name__=="__main__":
     args=parser.parse_args()
     if subprocess.check_output(["git","-C",str(GAME),"status","--porcelain","--untracked-files=no"],text=True).strip():
         parser.error("Commit tracked changes before packaging so source and binaries match.")
+    if subprocess.check_output(["git","-C",str(GAME),"ls-files","--others","--exclude-standard","--","launcher/menu_overlay"],text=True).strip():
+        parser.error("Commit the menu overlay before packaging so it is included in the source archive.")
     build(args.engine,args.engine_source,args.out,args.engine_version,args.additional_source)
