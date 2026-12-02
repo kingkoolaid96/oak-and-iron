@@ -72,6 +72,10 @@ Item duplication, world generation, and other bugs were fixed.=
 
 ##[ oak_and_iron.lua ]##
 Show Oak & Iron announcements and release highlights.=
+A Standalone Way to Play=
+Oak & Iron now has its own standalone launcher, based on Luanti's launcher, making downloading and playing the game simpler and more streamlined.=
+A simpler way to play=
+Oak & Iron now has its own launcher, based on Luanti's launcher.=
 A New Beginning=
 Oak & Iron is an independent medieval fantasy sandbox RPG built on Luanti. This first release establishes the game's name and visual identity; planned RPG systems are still in development.=
 What this release includes=

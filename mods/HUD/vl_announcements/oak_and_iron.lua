@@ -10,6 +10,16 @@ vl_announcements.register_provider({
 })
 
 vl_announcements.register_announcement("voxelibre", {
+	id = "0.1.0",
+	version = "0.1.0",
+	title = S("A Standalone Way to Play"),
+	intro = S("Oak & Iron now has its own standalone launcher, based on Luanti's launcher, making downloading and playing the game simpler and more streamlined."),
+	details = {{title = S("A simpler way to play"), entries = {
+		S("Oak & Iron now has its own launcher, based on Luanti's launcher."),
+	}}},
+})
+
+vl_announcements.register_announcement("voxelibre", {
 	id = "0.0.1",
 	version = "0.0.1",
 	title = S("A New Beginning"),
