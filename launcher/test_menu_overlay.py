@@ -81,7 +81,7 @@ assert(#contentdb.download_queue == 0)
     def test_native_menu_can_add_spacing_below_the_wordmark(self):
         mainmenu = (package.HERE / 'menu_overlay' / 'mainmenu' / 'init.lua').read_text(encoding='utf8')
         tabview_path = package.HERE / 'menu_overlay' / 'fstk' / 'tabview.lua'
-        self.assertIn('tv_main.anchor_offset_y = -0.5', mainmenu)
+        self.assertIn('tv_main.anchor_offset_y = -0.75', mainmenu)
         self.assertTrue(tabview_path.is_file())
         tabview = tabview_path.read_text(encoding='utf8')
         self.assertIn('self.anchor_offset_y or 0', tabview)
