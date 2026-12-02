@@ -70,13 +70,15 @@ assert(#contentdb.download_queue == 0)
         self.assertIn('core.set_topleft_text("")', theme)
         self.assertIn('mm_game_theme.set_game_single("header", gamedetails)', theme)
 
-    def test_title_wordmark_fills_the_native_header_area(self):
+    def test_title_wordmark_leaves_vertical_room_in_native_header(self):
         import struct
         menu = package.GAME / 'menu'
         for name in ('header.png', 'header.1.png', 'header.2.png', 'header.3.png'):
             data = (menu / name).read_bytes()
             width, height = struct.unpack('>II', data[16:24])
-            self.assertGreaterEqual(width / height, 6.0, name)
+            self.assertGreaterEqual(width, 900, name)
+            self.assertGreaterEqual(height, 180, name)
+            self.assertGreaterEqual(width / height, 4.5, name)
 
     def test_native_menu_can_add_spacing_below_the_wordmark(self):
         mainmenu = (package.HERE / 'menu_overlay' / 'mainmenu' / 'init.lua').read_text(encoding='utf8')
