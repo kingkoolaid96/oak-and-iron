@@ -662,7 +662,6 @@ local professions = {
 
 local is_removed_trade_item = mcl_vars.is_legacy_dimension_item
 
-local sanitize_legacy_dimension_trades
 if vl_unittests and vl_unittests.enabled then
 	vl_unittests.test("villagers no longer trade removed dimension items", function()
 		for _, profession in pairs(professions) do
@@ -676,21 +675,7 @@ if vl_unittests and vl_unittests.enabled then
 		end
 	end)
 
-	vl_unittests.test("saved villager dimension offers are removed", function()
-		local saved = {
-			{wanted = {"mcl_core:emerald 5"}, offered = {name = "mcl_throwing:ender_pearl", count = 1}},
-			{wanted = {"mcl_throwing:ender_pearl 1"}, offered = {name = "mcl_core:emerald", count = 1}},
-			{wanted = {"mcl_core:emerald 4"}, offered = {name = "mcl_nether:glowstone", count = 1}},
-			{wanted = {"mcl_nether:quartz 12"}, offered = {name = "mcl_core:emerald", count = 1}},
-			{wanted = {"mcl_nether:nether_wart_item 22"}, offered = {name = "mcl_core:emerald", count = 1}},
-			{wanted = {"mcl_core:emerald 1"}, offered = {name = "mcl_nether:quartz_pillar", count = 1}},
-			{wanted = {"mcl_core:emerald 1"}, offered = {name = "mcl_nether:quartz_block", count = 1}},
-			{wanted = {"mcl_core:emerald 1"}, offered = {name = "mcl_core:iron_ingot", count = 1}},
-		}
-		vl_unittests.assert_equal(sanitize_legacy_dimension_trades(saved), true)
-		vl_unittests.assert_equal(#saved, 1)
-		vl_unittests.assert_equal(saved[1].offered.name, "mcl_core:iron_ingot")
-	end)
+
 end
 
 local WORK = "work"
@@ -1517,29 +1502,6 @@ local function do_activity (self)
 
 end
 
--- Remove all dimension-exclusive trades from persisted villager offers.
-sanitize_legacy_dimension_trades = function(trades)
-	local removed = false
-	for index = #trades, 1, -1 do
-		local trade = trades[index]
-		local restricted = type(trade.offered) == "table"
-			and is_removed_trade_item(trade.offered.name)
-		if not restricted then
-			for _, wanted in ipairs(type(trade.wanted) == "table" and trade.wanted or {}) do
-				if is_removed_trade_item(wanted) then
-					restricted = true
-					break
-				end
-			end
-		end
-		if restricted then
-			table.remove(trades, index)
-			removed = true
-		end
-	end
-	return removed
-end
-
 local function update_max_tradenum(self)
 	if not self._trades then
 		return
@@ -1547,14 +1509,6 @@ local function update_max_tradenum(self)
 	local trades = minetest.deserialize(self._trades)
 	if type(trades) ~= "table" then
 		return
-	end
-	if sanitize_legacy_dimension_trades(trades) then
-		if #trades == 0 then
-			self._trades = false
-			self._max_tradenum = 0
-			return
-		end
-		self._trades = minetest.serialize(trades)
 	end
 	for t=1, #trades do
 		local trade = trades[t]

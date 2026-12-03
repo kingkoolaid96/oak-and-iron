@@ -286,8 +286,15 @@ minetest.register_craft({
 	}
 })
 
--- Legacy recovery compasses remain registered, but their Netherite recipe is
--- intentionally unavailable without the Nether progression.
+-- Recovery compasses use ordinary materials rather than a removed dimension.
+minetest.register_craft({
+	output = "mcl_compass:" .. stereotype_frame .. "_recovery",
+	recipe = {
+		{"mcl_core:gold_ingot", "mcl_core:lapis", "mcl_core:gold_ingot"},
+		{"mcl_core:lapis", "mcl_compass:" .. stereotype_frame, "mcl_core:lapis"},
+		{"mcl_core:gold_ingot", "mcl_core:lapis", "mcl_core:gold_ingot"},
+	},
+})
 
 minetest.register_alias("mcl_compass:compass", "mcl_compass:" .. stereotype_frame)
 

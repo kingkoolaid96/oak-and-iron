@@ -1,5 +1,5 @@
 -- Oak and Iron: central policy for removed-dimension content.
--- Retain identifiers for saved worlds; never use these as new rewards.
+-- Reject removed content in rewards and regression tests; no save migration.
 local restricted_prefixes = {"mcl_nether:", "mcl_blackstone:", "mcl_crimson:"}
 local restricted_derived_items = {
 	"mcl_fences:nether_brick_fence",
@@ -55,6 +55,10 @@ local legacy_only = {
 	["mcl_throwing:ender_pearl"] = true,
 	["mcl_potions:dragon_breath"] = true,
 	["mcl_potions:ominous"] = true,
+	["mcl_potions:withering"] = true,
+	["mcl_potions:compat_potion"] = true,
+	["mcl_potions:compat_arrow"] = true,
+	["mcl_fire:fire_charge"] = true,
 	["mcl_beacons:beacon"] = true,
 	["mcl_beacons:beacon_beam"] = true,
 	["mcl_chests:ender_chest"] = true,

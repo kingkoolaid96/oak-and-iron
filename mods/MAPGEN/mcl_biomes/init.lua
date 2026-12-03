@@ -22,8 +22,6 @@ local superflat = mg_name == "flat" and minetest.get_mapgen_setting("mcl_superfl
 local mod_mcl_core = minetest.get_modpath("mcl_core")
 local mod_mcl_terrain_features = minetest.get_modpath("mcl_terrain_features")
 local mod_mcl_mushrooms = minetest.get_modpath("mcl_mushrooms")
-local mod_mcl_crimson = minetest.get_modpath("mcl_crimson")
-local mod_mcl_blackstone = minetest.get_modpath("mcl_blackstone")
 local mod_mcl_mangrove = minetest.get_modpath("mcl_mangrove")
 
 --

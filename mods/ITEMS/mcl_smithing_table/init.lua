@@ -6,12 +6,6 @@ local C = minetest.colorize
 
 mcl_smithing_table = {}
 
--- Compatibility API retained as a no-op. Netherite smithing is disabled, but
--- keep this function name so old callers do not fail at load time.
----@param itemstack ItemStack
-function mcl_smithing_table.upgrade_item_netherite(itemstack)
-end
-
 local formspec = table.concat({
 	"formspec_version[4]",
 	"size[11.75,10.425]",
@@ -259,22 +253,3 @@ minetest.register_craft({
 	recipe = "mcl_smithing_table:table",
 	burntime = 15,
 })
-
--- Legacy alias retained for saved-world/API compatibility; both APIs are no-ops.
-function mcl_smithing_table.upgrade_item(itemstack)
-	return mcl_smithing_table.upgrade_item_netherite(itemstack)
-end
-
-if vl_unittests and vl_unittests.enabled then
-	vl_unittests.test("Netherite smithing upgrade API is disabled", function()
-		local stack = {
-			name = "mcl_tools:pick_diamond",
-			get_name = function(self) return self.name end,
-			get_definition = function() return { _mcl_upgradable = true } end,
-			set_name = function(self, name) self.name = name end,
-		}
-		vl_unittests.assert_equal(mcl_smithing_table.upgrade_item_netherite(stack), nil)
-		vl_unittests.assert_equal(mcl_smithing_table.upgrade_item(stack), nil)
-		vl_unittests.assert_equal(stack:get_name(), "mcl_tools:pick_diamond")
-	end)
-end

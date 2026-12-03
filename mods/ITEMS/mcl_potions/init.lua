@@ -25,7 +25,6 @@ mcl_potions.LINGERING_FACTOR = 0.25
 dofile(modpath .. "/functions.lua")
 dofile(modpath .. "/commands.lua")
 dofile(modpath .. "/splash.lua")
-dofile(modpath .. "/lingering.lua")
 dofile(modpath .. "/potions.lua")
 local potions = mcl_potions.registered_potions
 
@@ -326,15 +325,6 @@ mcl_potions.register_splash("water", S("Splash Water Bottle"), "#0022FF", {
 	custom_effect = water_splash,
 	on_splash = mcl_potions._extinguish_nearby_fire,
 })
-mcl_potions.register_lingering("water", S("Lingering Water Bottle"), "#0022FF", {
-	_tt = S("Extinguishes fire and hurts some mobs"),
-	_longdesc = S("A throwable water bottle that will shatter on impact, where it creates a cloud of water vapor that lingers on the ground for a while. This cloud extinguishes fire and hurts mobs that are vulnerable to water."),
-	no_effect = true,
-	stack_max = 16,
-	custom_effect = water_splash,
-	while_lingering = mcl_potions._extinguish_nearby_fire,
-})
-
 core.register_craftitem("mcl_potions:speckled_melon", {
 	description = S("Glistering Melon"),
 	_doc_items_longdesc = S("This shiny melon is full of tiny gold nuggets and would be nice in an item frame. It isn't edible and not useful for anything else."),
@@ -524,14 +514,11 @@ function mcl_potions.register_inversion_recipe(input, output)
 	end
 	inversion_table[input] = output
 end
-local function fill_inversion_table() -- autofills with splash and lingering inversion recipes
+local function fill_inversion_table() -- autofills with splash inversion recipes
 	local filling_table = { }
 	for input, output in pairs(inversion_table) do
 		if potions[input].has_splash and potions[output].has_splash then
 			filling_table[input.."_splash"] = output .. "_splash"
-			if potions[input].has_lingering and potions[output].has_lingering then
-				filling_table[input.."_lingering"] = output .. "_lingering"
-			end
 		end
 	end
 	table.update(inversion_table, filling_table)

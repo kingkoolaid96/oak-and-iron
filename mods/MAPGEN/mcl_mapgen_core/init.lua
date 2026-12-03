@@ -152,7 +152,7 @@ local function xz_to_biomemap_index(x, z, minp, maxp)
 end
 
 
--- Generate basic layer-based nodes: void, bedrock, realm barrier, lava seas, etc.
+-- Generate basic layer-based nodes: void, bedrock, lava seas, etc.
 -- Also perform some basic node replacements.
 
 local bedrock_check
@@ -163,23 +163,23 @@ if mcl_vars.mg_bedrock_is_rough then
 		-- This code assumes a bedrock height of 5 layers.
 
 		local diff = mcl_vars.mg_bedrock_overworld_max - y -- Overworld bedrock
-		local ndiff1 = mcl_vars.mg_bedrock_nether_bottom_max - y -- Nether bedrock, bottom
-		local ndiff2 = mcl_vars.mg_bedrock_nether_top_max - y -- Nether bedrock, ceiling
+
+
 
 		local top
-		if diff == 0 or ndiff1 == 0 or ndiff2 == 4 then
+		if diff == 0 then
 			-- 50% bedrock chance
 			top = 2
-		elseif diff == 1 or ndiff1 == 1 or ndiff2 == 3 then
+		elseif diff == 1 then
 			-- 66.666...%
 			top = 3
-		elseif diff == 2 or ndiff1 == 2 or ndiff2 == 2 then
+		elseif diff == 2 then
 			-- 75%
 			top = 4
-		elseif diff == 3 or ndiff1 == 3 or ndiff2 == 1 then
+		elseif diff == 3 then
 			-- 90%
 			top = 10
-		elseif diff == 4 or ndiff1 == 4 or ndiff2 == 0 then
+		elseif diff == 4 then
 			-- 100%
 			return true
 		else

@@ -751,12 +751,6 @@ function mob_class:do_env_damage()
 			return true
 		end
 
-	elseif self.fire_damage > 0 and below_nodef.name == "mcl_nether:magma" then
-		self.health = self.health - self.fire_damage
-		if self:check_for_death("fire", {type = "environment", pos = pos, node = self.standing_in}) then
-			return true
-		end
-
 	elseif self.fire_damage > 0 and env_hits.fire then
 		self.health = self.health - self.fire_damage
 		mcl_mobs.effect(pos, 5, "fire_basic_flame.png", nil, nil, 1, nil)
@@ -955,10 +949,6 @@ function mob_class:falling(pos, moveresult)
 		end
 	end
 
-	if mcl_portals and mcl_portals.nether_portal_cooloff
-		and mcl_portals.nether_portal_cooloff(self.object) then
-		return false -- mob has teleported through Nether portal - it's 99% not falling
-	end
 
 	local registered_node = minetest.registered_nodes[node_ok(pos).name]
 
