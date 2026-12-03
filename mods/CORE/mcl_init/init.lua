@@ -112,17 +112,7 @@ end
 
 if not superflat and not singlenode then
 	-- Normal mode
-	--[[ Realm stacking (h is for height)
-	- Overworld (h>=256)
-	- Void (h>=1000)
-	- Realm Barrier (h=11), to allow escaping the End
-	- End (h>=256)
-	- Void (h>=1000)
-	- Nether (h=128)
-	- Void (h>=1000)
-	]]
-
-	-- Overworld
+	-- Single playable world above the void.
 	mcl_vars.mg_overworld_min = -62
 	mcl_vars.mg_overworld_max_official = mcl_vars.mg_overworld_min + minecraft_height_limit
 	mcl_vars.mg_bedrock_overworld_min = mcl_vars.mg_overworld_min
@@ -154,7 +144,7 @@ end
 
 mcl_vars.mg_overworld_max = mcl_vars.mapgen_edge_max
 
--- Use VoxeLibre-style dungeons
+-- Enable dungeon generation
 mcl_vars.mg_dungeons = true
 
 -- Set default stack sizes
