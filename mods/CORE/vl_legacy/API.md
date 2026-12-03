@@ -30,6 +30,4 @@ a value that is either a `function(pos, node)` or `string` for this call to have
 affect. If a function is provided, the function is called with `pos` and `node` as
 arguments. If a string is provided, a node name conversion will occur.
 
-This mod provides an LBM and ABM that will automatically call this function for nodes
-with `group:legacy` set.
-
+Automatic world and inventory migration is not supported in Oak and Iron. These explicit helper APIs remain pending removal of their callers.

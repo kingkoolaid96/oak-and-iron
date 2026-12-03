@@ -50,30 +50,3 @@ function mod.convert_node(pos, node)
 		minetest.swap_node(pos, node)
 	end
 end
-
-minetest.register_on_joinplayer(function(player)
-	mod.convert_inventory(player:get_inventory())
-end)
-
-minetest.register_lbm({
-	name = "vl_legacy:convert_container_inventories",
-	nodenames = "group:container",
-	run_at_every_load = true,
-	action = function(pos, node)
-		local meta = minetest.get_meta(pos)
-		mod.convert_inventory(meta:get_inventory())
-	end
-})
-minetest.register_lbm({
-	name = "vl_legacy:convert_nodes",
-	nodenames = "group:legacy",
-	run_at_every_load = true,
-	action = mod.convert_node,
-})
-minetest.register_abm({
-	label = "Convert Legacy Nodes",
-	nodenames = "group:legacy",
-	interval = 5,
-	chance = 1,
-	action = mod.convert_node,
-})
