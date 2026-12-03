@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -148,8 +149,6 @@ def test_removed_dimension_trades_enchantment_and_dead_references():
     playerplus = (REPO / "mods/PLAYER/mcl_playerplus/init.lua").read_text()
     mvps = (REPO / "mods/ITEMS/REDSTONE/mesecons_mvps/init.lua").read_text()
     geode = (REPO / "mods/MAPGEN/mcl_terrain_features/geode.lua").read_text()
-    import re
-
     assert not re.search(r'"mcl_potions:[a-z_]+_arrow"', villager)
     assert '"mcl_bows:arrow"' in villager
     for source in (villager, enchanting, playerplus):
@@ -157,3 +156,47 @@ def test_removed_dimension_trades_enchantment_and_dead_references():
     assert '"swift_sneak"' in villager
     assert "mcl_chests:ender_chest" not in mvps
     assert "local calcite = {}" not in geode
+
+
+def test_deleted_api_references_do_not_survive_in_other_mods():
+    """Check every Lua mod, not only the file defining each deleted API."""
+    removed = {
+        "mcl_mobs": ("register_conversion", "strip_staticdata", "spawn_specific"),
+        "mcl_banners": ("register_pattern_migration", "migrate_pattern_layers"),
+        "mcl_shields": ("migrate_pattern_layers", "import_legacy_pattern_layers"),
+        "mcl_dye": ("add_bone_meal_particle", "register_on_bone_meal_apply"),
+        "mcl_bone_meal": ("register_on_bone_meal_apply", "bone_meal_callbacks"),
+        "mcl_core": ("get_grass_block_type", "get_foliage_block_type", "get_water_block_type"),
+        "mcl_compass": ("get_compass_image",),
+        "mcl_spawn": ("set_spawn_pos",),
+        "mcl_potions": (
+            "strength_func", "leaping_func", "weakness_func", "swiftness_func",
+            "slowness_func", "withering_func", "poison_func", "regeneration_func",
+            "invisiblility_func", "water_breathing_func", "fire_resistance_func",
+            "night_vision_func", "bad_omen_func",
+        ),
+    }
+    patterns = [
+        re.compile(r"\b" + re.escape(module) + r"\s*[.:]\s*" + re.escape(member) + r"\b")
+        for module, members in removed.items()
+        for member in members
+    ]
+    failures = []
+    for path in (REPO / "mods").rglob("*.lua"):
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if line.lstrip().startswith("--"):
+                continue
+            for pattern in patterns:
+                if pattern.search(line):
+                    failures.append(f"{path.relative_to(REPO)}:{number}: {line.strip()}")
+                    break
+    assert not failures, "Deleted API references:\n" + "\n".join(failures)
+
+
+def test_removed_soul_speed_has_no_remaining_translation_entries():
+    locale = REPO / "mods/ITEMS/mcl_enchanting/locale"
+    for path in locale.iterdir():
+        if path.suffix in {".tr", ".txt"}:
+            source = path.read_text(encoding="utf-8")
+            assert "Soul Speed=" not in source, path
+            assert "Increases walking speed on soul sand" not in source, path

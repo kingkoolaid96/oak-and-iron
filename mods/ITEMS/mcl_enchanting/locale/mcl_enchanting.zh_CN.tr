@@ -104,8 +104,6 @@ Silk Touch=精准采集
 Mined blocks drop themselves.=被挖掘的方块会自行掉落，即便原本应掉落其他物品也是如此。
 Smite=亡灵杀手
 Increases damage to undead mobs.=增加对亡灵生物的伤害。
-Soul Speed=灵魂疾行
-Increases walking speed on soul sand and soul soil.=
 Sweeping Edge=横扫之刃
 Increases sweeping attack damage.=增加横扫攻击的伤害。
 Unbreaking=耐久
@@ -116,7 +114,6 @@ Increases movement speed while sneaking.=
 
 ##### not used anymore #####
 
-Increases walking speed on soul sand.=增加在灵魂沙上的行走速度。
 Aqua Affinity=水下速掘
 Increases underwater mining speed.=增加水下挖掘速度。
 Blast Protection=爆炸保护
