@@ -1,2 +1,0 @@
--- Wither spawning was removed with the Nether and End content.
--- Keep this mod entry point for compatibility with existing modpacks.

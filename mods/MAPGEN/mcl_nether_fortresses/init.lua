@@ -1,1 +1,0 @@
--- Nether fortresses, their loot, and their spawns were removed with the Nether.

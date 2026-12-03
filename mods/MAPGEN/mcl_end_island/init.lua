@@ -1,1 +1,0 @@
--- End island generation was removed with the End dimension.

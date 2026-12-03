@@ -1,1 +1,0 @@
--- Strongholds and End portal rooms were removed with the End dimension.

@@ -1,33 +1,22 @@
+-- Clean-start content contract. These tests never preserve or migrate old worlds.
 local t = vl_unittests
+if not t.enabled then return end
 
-local function is_restricted(name)
-	return name:sub(1, #"mcl_nether:") == "mcl_nether:"
-end
-
-t.test("Nether-exclusive registered items are hidden and non-dropping", function()
-	for name, def in pairs(minetest.registered_items) do
-		if is_restricted(name) then
-			t.assert_equal(def.groups.not_in_creative_inventory, 1, name)
-			if minetest.registered_nodes[name] then
-				t.assert_equal(def.drop, "", name)
-				t.assert_equal(def._mcl_silk_touch_drop, false, name)
-				t.assert_equal(def._mcl_fortune_drop, false, name)
-				t.assert_equal(def._mcl_shears_drop, false, name)
-				t.assert_equal(def._vl_crushing_drop, false, name)
-			end
-		end
+t.test_final("removed dimension mods are absent", function()
+	for _, name in ipairs({"mcl_wither_spawning", "mcl_beacons", "mcl_blackstone", "mcl_crimson", "mcl_end", "mcl_nether", "mcl_portals", "mclx_fences", "mcl_end_island", "mcl_nether_fortresses", "mcl_strongholds"}) do
+		assert(not core.get_modpath(name), name .. ": obsolete mod still exists")
 	end
 end)
 
-t.test("Nether-exclusive progression resources have no crafting recipes", function()
-	for _, name in ipairs({
-		"mcl_nether:netherite_scrap",
-		"mcl_nether:netherite_ingot",
-		"mcl_nether:quartz",
-		"mcl_nether:nether_wart_item",
-	}) do
-		t.assert_equal(minetest.get_all_craft_recipes(name), nil, name)
+t.test_final("removed dimension items are not registered at all", function()
+	local failures = {}
+	for name in pairs(core.registered_items) do
+		if mcl_vars.is_legacy_dimension_item(name) then
+			failures[#failures + 1] = name
+		end
 	end
+	table.sort(failures)
+	assert(#failures == 0, "Removed content registered:\n" .. table.concat(failures, "\n"))
 end)
 
 t.test_final("removed derived tools and mob loot are absent", function()
@@ -91,4 +80,18 @@ t.test_final("ordinary registered recipes do not depend on removed dimensions", 
 	end
 	table.sort(issues)
 	assert(#issues == 0, "Legacy recipe dependencies:\n" .. table.concat(issues, "\n"))
+end)
+
+vl_unittests.test_final("removed portal nodes and storage are not registered", function()
+	for _, name in ipairs({
+		"mcl_portals:portal", "mcl_portals:portal_end", "mcl_portals:portal_gateway",
+		"mcl_portals:end_portal_frame", "mcl_portals:end_portal_frame_eye",
+		"mcl_chests:ender_chest", "mcl_chests:ender_chest_small",
+		"mcl_beds:respawn_anchor", "mcl_beds:respawn_anchor_charged_4",
+	}) do
+		assert(not core.registered_items[name], name)
+	end
+	for name in pairs(core.registered_items) do
+		assert(not name:match("^mcl_chests:.*_shulker_box"), name)
+	end
 end)
