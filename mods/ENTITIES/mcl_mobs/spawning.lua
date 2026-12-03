@@ -233,7 +233,7 @@ end
 -- this is where all of the spawning information is kept
 ---@class mcl_mobs.SpawnDef
 ---@field name string Name of the mob. Required
----@field dimension "overworld"|"nether"|"end"
+---@field dimension "overworld"
 ---@field type_of_spawning "ground"|"water"|"lava"
 ---@field biomes? string[] List of biomes the mob can spawn in
 ---@field biomes_lookup {[string]: boolean} Lookup table version of biomes field
