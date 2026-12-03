@@ -382,7 +382,14 @@ function mcl_potions.register_ingredient_potion(input, out_table)
 	output_table[input] = out_table
 end
 
+-- A common woodland fungus replaces Nether wart as the base reagent.
+local base_reagent = "mcl_mushrooms:mushroom_brown"
+local mushroom_groups = table.copy(core.registered_items[base_reagent].groups)
+mushroom_groups.brewitem = 1
+core.override_item(base_reagent, {groups = mushroom_groups})
+
 local water_table = {
+	[base_reagent] = "mcl_potions:awkward",
 	["mcl_potions:fermented_spider_eye"] = "mcl_potions:weakness",
 	["mcl_potions:speckled_melon"] = "mcl_potions:mundane",
 	["mcl_core:sugar"] = "mcl_potions:mundane",
@@ -626,6 +633,15 @@ function mcl_potions.get_alchemy(ingr, pot)
 end
 
 if vl_unittests and vl_unittests.enabled then
+	vl_unittests.test("Overworld mushroom base unlocks ordinary potions", function()
+		for _, water in ipairs({"mcl_potions:water", "mcl_potions:river_water"}) do
+			local base = mcl_potions.get_alchemy(base_reagent, ItemStack(water))
+			vl_unittests.assert_equal(base:get_name(), "mcl_potions:awkward")
+			local potion = mcl_potions.get_alchemy("mcl_core:sugar", base)
+			vl_unittests.assert_equal(potion:get_name(), "mcl_potions:swiftness")
+		end
+		vl_unittests.assert_equal(core.get_item_group(base_reagent, "brewitem"), 1)
+	end)
 	vl_unittests.test("Nether-exclusive potion ingredients cannot be brewed", function()
 		local blocked = {
 			"mcl_nether:nether_wart_item", "mcl_nether:glowstone_dust",

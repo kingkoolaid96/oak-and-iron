@@ -10,6 +10,8 @@ t.test("Nether-exclusive registered items are hidden and non-dropping", function
 			t.assert_equal(def.groups.not_in_creative_inventory, 1, name)
 			if minetest.registered_nodes[name] then
 				t.assert_equal(def.drop, "", name)
+				t.assert_equal(def._mcl_silk_touch_drop, false, name)
+				t.assert_equal(def._mcl_fortune_drop, false, name)
 			end
 		end
 	end

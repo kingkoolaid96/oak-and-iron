@@ -38,10 +38,12 @@ if vl_unittests and vl_unittests.enabled then
 		vl_unittests.assert_equal(safe.y, overworld_spawn.y)
 		vl_unittests.assert_equal(safe.z, overworld_spawn.z)
 
-		safe = mcl_spawn.get_safe_void_spawn_pos(old_dimension_spawn, old_dimension_spawn)
-		vl_unittests.assert_equal(safe.x, 0)
-		vl_unittests.assert_equal(safe.y, 0)
-		vl_unittests.assert_equal(safe.z, 0)
+		local original = mcl_spawn.find_safe_surface_spawn
+		mcl_spawn.find_safe_surface_spawn = function() return overworld_spawn end
+		local ok, fallback = pcall(mcl_spawn.get_safe_void_spawn_pos, old_dimension_spawn, old_dimension_spawn)
+		mcl_spawn.find_safe_surface_spawn = original
+		vl_unittests.assert_equal(ok, true)
+		vl_unittests.assert_equal(fallback, overworld_spawn)
 	end)
 	vl_unittests.test("void world spawn falls back through the respawn path", function()
 		local void_world_spawn = {x = 0, y = mcl_vars.mg_overworld_min - 128, z = 0}
@@ -58,13 +60,26 @@ if vl_unittests and vl_unittests.enabled then
 			set_pos = function(_, pos) actual_spawn = pos end,
 		}
 		local original_world_spawn = mcl_spawn.get_world_spawn_pos
+		local original_find = mcl_spawn.find_safe_surface_spawn
+		local safe = {x = 16, y = mcl_vars.mg_overworld_min + 20, z = 16}
 		mcl_spawn.get_world_spawn_pos = function() return void_world_spawn end
+		mcl_spawn.find_safe_surface_spawn = function() return safe end
 		local ok = pcall(mcl_spawn.spawn, player)
+		mcl_spawn.find_safe_surface_spawn = original_find
 		mcl_spawn.get_world_spawn_pos = original_world_spawn
 		vl_unittests.assert_equal(ok, true)
-		vl_unittests.assert_equal(actual_spawn.x, 0)
-		vl_unittests.assert_equal(actual_spawn.y, 0)
-		vl_unittests.assert_equal(actual_spawn.z, 0)
+		vl_unittests.assert_equal(actual_spawn.x, safe.x)
+		vl_unittests.assert_equal(actual_spawn.y, safe.y)
+		vl_unittests.assert_equal(actual_spawn.z, safe.z)
+	end)
+	vl_unittests.test("surface fallback never returns invented coordinates", function()
+		local old = {x = 0, y = mcl_vars.mg_overworld_min - 128, z = 0}
+		local original = mcl_spawn.find_safe_surface_spawn
+		mcl_spawn.find_safe_surface_spawn = function() return nil end
+		local ok, fallback = pcall(mcl_spawn.get_safe_void_spawn_pos, old, old)
+		mcl_spawn.find_safe_surface_spawn = original
+		vl_unittests.assert_equal(ok, true)
+		vl_unittests.assert_equal(fallback, nil)
 	end)
 	vl_unittests.test("legacy command spawn in removed dimension is migrated on respawn", function()
 		local old_spawn = {x = 0, y = mcl_vars.mg_overworld_min - 128, z = 0}
@@ -214,8 +229,8 @@ local function good_for_respawn(pos, player)
 		or minetest.is_protected(pos0, player or "")
 		or minetest.is_protected(pos1, player or "")
 		or minetest.is_protected(pos2, player or "")
-		or (not player and minetest.get_node_light(pos1, 0.5) < 8)
-		or (not player and minetest.get_node_light(pos2, 0.5) < 8)
+		or (not player and (minetest.get_node_light(pos1, 0.5) or 0) < 8)
+		or (not player and (minetest.get_node_light(pos2, 0.5) or 0) < 8)
 		or nn0 == "ignore"
 		or nn1 == "ignore"
 		or nn2 == "ignore"
@@ -226,9 +241,13 @@ local function good_for_respawn(pos, player)
 	local def0 = minetest.registered_nodes[nn0]
 	local def1 = minetest.registered_nodes[nn1]
 	local def2 = minetest.registered_nodes[nn2]
-	return def0.walkable and (not def1.walkable) and (not def2.walkable) and
-		(def1.damage_per_second == nil or def2.damage_per_second <= 0) and
-		(def1.damage_per_second == nil or def2.damage_per_second <= 0)
+	if not (def0 and def1 and def2) then return false end
+	local function harmless(def)
+		return (def.damage_per_second or 0) <= 0
+			and (not def.liquidtype or def.liquidtype == "none")
+	end
+	return def0.walkable and not def1.walkable and not def2.walkable
+		and harmless(def0) and harmless(def1) and harmless(def2)
 end
 
 
@@ -412,6 +431,42 @@ function mcl_spawn.is_disabled_respawn_anchor(name)
 		or name:match("^mcl_beds:respawn_anchor_charged_[1-4]$") ~= nil
 end
 
+-- Find a real Overworld surface, not an arbitrary coordinate. Only use
+-- terrain that has been loaded and checked for headroom, liquids and damage.
+function mcl_spawn.is_safe_surface_spawn(pos, player_name)
+	return pos ~= nil and not mcl_worlds.is_in_void(pos)
+		and good_for_respawn(vector.round(pos), player_name or "")
+end
+
+function mcl_spawn.get_surface_spawn_candidates()
+	local candidates = {}
+	for _, radius in ipairs({0, 16, 32, 64, 128, 256}) do
+		for _, x in ipairs(radius == 0 and {0} or {-radius, 0, radius}) do
+			for _, z in ipairs(radius == 0 and {0} or {-radius, 0, radius}) do
+				if radius == 0 or math.abs(x) == radius or math.abs(z) == radius then
+					local y = core.get_spawn_level(x, z)
+					if y and y >= mcl_vars.mg_overworld_min then
+						candidates[#candidates + 1] = {x = x, y = y, z = z}
+					end
+				end
+			end
+		end
+	end
+	return candidates
+end
+
+function mcl_spawn.find_safe_surface_spawn(candidates, player_name)
+	for _, candidate in ipairs(candidates or mcl_spawn.get_surface_spawn_candidates()) do
+		for dy = -3, 3 do
+			local pos = vector.offset(candidate, 0, dy, 0)
+			if mcl_spawn.is_safe_surface_spawn(pos, player_name) then
+				return pos
+			end
+		end
+	end
+	return nil
+end
+
 -- Keep persisted player/world spawns out of removed dimension layers.
 function mcl_spawn.get_safe_void_spawn_pos(player_spawn, world_spawn)
 	local function is_void(pos)
@@ -427,7 +482,7 @@ function mcl_spawn.get_safe_void_spawn_pos(player_spawn, world_spawn)
 		spawn = world_spawn
 	end
 	if not spawn or is_void(spawn) then
-		spawn = {x = 0, y = 0, z = 0}
+		spawn = mcl_spawn.find_safe_surface_spawn()
 	end
 	return spawn
 end
@@ -455,7 +510,7 @@ function mcl_spawn.get_player_spawn_pos(player)
 			-- Bed is destroyed:
 			if return_spawn then
 				mcl_spawn.set_player_spawn_pos(player, nil, false, false)
-				core.chat_send_player(player:get_player_name(), S("Your spawn bed was missing or blocked, and you had no charged respawn anchor!"))
+				core.chat_send_player(player:get_player_name(), S("Your spawn bed was missing or blocked!"))
 				return world_spawn, false
 			end
 		end
@@ -488,6 +543,11 @@ end
 
 function mcl_spawn.spawn(player)
 	local pos, is_psp = mcl_spawn.get_player_spawn_pos(player)
+	if not pos then
+		-- Let the engine handle its normal spawn search; never set a nil or
+		-- fabricated position. The void recovery callback handles old saves.
+		return false
+	end
 	local custom_spawn = true
 	if (not is_psp) and pos == start_pos then
 		-- We here if we have neither player's nor world's spawn point

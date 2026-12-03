@@ -1,4 +1,8 @@
 local S = core.get_translator(core.get_current_modname())
+local BREWING_FUEL = "mcl_core:charcoal_lump"
+local function is_brewing_fuel(stack)
+	return stack:get_name() == BREWING_FUEL
+end
 
 local function active_brewing_formspec(fuel_percent, brew_percent)
 	return table.concat({
@@ -11,7 +15,7 @@ local function active_brewing_formspec(fuel_percent, brew_percent)
 		"list[current_player;main;0,7.75;9,1;]",
 		mcl_formspec.get_itemslot_bg(0,7.75,9,1),
 		"list[context;fuel;0.5,1.75;1,1;]",
-		mcl_formspec.get_itemslot_bg(0.5,1.75,1,1),"image[0.5,1.75;1,1;mcl_brewing_fuel_bg.png]",
+		mcl_formspec.get_itemslot_bg(0.5,1.75,1,1),"image[0.5,1.75;1,1;mcl_core_charcoal.png]",
 		"list[context;input;2.75,0.5;1,1;]",
 		mcl_formspec.get_itemslot_bg(2.75,0.5,1,1),
 		"list[context;stand;4.5,2.5;1,1;]",
@@ -47,7 +51,7 @@ local brewing_formspec = table.concat({
 	"list[current_player;main;0,7.75;9,1;]",
 	mcl_formspec.get_itemslot_bg(0,7.75,9,1),
 	"list[context;fuel;0.5,1.75;1,1;]",
-	mcl_formspec.get_itemslot_bg(0.5,1.75,1,1),"image[0.5,1.75;1,1;mcl_brewing_fuel_bg.png]",
+	mcl_formspec.get_itemslot_bg(0.5,1.75,1,1),"image[0.5,1.75;1,1;mcl_core_charcoal.png]",
 	"list[context;input;2.75,0.5;1,1;]",
 	mcl_formspec.get_itemslot_bg(2.75,0.5,1,1),
 	"list[context;stand;4.5,2.5;1,1;]",
@@ -180,11 +184,11 @@ local function brewing_stand_timer(pos, elapsed)
 
 		elseif fuel == 0 then  --get more fuel from fuel_list
 
-			-- only allow flaming powder fuel
+			-- only allow charcoal fuel
 			fuel_name = inv:get_stack("fuel",1):get_name()
 			fuel_count = inv:get_stack("fuel",1):get_count()
 
-			if fuel_name == "mcl_mobitems:flaming_powder" then -- Grab another fuel
+			if fuel_name == BREWING_FUEL then -- Grab another fuel
 
 				if (fuel_count-1) ~= 0 then
 					inv:set_stack("fuel",1,fuel_name.." "..(fuel_count-1))
@@ -260,8 +264,8 @@ end
 
 local doc_string =
 	S("To use a brewing stand, rightclick it.").."\n"..
-	S("To brew, you need flaming powder as fuel, a brewing material and at least 1 glass bottle filled with a liquid.").."\n"..
-	S("Place the flaming powder in the left slot, the brewing material in the middle slot and 1-3 bottles in the remaining slots.").."\n"..
+	S("To brew, you need charcoal as fuel, a brewing material and at least 1 glass bottle filled with a liquid.").."\n"..
+	S("Place the charcoal in the left slot, the brewing material in the middle slot and 1-3 bottles in the remaining slots.").."\n"..
 	S("When you have found a good combination, the brewing will commence automatically and steam starts to appear, using up the fuel and brewing material. The potions will soon be ready.").."\n"..
 	S("Different combinations of brewing materials and liquids will give different results. Try to experiment!")
 
@@ -279,6 +283,8 @@ local function allow_put(pos, listname, index, stack, player)
 	if core.is_protected(pos, name) then
 		core.record_protection_violation(pos, name)
 		return 0
+	elseif listname == "fuel" then
+		return is_brewing_fuel(stack) and stack:get_count() or 0
 	elseif listname == "stand" then
 		local meta = core.get_meta(pos)
 		local inv = meta:get_inventory()
@@ -301,11 +307,12 @@ local function allow_put(pos, listname, index, stack, player)
 				end
 			end
 			return 0
-		elseif not fuel_stack:is_empty() and fuel_stack:item_fits(stack:peek_item()) then
-			return fuel_stack:get_free_space()
+		elseif is_brewing_fuel(stack) then
+			if fuel_stack:is_empty() then return stack:get_count() end
+			return fuel_stack:item_fits(stack:peek_item()) and fuel_stack:get_free_space() or 0
 		elseif not input_stack:is_empty() and input_stack:item_fits(stack:peek_item()) then
 			return input_stack:get_free_space()
-		elseif fuel_stack:is_empty() or input_stack:is_empty() then
+		elseif input_stack:is_empty() then
 			return stack:get_count()
 		else
 			return 0
@@ -332,15 +339,12 @@ local function on_put(pos, listname, index, stack, player)
 					break
 				end
 			end
-		elseif not fuel_stack:is_empty() and fuel_stack:item_fits(stack) then
-			inv:add_item("fuel", stack)
-			inv:set_stack("distr", 1, ItemStack())
+		elseif is_brewing_fuel(stack) then
+			inv:set_stack("distr", 1, inv:add_item("fuel", stack))
 		elseif inv:room_for_item("input", stack) then
 			inv:add_item("input", stack)
 			inv:set_stack("distr", 1, ItemStack())
-		elseif inv:room_for_item("fuel", stack) then
-			inv:add_item("fuel", stack)
-			inv:set_stack("distr", 1, ItemStack())
+
 		end
 	end
 	for i=1, inv:get_size("stand") do
@@ -374,6 +378,13 @@ local function allow_take(pos, listname, index, stack, player)
 end
 
 local function allow_move(pos, from_list, from_index, to_list, to_index, count, player)
+	if core.is_protected(pos, player:get_player_name()) then
+		core.record_protection_violation(pos, player:get_player_name())
+		return 0
+	end
+	if to_list == "fuel" and not is_brewing_fuel(core.get_meta(pos):get_inventory():get_stack(from_list, from_index)) then
+		return 0
+	end
 	if (from_list == "stand" or to_list == "stand")
 			and (from_list ~= to_list
 				or not core.get_meta(pos):get_inventory():get_stack(to_list, to_index):is_empty())
@@ -400,7 +411,7 @@ local function hoppers_on_try_push(pos, hop_pos, hop_inv, hop_list)
 		return inv, "input", mcl_util.select_stack(hop_inv, hop_list, inv, "input", filter, 1)
 	else
 		local filter = function(stack)
-			return stack:get_name() == "mcl_mobitems:flaming_powder"
+			return is_brewing_fuel(stack)
 		end
 		local stack = mcl_util.select_stack(hop_inv, hop_list, inv, "fuel", filter, 1 )
 		if stack then
@@ -771,9 +782,27 @@ stand_def_111.node_box = {
 }
 core.register_node("mcl_brewing:stand_111", stand_def_111)
 
+-- An ordinary iron support and cobblestone base replace the old flaming rod.
+core.register_craft({
+	output = "mcl_brewing:stand_000",
+	recipe = {
+		{"", "mcl_core:iron_ingot", ""},
+		{"mcl_core:cobble", "mcl_core:cobble", "mcl_core:cobble"},
+	},
+})
+
 if vl_unittests and vl_unittests.enabled then
-	vl_unittests.test("brewing stands cannot be crafted from removed Nether materials", function()
-		vl_unittests.assert_equal(core.get_all_craft_recipes("mcl_brewing:stand_000"), nil)
+	vl_unittests.test("brewing stands are craftable using Overworld materials", function()
+		local result = core.get_craft_result({method = "normal", width = 3, items = {
+			ItemStack(""), ItemStack("mcl_core:iron_ingot"), ItemStack(""),
+			ItemStack("mcl_core:cobble"), ItemStack("mcl_core:cobble"), ItemStack("mcl_core:cobble"),
+		}})
+		vl_unittests.assert_equal(result.item:get_name(), "mcl_brewing:stand_000")
+	end)
+	vl_unittests.test("charcoal replaces flaming powder as brewing fuel", function()
+		vl_unittests.assert_equal(is_brewing_fuel(ItemStack(BREWING_FUEL)), true)
+		vl_unittests.assert_equal(is_brewing_fuel(ItemStack("mcl_mobitems:flaming_powder")), false)
+		vl_unittests.assert_equal(is_brewing_fuel(ItemStack("mcl_core:iron_ingot")), false)
 	end)
 end
 

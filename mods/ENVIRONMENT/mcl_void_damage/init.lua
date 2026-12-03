@@ -11,8 +11,71 @@ local send_chat = minetest.chat_send_player
 local get_connected = minetest.get_connected_players
 
 local function get_safe_spawn_pos(player)
-	return get_safe_void_spawn_pos(get_spawn_pos(player), get_world_spawn_pos())
+	local pos = get_safe_void_spawn_pos(get_spawn_pos(player), get_world_spawn_pos())
+	local name = player:get_player_name()
+	if mcl_spawn.is_safe_surface_spawn(pos, name) then return pos end
+	return mcl_spawn.find_safe_surface_spawn(nil, name)
 end
+
+-- Keep old saves intact while the engine generates a checked rescue point.
+-- Never hold a PlayerRef across an asynchronous emerge callback.
+local recovering = {}
+local function recover_player(player)
+	local name = player:get_player_name()
+	if recovering[name] then return end
+	local function relocate(target, pos)
+		target:set_pos(pos)
+		dim_change(target, pos_to_dim(pos))
+		send_chat(name, S("The void is off-limits to you!"))
+	end
+	local pos = get_safe_spawn_pos(player)
+	if pos then
+		relocate(player, pos)
+		return
+	end
+	local state = {candidates = mcl_spawn.get_surface_spawn_candidates(), index = 0}
+	recovering[name] = state
+	local function next_candidate()
+		if recovering[name] ~= state then return end
+		local target = minetest.get_player_by_name(name)
+		if not target or not target:get_pos() or not is_in_void(target:get_pos()) then
+			recovering[name] = nil
+			return
+		end
+		state.index = state.index + 1
+		local candidate = state.candidates[state.index]
+		if not candidate then
+			-- No verified location; keep the player safe, and let an admin
+			-- set a valid spawn or teleport them rather than lose inventory.
+			minetest.log("error", "[mcl_void_damage] No safe Overworld spawn for " .. name)
+			return
+		end
+		minetest.emerge_area(vector.offset(candidate, -1, -5, -1),
+			vector.offset(candidate, 1, 5, 1), function(_, _, remaining)
+				if remaining ~= 0 then return end
+				minetest.after(0, function()
+					if recovering[name] ~= state then return end
+					local current = minetest.get_player_by_name(name)
+					if not current or not current:get_pos() or not is_in_void(current:get_pos()) then
+						recovering[name] = nil
+						return
+					end
+					local safe = mcl_spawn.find_safe_surface_spawn({candidate}, name)
+					if safe then
+						recovering[name] = nil
+						relocate(current, safe)
+					else
+						next_candidate()
+					end
+				end)
+			end)
+	end
+	next_candidate()
+end
+
+minetest.register_on_leaveplayer(function(player)
+	recovering[player:get_player_name()] = nil
+end)
 
 local voidtimer = 0
 local VOID_DAMAGE_FREQ = 0.5
@@ -45,8 +108,10 @@ minetest.register_on_mods_loaded(function()
 			end
 			self._void_timer = 0
 
-			local _, void_deadly = is_in_void(pos)
-			if void_deadly then
+			local in_void, void_deadly = is_in_void(pos)
+			local name = player:get_player_name()
+			if not in_void then recovering[name] = nil end
+			if void_deadly and not recovering[name] then
 				--local ent = obj:get_luaentity()
 				obj:remove()
 				return
@@ -59,20 +124,11 @@ end)
 
 -- Move players out of removed dimension layers when loading an existing world.
 minetest.register_on_joinplayer(function(player)
+	local name = player:get_player_name()
 	minetest.after(0, function()
-		if not player:is_player() then
-			return
-		end
-		local pos = player:get_pos()
-		if not pos then
-			return
-		end
-		local _, void_deadly = is_in_void(pos)
-		if void_deadly then
-			local spawn = get_safe_spawn_pos(player)
-			player:set_pos(spawn)
-			dim_change(player, pos_to_dim(spawn))
-			send_chat(player:get_player_name(), S("The void is off-limits to you!"))
+		local current = minetest.get_player_by_name(name)
+		if current and current:get_pos() and is_in_void(current:get_pos()) then
+			recover_player(current)
 		end
 	end)
 end)
@@ -97,10 +153,7 @@ minetest.register_globalstep(function(dtime)
 				if is_immortal or not enable_damage then
 					-- If damage is disabled, we can't kill players.
 					-- So we just teleport the player back to spawn.
-					local spawn = get_safe_spawn_pos(player)
-					player:set_pos(spawn)
-					dim_change(player, pos_to_dim(spawn))
-					send_chat(player:get_player_name(), S("The void is off-limits to you!"))
+					recover_player(player)
 				elseif enable_damage and not is_immortal then
 					-- Damage enabled, not immortal: Deal void damage (4 HP / 0.5 seconds)
 					if player:get_hp() > 0 then

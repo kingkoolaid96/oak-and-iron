@@ -438,9 +438,14 @@ local function apply_restrictions()
 		if is_restricted(name) then
 			local groups = table.copy(def.groups or {})
 			groups.not_in_creative_inventory = 1
+			groups.not_in_craft_guide = 1
 			local override = {groups = groups}
 			if minetest.registered_nodes[name] then
 				override.drop = ""
+				-- Enchantments use separate drop definitions. A blank ordinary
+				-- drop alone does not make a legacy ore unobtainable.
+				override._mcl_silk_touch_drop = false
+				override._mcl_fortune_drop = false
 			end
 			minetest.override_item(name, override)
 			-- This includes recipes registered by other mods, such as Nether blocks.
@@ -474,7 +479,32 @@ end
 -- consumers see the disabled legacy items. Reapply after all mods register to
 -- catch derived blocks and recipes added by dependent mods.
 apply_restrictions()
-minetest.register_on_mods_loaded(apply_restrictions)
+minetest.register_on_mods_loaded(function()
+	apply_restrictions()
+	-- The unit-test runner's mods-loaded callback can run before ours.
+	-- Assert the final state here too, after the real late sweep.
+	if vl_unittests.enabled then
+		for name, def in pairs(minetest.registered_items) do
+			if is_restricted(name) then
+				assert(def.groups.not_in_creative_inventory == 1, name .. ": visible in creative")
+				assert(def.groups.not_in_craft_guide == 1, name .. ": visible in craft guide")
+				assert(not minetest.get_all_craft_recipes(name), name .. ": legacy recipe survived")
+				if minetest.registered_nodes[name] then
+					assert(def.drop == "", name .. ": normal drop survived")
+					assert(not def._mcl_silk_touch_drop and not def._mcl_fortune_drop,
+						name .. ": enchanted drop survived")
+				end
+			end
+		end
+		for input, outputs in pairs(mcl_stonecutter.registered_recipes) do
+			assert(not is_restricted(input), input .. ": legacy stonecutter input survived")
+			for output in pairs(outputs) do
+				assert(not is_restricted(output), output .. ": legacy stonecutter output survived")
+			end
+		end
+		minetest.log("action", "[mcl_nether] final legacy restrictions verified")
+	end
+end)
 
 local modpath = minetest.get_modpath(minetest.get_current_modname())
 if vl_unittests.enabled then
