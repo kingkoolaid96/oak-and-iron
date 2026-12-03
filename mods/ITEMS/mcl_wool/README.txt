@@ -1,7 +1,7 @@
 Luanti 0.4 mod: wool
 ======================
 
-Mostly backward-compatible with jordach's 16-color wool mod.
+This mod provides the game's 16 wool colors and matching carpets.
 
 License of source code:
 -----------------------

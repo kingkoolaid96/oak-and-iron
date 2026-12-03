@@ -908,7 +908,6 @@ mcl_fences:fence_gate_open 108 83 65
 mcl_fences:jungle_fence 115 81 60
 mcl_fences:jungle_fence_gate 115 81 60
 mcl_fences:jungle_fence_gate_open 115 81 60
-mcl_fences:nether_brick_fence 49 24 25
 mcl_fences:spruce_fence 85 68 55
 mcl_fences:spruce_fence_gate 85 68 55
 mcl_fences:spruce_fence_gate_open 85 68 55
