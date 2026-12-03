@@ -274,7 +274,7 @@ minetest.register_craft({
 	output = "mcl_observers:observer_off",
 	recipe = {
 		{ "mcl_core:cobble", "mcl_core:cobble", "mcl_core:cobble" },
-		{ "mcl_nether:quartz", "mesecons:redstone", "mesecons:redstone" },
+		{ "mcl_core:iron_ingot", "mesecons:redstone", "mesecons:redstone" },
 		{ "mcl_core:cobble", "mcl_core:cobble", "mcl_core:cobble" },
 	},
 })
@@ -282,11 +282,10 @@ minetest.register_craft({
 	output = "mcl_observers:observer_off",
 	recipe = {
 		{ "mcl_core:cobble", "mcl_core:cobble", "mcl_core:cobble" },
-		{ "mesecons:redstone", "mesecons:redstone", "mcl_nether:quartz" },
+		{ "mesecons:redstone", "mesecons:redstone", "mcl_core:iron_ingot" },
 		{ "mcl_core:cobble", "mcl_core:cobble", "mcl_core:cobble" },
 	},
 })
-minetest.clear_craft({output = "mcl_observers:observer_off"})
 
 if realtime then
 	-- Override basic functions for observing:

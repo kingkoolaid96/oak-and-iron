@@ -46,23 +46,18 @@ t.test("Nether-exclusive Overworld items are hidden and uncraftable", function()
 	end
 end)
 
-t.test("Nether quartz Overworld recipes are removed", function()
+t.test_final("restored Overworld recipes are available without legacy ingredients", function()
 	for _, name in ipairs({
-		"mcl_core:granite",
-		"mcl_core:diorite",
-		"mcl_comparators:comparator_off_comp",
-		"mesecons_lightstone:lightstone_off",
+		"mcl_core:granite", "mcl_core:diorite", "mcl_comparators:comparator_off_comp",
+		"mesecons_lightstone:lightstone_off", "mesecons_solarpanel:solar_panel_off",
+		"mcl_observers:observer_off", "mcl_compass:lodestone",
 	}) do
-		t.assert_equal(minetest.get_all_craft_recipes(name), nil, name)
-	end
-end)
-
--- Confirm that no dependent mod reintroduces these recipes in the late sweep.
-t.test_final("Existing solar panel and observer recipe removals remain", function()
-	for _, name in ipairs({
-		"mesecons_solarpanel:solar_panel_off",
-		"mcl_observers:observer_off",
-	}) do
-		t.assert_equal(minetest.get_all_craft_recipes(name), nil, name)
+		local recipes = minetest.get_all_craft_recipes(name)
+		assert(recipes and #recipes > 0, name .. ": missing replacement recipe")
+		for _, recipe in ipairs(recipes) do
+			for _, item in pairs(recipe.items or {}) do
+				assert(not item:match("^mcl_nether:"), name .. ": legacy ingredient " .. item)
+			end
+		end
 	end
 end)

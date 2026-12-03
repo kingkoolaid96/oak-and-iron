@@ -315,14 +315,14 @@ end
 
 -- Register recipies
 local rstorch = "mesecons_torch:mesecon_torch_on"
-local quartz  = "mcl_nether:quartz"
+local conductor = "mcl_core:gold_ingot"
 local stone   = "mcl_core:stone"
 
 minetest.register_craft({
 	output = "mcl_comparators:comparator_off_comp",
 	recipe = {
 		{ "",      rstorch, ""      },
-		{ rstorch, quartz,  rstorch },
+		{ rstorch, conductor, rstorch },
 		{ stone,   stone,   stone   },
 	}
 })

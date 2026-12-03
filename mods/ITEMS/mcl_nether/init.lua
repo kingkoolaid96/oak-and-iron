@@ -455,13 +455,7 @@ local function apply_restrictions()
 		end
 	end
 
-	-- Remove recipes for ordinary Overworld items that require Nether quartz.
-	minetest.clear_craft({output = "mesecons_solarpanel:solar_panel_off"})
-	minetest.clear_craft({output = "mcl_observers:observer_off"})
-	minetest.clear_craft({output = "mcl_comparators:comparator_off_comp"})
-	minetest.clear_craft({output = "mesecons_lightstone:lightstone_off"})
-	minetest.clear_craft({output = "mcl_core:diorite"})
-	minetest.clear_craft({recipe = {"mcl_core:diorite", "mcl_nether:quartz"}})
+	-- Overworld replacement recipes are defined in their owning mods.
 
 	-- The stonecutter uses its own recipe table, separate from Luanti crafts.
 	for input, outputs in pairs(mcl_stonecutter.registered_recipes) do

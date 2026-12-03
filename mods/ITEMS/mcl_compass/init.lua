@@ -15,7 +15,7 @@ local compass_types = {
 		desc = S("Lodestone Compass"),
 		tt = S("Points to a lodestone"),
 		longdesc = S("Lodestone compasses resemble regular compasses, but they point to a specific lodestone."),
-		usagehelp = S("A Lodestone compass can be made from an ordinary compass by using it on a lodestone.  After becoming a lodestone compass, it always points to its linked lodestone, provided that they are in the same dimension.  If not in the same dimension, the lodestone compass spins randomly, similarly to a regular compass when outside the overworld.  A lodestone compass can be relinked with another lodestone."),
+		usagehelp = S("Use an ordinary compass on a lodestone to link it to that location. The linked compass points to the lodestone while it exists. Use another lodestone to change the destination."),
 	},
 	{
 		name = "compass_recovery",
@@ -323,8 +323,15 @@ minetest.register_node("mcl_compass:lodestone",{
 	sounds = mcl_sounds.node_sound_stone_defaults()
 })
 
--- Lodestones remain readable in existing worlds but cannot be crafted from
--- Netherite now that its dimension-exclusive acquisition path is removed.
+-- Magnetized iron in a stone housing restores ordinary navigation.
+minetest.register_craft({
+	output = "mcl_compass:lodestone",
+	recipe = {
+		{"mcl_core:stonebrick", "mcl_core:stonebrick", "mcl_core:stonebrick"},
+		{"mcl_core:stonebrick", "mcl_core:ironblock", "mcl_core:stonebrick"},
+		{"mcl_core:stonebrick", "mcl_core:stonebrick", "mcl_core:stonebrick"},
+	},
+})
 
 --set recovery meta
 minetest.register_on_dieplayer(function(player)

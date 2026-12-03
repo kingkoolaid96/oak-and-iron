@@ -104,11 +104,10 @@ minetest.register_craft({
     output = "mesecons_lightstone:lightstone_off",
     recipe = {
 	    {"","mesecons:redstone",""},
-	    {"mesecons:redstone","mcl_nether:glowstone","mesecons:redstone"},
+	    {"mesecons:redstone","mcl_core:glass","mesecons:redstone"},
 	    {"","mesecons:redstone",""},
     }
 })
-minetest.clear_craft({output = "mesecons_lightstone:lightstone_off"})
 
 -- Add entry alias for the Help
 if minetest.get_modpath("doc") then

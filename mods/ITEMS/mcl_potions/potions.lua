@@ -119,6 +119,7 @@ end
 -- required parameters in def:
 -- name - string - potion name in code
 -- optional parameters in def:
+-- description - optional translated full item name for the drinkable form
 -- desc_prefix - translated string - part of visible potion name, comes before the word "Potion"
 -- desc_suffix - translated string - part of visible potion name, comes after the word "Potion"
 -- _tt - translated string - custom tooltip text
@@ -166,7 +167,9 @@ function mcl_potions.register_potion(def)
 		error("Unable to register potion: name is not a string")
 	end
 	local pdef = {}
-	if def.desc_prefix and def.desc_suffix then
+	if def.description then
+		pdef.description = def.description
+	elseif def.desc_prefix and def.desc_suffix then
 		pdef.description = S("@1 Potion @2", def.desc_prefix, def.desc_suffix)
 	elseif def.desc_prefix then
 		pdef.description = S("@1 Potion", def.desc_prefix)
@@ -374,10 +377,11 @@ mcl_potions.register_potion({
 -- ╚═════╝░╚══════╝╚═╝░░░░░╚═╝╚═╝░░╚══╝╚═╝░░░╚═╝░░░╚═╝░╚════╝░╚═╝░░╚══╝╚═════╝░
 
 mcl_potions.register_potion({
-	name = "awkward",
-	desc_prefix = S("Awkward"),
+	name = "awkward", -- stable saved item ID and brewing API
+	description = S("Alchemical Base"),
+	desc_prefix = S("Alchemical"),
 	_tt = S("No effect"),
-	_longdesc = S("Has an awkward taste and is used for brewing potions."),
+	_longdesc = S("A brown mushroom infusion used as the base for brewing potions."),
 	color = "#0000FF",
 })
 

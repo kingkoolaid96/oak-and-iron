@@ -58,7 +58,6 @@ local formspec = table.concat({
 })
 
 local smithing_materials = {
-	["mcl_nether:netherite_ingot"]	= "netherite",
 	["mcl_core:diamond"]			= "diamond",
 	["mcl_core:lapis"]				= "lapis",
 	["mcl_amethyst:amethyst_shard"]	= "amethyst",
@@ -67,7 +66,6 @@ local smithing_materials = {
 	["mcl_core:gold_ingot"]			= "gold",
 	["mcl_copper:copper_ingot"]		= "copper",
 	["mcl_core:emerald"]			= "emerald",
-	["mcl_nether:quartz"]			= "quartz"
 }
 
 local achievement_trims = {
