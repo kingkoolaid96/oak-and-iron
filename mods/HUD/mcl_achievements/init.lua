@@ -192,14 +192,11 @@ awards.register_achievement("mcl:snipeSkeleton", {
 	title = S("Sniper Duel"),
 	-- TODO: This achievement should be for killing, not hitting
 	-- TODO: The range should be 50, not 20. Nerfed because of reduced bow range
-	description = S("Hit a skeleton, wither skeleton or stray by bow and arrow from a distance of at least 20 meters."),
+	description = S("Hit a skeleton or stray by bow and arrow from a distance of at least 20 meters."),
 	icon = "mcl_bows_bow.png",
 	type = "Challenge",
 	group = "Adventure",
 })
-
--- Triggered in mcl_portals
-
 
 -- Triggered in mcl_totems
 awards.register_achievement("mcl:postMortal", {
@@ -300,9 +297,6 @@ awards.register_achievement("mcl:maxed_beacon", {
 	type = "Goal",
 	group = "Adventure",
 })
-
--- Triggered in mcl_end
-
 
 -- Triggered in mcl_beehives
 awards.register_achievement("mcl:bee_our_guest", {

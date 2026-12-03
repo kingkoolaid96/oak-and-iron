@@ -267,7 +267,7 @@ local doc_string =
 	S("To brew, you need charcoal as fuel, a brewing material and at least 1 glass bottle filled with a liquid.").."\n"..
 	S("Place the charcoal in the left slot, the brewing material in the middle slot and 1-3 bottles in the remaining slots.").."\n"..
 	S("When you have found a good combination, the brewing will commence automatically and steam starts to appear, using up the fuel and brewing material. The potions will soon be ready.").."\n"..
-	S("Different combinations of brewing materials and liquids will give different results. Try to experiment!")
+	S("Brew a brown mushroom with a water bottle to make Alchemical Base. Add another ingredient to make a potion.")
 
 local tiles = {
 	"mcl_brewing_top.png", 	--top

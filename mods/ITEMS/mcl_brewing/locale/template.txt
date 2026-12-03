@@ -9,7 +9,7 @@ Place the charcoal in the left slot, the brewing material in the middle slot and
 
 When you have found a good combination, the brewing will commence automatically and steam starts to appear, using up the fuel and brewing material. The potions will soon be ready.=
 
-Different combinations of brewing materials and liquids will give different results. Try to experiment!=
+Brew a brown mushroom with a water bottle to make Alchemical Base. Add another ingredient to make a potion.=
 
 The stand allows you to brew potions!=
 Brew Potions=

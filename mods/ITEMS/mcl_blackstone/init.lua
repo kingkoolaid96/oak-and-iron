@@ -256,55 +256,8 @@ end
 --Wall
 mcl_walls.register_wall("mcl_blackstone:wall", S("Blackstone Wall"), "mcl_blackstone:blackstone")
 
---lavacooling
-
-minetest.register_abm({
-	label = "Lava cooling (basalt)",
-	nodenames = {"group:lava"},
-	neighbors = {"mcl_core:ice"},
-	interval = 1,
-	chance = 1,
-	min_y = mcl_vars.mg_end_min,
-	action = function(pos, node, active_object_count, active_object_count_wider)
-		local water = minetest.find_nodes_in_area({x=pos.x-1, y=pos.y-1, z=pos.z-1}, {x=pos.x+1, y=pos.y+1, z=pos.z+1}, "mcl_core:ice")
-		local lavatype = minetest.registered_nodes[node.name].liquidtype
-		for w=1, #water do
-			local waternode = minetest.get_node(water[w])
-			local watertype = minetest.registered_nodes[waternode.name].liquidtype
-			if water[w].y < pos.y and water[w].x == pos.x and water[w].z == pos.z then
-				minetest.set_node(water[w], {name="mcl_blackstone:basalt"})
-			elseif lavatype == "flowing" and water[w].y == pos.y and (water[w].x == pos.x or water[w].z == pos.z) then
-				minetest.set_node(pos, {name="mcl_blackstone:basalt"})
-			elseif lavatype == "flowing" and water[w].y > pos.y and water[w].x == pos.x and water[w].z == pos.z then
-				minetest.set_node(pos, {name="mcl_blackstone:basalt"})
-			end
-		end
-	end,
-})
-
-minetest.register_abm({
-	label = "Lava cooling (blackstone)",
-	nodenames = {"group:lava"},
-	neighbors = {"mcl_core:packed_ice"},
-	interval = 1,
-	chance = 1,
-	min_y = mcl_vars.mg_end_min,
-	action = function(pos, node, active_object_count, active_object_count_wider)
-		local water = minetest.find_nodes_in_area({x=pos.x-1, y=pos.y-1, z=pos.z-1}, {x=pos.x+1, y=pos.y+1, z=pos.z+1}, "mcl_core:packed_ice")
-		local lavatype = minetest.registered_nodes[node.name].liquidtype
-		for w=1, #water do
-			local waternode = minetest.get_node(water[w])
-			local watertype = minetest.registered_nodes[waternode.name].liquidtype
-			if water[w].y < pos.y and water[w].x == pos.x and water[w].z == pos.z then
-				minetest.set_node(water[w], {name="mcl_blackstone:blackstone"})
-			elseif lavatype == "flowing" and water[w].y == pos.y and (water[w].x == pos.x or water[w].z == pos.z) then
-				minetest.set_node(pos, {name="mcl_blackstone:blackstone"})
-			elseif lavatype == "flowing" and water[w].y > pos.y and water[w].x == pos.x and water[w].z == pos.z then
-				minetest.set_node(pos, {name="mcl_blackstone:blackstone"})
-			end
-		end
-	end,
-})
+-- Legacy basalt and blackstone remain registered, but no cooling ABM
+-- creates disabled blocks from ordinary lava and ice.
 
 --crafting
 minetest.register_craft({

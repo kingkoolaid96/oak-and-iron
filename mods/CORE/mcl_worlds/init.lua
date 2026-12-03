@@ -96,6 +96,10 @@ minetest.register_on_joinplayer(function(player)
 	last_dimension[player:get_player_name()] = pos_to_dimension(player:get_pos())
 end)
 
+minetest.register_on_leaveplayer(function(player)
+	last_dimension[player:get_player_name()] = nil
+end)
+
 minetest.register_globalstep(function(dtime)
 	-- regular updates based on iterval
 	dimtimer = dimtimer + dtime;

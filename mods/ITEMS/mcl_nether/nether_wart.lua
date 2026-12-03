@@ -146,39 +146,7 @@ minetest.register_craftitem("mcl_nether:nether_wart_item", {
 	end,
 })
 
-local names = {"mcl_nether:nether_wart_0", "mcl_nether:nether_wart_1", "mcl_nether:nether_wart_2"}
-
-minetest.register_abm({
-	label = "Nether wart growth",
-	nodenames = {"mcl_nether:nether_wart_0", "mcl_nether:nether_wart_1", "mcl_nether:nether_wart_2"},
-	neighbors = {"group:soil_nether_wart"},
-	interval = 35,
-	chance = 11,
-	action = function(pos, node)
-		pos.y = pos.y-1
-		if minetest.get_item_group(minetest.get_node(pos).name, "soil_nether_wart") == 0 then
-			return
-		end
-		pos.y = pos.y+1
-		local step = nil
-		for i,name in ipairs(names) do
-			if name == node.name then
-				step = i
-				break
-			end
-		end
-		if step == nil then
-			return
-		end
-		local new_node = {name=names[step+1]}
-		if new_node.name == nil then
-			new_node.name = "mcl_nether:nether_wart"
-		end
-		new_node.param = node.param
-		new_node.param2 = node.param2
-		minetest.set_node(pos, new_node)
-	end
-})
+-- Removed crops remain loadable but no longer grow in the background.
 
 if minetest.get_modpath("doc") then
 	for i=1,2 do

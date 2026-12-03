@@ -356,7 +356,7 @@ end
 
 local function cache_recipes(output)
 	local recipes = M.get_all_craft_recipes(output) or {}
-	local c = 0
+	local c = #recipes
 
 	for i = 1, #custom_crafts do
 		local custom_craft = custom_crafts[i]
@@ -366,6 +366,17 @@ local function cache_recipes(output)
 		end
 	end
 
+	-- Suppress obsolete inputs even when another mod registers a recipe
+	-- before the legacy compatibility sweep.
+	for i = #recipes, 1, -1 do
+		local recipe = recipes[i]
+		for _, ingredient in pairs(recipe.items or {}) do
+			if mcl_vars and mcl_vars.is_legacy_dimension_item(ingredient) then
+				table.remove(recipes, i)
+				break
+			end
+		end
+	end
 	if #recipes > 0 then
 		recipes_cache[output] = recipes
 		return true
@@ -877,8 +888,9 @@ end
 local function get_init_items()
 	local c = 0
 	for name, def in pairs(reg_items) do
-		local is_fuel = cache_fuel(name)
-		if not (mcl_vars and mcl_vars.is_legacy_dimension_item(name)) and not (def.groups.not_in_craft_guide == 1) and
+		local legacy = mcl_vars and mcl_vars.is_legacy_dimension_item(name)
+		local is_fuel = not legacy and cache_fuel(name)
+		if not legacy and not (def.groups.not_in_craft_guide == 1) and
 				def.description and def.description ~= "" and
 				(cache_recipes(name) or is_fuel) then
 			c = c + 1

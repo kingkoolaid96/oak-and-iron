@@ -420,7 +420,6 @@ local awkward_table = {
 	["mcl_farming:carrot_item_gold"] = "mcl_potions:night_vision",
 	["mcl_core:sugar"] = "mcl_potions:swiftness",
 	["mcl_mobitems:spider_eye"] = "mcl_potions:poison",
-	["mcl_flowers:wither_rose"] = "mcl_potions:withering",
 	["mcl_mobitems:rabbit_foot"] = "mcl_potions:leaping",
 	["mcl_fishing:pufferfish_raw"] = "mcl_potions:water_breathing",
 
@@ -634,6 +633,7 @@ end
 
 if vl_unittests and vl_unittests.enabled then
 	vl_unittests.test("Overworld mushroom base unlocks ordinary potions", function()
+		vl_unittests.assert_equal(core.registered_items["mcl_potions:awkward"].description, S("Alchemical Base"))
 		for _, water in ipairs({"mcl_potions:water", "mcl_potions:river_water"}) do
 			local base = mcl_potions.get_alchemy(base_reagent, ItemStack(water))
 			vl_unittests.assert_equal(base:get_name(), "mcl_potions:awkward")
@@ -647,7 +647,7 @@ if vl_unittests and vl_unittests.enabled then
 			"mcl_nether:nether_wart_item", "mcl_nether:glowstone_dust",
 			"mcl_mobitems:flaming_powder", "mcl_mobitems:magma_cream",
 			"mcl_mobitems:ghast_tear", "mcl_mobitems:nether_star",
-			"mcl_crimson:shroomlight",
+			"mcl_crimson:shroomlight", "mcl_flowers:wither_rose",
 		}
 		for _, recipes in pairs(output_table) do
 			for _, ingredient in ipairs(blocked) do
@@ -673,18 +673,7 @@ if vl_unittests and vl_unittests.enabled then
 	end)
 end
 
--- give withering to players in a wither rose
-local etime = 0
-core.register_globalstep(function(dtime)
-	etime = dtime + etime
-	if etime < 0.5 then return end
-	etime = 0
-	for _,pl in pairs(core.get_connected_players()) do
-		local npos = vector.offset(pl:get_pos(), 0, 0.2, 0)
-		local n = core.get_node(npos)
-		if n.name == "mcl_flowers:wither_rose" then mcl_potions.withering_func(pl, 1, 2) end
-	end
-end)
+-- Legacy wither roses no longer apply a global periodic effect.
 
 mcl_wip.register_wip_item("mcl_potions:night_vision")
 mcl_wip.register_wip_item("mcl_potions:night_vision_splash")

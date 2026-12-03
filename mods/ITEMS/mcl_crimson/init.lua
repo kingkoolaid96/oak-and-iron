@@ -237,15 +237,8 @@ mcl_flowerpots.register_potted_flower("mcl_crimson:twisting_vines", {
 	image = "mcl_crimson_twisting_vines.png",
 })
 
-core.register_abm({
-	label = "Twisting vines growth",
-	nodenames = "mcl_crimson:twisting_vines",
-	interval = 31,
-	chance = 11,
-	action = function(pos)
-		grow_vines(pos, 1, "mcl_crimson:twisting_vines")
-	end,
-})
+-- Legacy growth/conversion ABM retired.
+
 
 minetest.register_node("mcl_crimson:weeping_vines", {
 	description = S("Weeping Vines"),
@@ -344,15 +337,8 @@ minetest.register_node("mcl_crimson:weeping_vines", {
 	_mcl_blast_resistance = 0,
 })
 
-core.register_abm({
-	label = "Weeping vines growth",
-	nodenames = "mcl_crimson:weeping_vines",
-	interval = 31,
-	chance = 11,
-	action = function(pos)
-		grow_vines(pos, 1, "mcl_crimson:weeping_vines", -1)
-	end,
-})
+-- Legacy growth/conversion ABM retired.
+
 
 minetest.register_node("mcl_crimson:nether_sprouts", {
 	description = S("Nether Sprouts"),
@@ -853,21 +839,8 @@ core.override_item("mcl_nether:netherrack", {
 	end
 })
 
-minetest.register_abm({
-	label = "Turn Crimson Nylium and Warped Nylium below solid block into Netherrack",
-	nodenames = {"mcl_crimson:crimson_nylium","mcl_crimson:warped_nylium"},
-	neighbors = {"group:solid"},
-	interval = 8,
-	chance = 50,
-	action = function(pos, node)
-		local above = {x = pos.x, y = pos.y + 1, z = pos.z}
-		local name = minetest.get_node(above).name
-		local nodedef = minetest.registered_nodes[name]
-		if name ~= "ignore" and nodedef and (nodedef.groups and nodedef.groups.solid) then
-			minetest.set_node(pos, {name = "mcl_nether:netherrack"})
-		end
-	end
-})
+-- Legacy growth/conversion ABM retired.
+
 
 mcl_doors:register_door("mcl_crimson:crimson_door", {
 	description = S("Crimson Door"),
