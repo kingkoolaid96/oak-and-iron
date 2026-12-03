@@ -137,7 +137,7 @@ core.register_craft({
 	output = "mcl_observers:observer_off",
 	recipe = {
 		{ d, d, d },
-		{ "mcl_nether:quartz", "mesecons:redstone", "mesecons:redstone" },
+		{ "mcl_core:iron_ingot", "mesecons:redstone", "mesecons:redstone" },
 		{ d, d, d },
 	},
 })
@@ -145,7 +145,7 @@ core.register_craft({
 	output = "mcl_observers:observer_off",
 	recipe = {
 		{ d, d, d },
-		{ "mesecons:redstone", "mesecons:redstone", "mcl_nether:quartz" },
+		{ "mesecons:redstone", "mesecons:redstone", "mcl_core:iron_ingot" },
 		{ d, d, d },
 	},
 })

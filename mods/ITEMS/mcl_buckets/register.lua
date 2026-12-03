@@ -14,7 +14,7 @@ if mod_mcl_core then
 	-- Lava bucket
 	mcl_buckets.register_liquid({
 		source_place = "mcl_core:lava_source",
-		source_take = {"mcl_core:lava_source", "mcl_nether:nether_lava_source"},
+		source_take = {"mcl_core:lava_source"},
 		on_take = function(user)
 			if has_awards and user and user:is_player() then
 				awards.unlock(user:get_player_name(), "mcl:hotStuff")

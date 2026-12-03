@@ -41,19 +41,6 @@ if core.get_modpath("mcl_mangrove") then
 	}
 end
 
-if core.get_modpath("mcl_crimson") then
-	woods.crimson = {
-		def = {description = S("Crimson Hyphae Sign")},
-		color = "#810000",
-		wood = "mcl_crimson:crimson_hyphae_wood",
-	}
-	woods.warped = {
-		def = {description = S("Warped Hyphae Sign")},
-		color = "#0E4C4C",
-		wood = "mcl_crimson:warped_hyphae_wood",
-	}
-end
-
 for name, tbl in pairs(woods) do
 	mcl_signs.register_sign(name, tbl.color, tbl.def)
 	core.register_craft({

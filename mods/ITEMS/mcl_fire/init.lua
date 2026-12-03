@@ -193,15 +193,8 @@ core.register_node("mcl_fire:fire", {
 	end,
 	drop = "",
 	sounds = {},
-	-- Turn into eternal fire on special blocks, light Nether portal (if possible), start burning timer
+	-- Start the ordinary fire particle effect.
 	on_construct = function(pos)
-		local bpos = {x=pos.x, y=pos.y-1, z=pos.z}
-		local under = get_node(bpos).name
-
-		if under == "mcl_nether:magma" or under == "mcl_nether:netherrack" then
-			swap_node(pos, {name = "mcl_fire:eternal_fire"})
-		end
-
 		mcl_particles.spawn_smoke(pos, "fire", smoke_pdef)
 	end,
 	on_destruct = function(pos)
@@ -469,7 +462,7 @@ else -- Fire enabled
 	--lava fire spread
 	core.register_abm({
 		label = "Ignite fire by lava",
-		nodenames = {"mcl_core:lava_source","mcl_nether:nether_lava_source"},
+		nodenames = {"mcl_core:lava_source"},
 		neighbors = {"group:flammable"},
 		interval = 15,
 		chance = 9,

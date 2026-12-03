@@ -36,14 +36,6 @@ minetest.register_craft({
 })
 
 minetest.register_craft({
-	output = "mcl_nether:quartz_smooth 4",
-	recipe = {
-		{ "mcl_nether:quartz_block", "mcl_nether:quartz_block" },
-		{ "mcl_nether:quartz_block", "mcl_nether:quartz_block" },
-	},
-})
-
-minetest.register_craft({
 	output = "mcl_core:sandstonesmooth2 4",
 	recipe = {
 		{ "mcl_core:sandstonesmooth", "mcl_core:sandstonesmooth" },
