@@ -16,15 +16,3 @@ mcl_banners.register_pattern("example:star", {
 A `pattern_item` must have the `banner_pattern=1` item group.
 Both `texture` and `shield_texture` are required masks (filenames or texture
 expressions).
-
-## Retired pattern migrations
-
-Register replacement patterns first, then map a retired name to an ordered,
-nonempty list of those patterns:
-
-```lua
-mcl_banners.register_pattern_migration("example:old_design", {
-	"example:upper_square",
-	"example:lower_rectangle",
-})
-```

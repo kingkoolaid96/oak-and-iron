@@ -79,13 +79,6 @@ local function respawn_doll(pos)
 	local mob = meta:get_string("Mob")
 	local doll
 	if mob and mob ~= "" then
-		-- Handle conversion of mob spawners
-		local convert_to = (minetest.registered_entities[mob] or {})._convert_to
-		if convert_to then
-			mob = convert_to
-			meta:set_string("Mob", mob)
-		end
-
 		doll = find_doll(pos)
 		if not doll then
 			doll = spawn_doll(pos)
@@ -362,10 +355,6 @@ doll_def.on_activate = function(self, staticdata, dtime_s)
 		mob = default_mob
 	end
 
-	-- Handle conversion of mob spawners
-	local convert_to = (minetest.registered_entities[mob] or {})._convert_to
-	if convert_to then mob = convert_to end
-
 	set_doll_properties(self.object, mob)
 	self.object:set_velocity({x=0, y=0, z=0})
 	self.object:set_acceleration({x=0, y=0, z=0})
@@ -400,7 +389,7 @@ minetest.register_lbm({
 
 minetest.register_on_mods_loaded(function()
 	for name,mobinfo in pairs(minetest.registered_entities) do
-		if mobinfo.is_mob and not ( mobinfo.initial_properties.visual_size or mobinfo._convert_to ) then
+		if mobinfo.is_mob and not mobinfo.initial_properties.visual_size then
 			minetest.log("warning", "Definition for "..tostring(name).." is missing field 'visual_size', mob spawners will not work properly")
 		end
 	end

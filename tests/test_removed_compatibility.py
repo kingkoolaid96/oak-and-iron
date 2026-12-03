@@ -1,0 +1,93 @@
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+
+
+def tracked_game_files():
+    return [
+        path for path in REPO.rglob("*")
+        if path.is_file() and ".git" not in path.parts
+        and not any(part in {"node_modules", "vendor", "build", "dist"} for part in path.parts)
+    ]
+
+
+def test_vl_legacy_module_and_references_are_removed():
+    assert not (REPO / "mods/CORE/vl_legacy").exists()
+    matches = [
+        f"{path.relative_to(REPO)}:{line_number}"
+        for path in tracked_game_files()
+        if path.suffix in {".lua", ".conf", ".md", ".txt"}
+        for line_number, line in enumerate(path.read_text(errors="replace").splitlines(), 1)
+        if "vl_legacy" in line
+    ]
+    assert matches == [], "vl_legacy references remain: " + ", ".join(matches)
+
+
+def test_upstream_itemstack_conversions_are_removed():
+    files = [
+        REPO / "mods/ITEMS/vl_fireworks/rockets.lua",
+        REPO / "mods/ITEMS/mcl_books/init.lua",
+    ]
+    for path in files:
+        assert "register_item_conversion" not in path.read_text(), path.relative_to(REPO)
+
+
+def test_sign_world_migration_is_removed():
+    signs = REPO / "mods/ITEMS/mcl_signs"
+    assert not (signs / "compat.lua").exists()
+    assert '"compat"' not in (signs / "init.lua").read_text()
+
+
+def test_shield_and_banner_pattern_migrations_are_removed():
+    shields = REPO / "mods/ITEMS/mcl_shields"
+    banners = REPO / "mods/ITEMS/mcl_banners"
+    assert not (shields / "legacy_patterns.lua").exists()
+    assert "import_legacy_pattern_layers" not in (shields / "patterns.lua").read_text()
+    assert "register_pattern_migration" not in (banners / "init.lua").read_text()
+    assert "migrate_pattern_layers" not in (banners / "init.lua").read_text()
+
+
+def test_retained_mapgen_and_crafting_do_not_reference_removed_content():
+    paths = [
+        "mods/MAPGEN/mcl_terrain_features/geode.lua",
+        "mods/ITEMS/mcl_campfires/register.lua",
+        "mods/ITEMS/REDSTONE/mesecons_pressureplates/init.lua",
+        "mods/ITEMS/REDSTONE/mesecons_button/init.lua",
+        "mods/ITEMS/mcl_sculk/init.lua",
+        "mods/ITEMS/mcl_lanterns/init.lua",
+    ]
+    for relative in paths:
+        text = (REPO / relative).read_text()
+        for namespace in ("mcl_nether:", "mcl_end:", "mcl_blackstone:", "mcl_crimson:"):
+            assert namespace not in text, f"{relative} still references {namespace}"
+
+
+def test_retained_creatures_and_ice_have_no_dimension_specific_branches():
+    rover = (REPO / "mods/ENTITIES/mobs_mc/rover.lua").read_text()
+    ice = (REPO / "mods/ITEMS/mcl_core/nodes_base.lua").read_text()
+    assert 'dimension = "end"' not in rover
+    assert "mg_end_min" not in rover and "mg_end_max" not in rover
+    assert 'dim ~= "nether"' not in ice
+
+
+def test_retired_entity_conversion_support_is_removed():
+    mobs = REPO / "mods/ENTITIES/mcl_mobs"
+    assert not (mobs / "compat.lua").exists()
+    assert "compat.lua" not in (mobs / "init.lua").read_text()
+    for path in [mobs / "init.lua", mobs / "api.lua", mobs / "api.txt"]:
+        text = path.read_text()
+        assert "register_conversion" not in text
+        assert "_convert_to" not in text
+        assert "strip_staticdata" not in text
+    for path in [REPO / "mods/ENTITIES/mobs_mc/stalker.lua", REPO / "mods/ENTITIES/mobs_mc/rover.lua"]:
+        assert "register_conversion" not in path.read_text()
+        assert 'register_alias("mobs_mc:creeper"' not in path.read_text()
+
+
+def test_item_frame_and_spawner_conversion_paths_are_removed():
+    frames = REPO / "mods/ITEMS/mcl_itemframes"
+    assert not (frames / "compat.lua").exists()
+    assert "compat.lua" not in (frames / "init.lua").read_text()
+    spawners = (REPO / "mods/ITEMS/mcl_mobspawners/init.lua").read_text()
+    assert "_convert_to" not in spawners
+    assert "convert_to" not in spawners

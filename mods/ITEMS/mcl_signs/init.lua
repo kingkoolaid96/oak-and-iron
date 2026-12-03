@@ -21,6 +21,6 @@ end
 mcl_signs.charmap = charmap
 
 -- Load modules and share local variables
-for _, file in pairs{"api", "register", "compat"} do
+for _, file in pairs{"api", "register"} do
 	loadfile(modpath .. DIR_DELIM .. file .. ".lua")(S, charmap, utf8)
 end

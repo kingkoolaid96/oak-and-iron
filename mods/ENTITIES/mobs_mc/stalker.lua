@@ -233,13 +233,6 @@ local stalker = {
 	fear_height = 4,
 	view_range = 16,
 
-	_on_after_convert = function(obj)
-		obj:set_properties({
-			visual_size = { x = 2, y = 2 },
-			mesh = "vl_stalker.b3d",
-			textures = { { get_texture({}), "mobs_mc_empty.png" }, },
-		})
-	end,
 }
 
 local stalker_overloaded = table.update(table.copy(stalker), {
@@ -268,20 +261,11 @@ local stalker_overloaded = table.update(table.copy(stalker), {
 		return true
 	end,
 
-	_on_after_convert = function(obj)
-		obj:set_properties({
-			visual_size = { x = 2, y = 2 },
-			mesh = "vl_stalker.b3d",
-			textures = { { get_texture({}), AURA } },
-		})
-	end,
 })
 
 mcl_mobs.register_mob("mobs_mc:stalker", stalker)
 mcl_mobs.register_mob("mobs_mc:stalker_overloaded", stalker_overloaded)
 
-mcl_mobs.register_conversion("mobs_mc:creeper", "mobs_mc:stalker")
-mcl_mobs.register_conversion("mobs_mc:creeper_charged", "mobs_mc:stalker_overloaded")
 
 mcl_mobs:spawn_setup({
 	name = "mobs_mc:stalker",
@@ -455,5 +439,4 @@ mcl_mobs:spawn_setup({
 
 -- spawn eggs
 mcl_mobs.register_egg("mobs_mc:stalker", S("Stalker"), "#0da70a", "#000000", 0)
-minetest.register_alias("mobs_mc:creeper", "mobs_mc:stalker")
 mcl_mobs.register_egg("mobs_mc:stalker_overloaded", S("Overloaded Stalker"), "#00a77a", "#000000", 0)

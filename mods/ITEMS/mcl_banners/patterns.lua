@@ -62,11 +62,3 @@ for _, pattern in ipairs(builtin_patterns) do
 		pattern_item = pattern[3],
 	})
 end
-
-mcl_banners.register_pattern_migration("creeper", {
-	"small_square_upper_left",
-	"small_square_upper_right",
-	"rectangle_lower_center",
-	"narrow_rectangle_lower_left",
-	"narrow_rectangle_lower_right",
-})

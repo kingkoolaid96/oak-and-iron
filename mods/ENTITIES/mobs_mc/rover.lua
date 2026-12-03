@@ -537,39 +537,8 @@ mcl_mobs.register_mob("mobs_mc:rover", {
 	view_range = 64,
 	fear_height = 4,
 	attack_type = "dogfight",
-	_on_after_convert = function(obj)
-		obj:set_properties({
-			mesh = "vl_rover.b3d",
-			textures = { "vl_mobs_rover.png^vl_mobs_rover_face.png" },
-			visual_size = {x=10, y=10},
-		})
-	end
 }) -- END mcl_mobs.register_mob("mobs_mc:rover", {
 
--- compat
-mcl_mobs.register_conversion("mobs_mc:enderman", "mobs_mc:rover")
-
--- End spawn
-mcl_mobs:spawn_setup({
-	name = "mobs_mc:rover",
-	dimension = "end",
-	type_of_spawning = "ground",
-	biomes = {
-		"End",
-		"EndIsland",
-		"EndMidlands",
-		"EndBarrens",
-		"EndBorder",
-		"EndSmallIslands"
-	},
-	min_light = 0,
-	max_light = minetest.LIGHT_MAX+1,
-	chance = 100,
-	interval = 30,
-	aoc = 12,
-	min_height = mcl_vars.mg_end_min,
-	max_height = mcl_vars.mg_end_max
-})
 -- Overworld spawn
 mcl_mobs:spawn_setup({
 	name = "mobs_mc:rover",
@@ -740,9 +709,7 @@ mcl_mobs:spawn_setup({
 	max_height = mcl_vars.mg_overworld_max
 })
 
--- No natural Nether spawn setup: legacy rover/enderman entity remains
--- registered for saved worlds and the retained Overworld spawn behavior.
+-- Rover is only spawned naturally in the Overworld.
 
 -- spawn eggs
 mcl_mobs.register_egg("mobs_mc:rover", S("Rover"), "#252525", "#151515", 0)
-minetest.register_alias("mobs_mc:enderman", "mobs_mc:rover")

@@ -114,23 +114,6 @@ for _, row in pairs(dyes) do
 	})
 end
 
--- Legacy support for things now in mcl_bone_meal.
--- These shims will at some time in the future be removed.
---
-function mcl_dye.add_bone_meal_particle(pos, def)
-	minetest.log("warning", "mcl_dye.add_bone_meal_particles() is deprecated.  Read mcl_bone_meal/API.md!")
-	local lines = string.split(debug.traceback(),"\n")
-	for _,line in ipairs(lines) do
-		minetest.log("warning",line)
-	end
-	mcl_bone_meal.add_bone_meal_particle(pos, def)
-end
-
-function mcl_dye.register_on_bone_meal_apply(func)
-	minetest.log("warning", "mcl_dye.register_on_bone_meal_apply() is deprecated.  Read mcl_bone_meal/API.md!")
-	mcl_bone_meal.register_on_bone_meal_apply(func)
-end
-
 -- Dye creation recipes.
 --
 minetest.register_craft({

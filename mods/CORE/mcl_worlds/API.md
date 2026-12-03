@@ -38,10 +38,6 @@ Converts an Overworld layer to a Luanti Y coordinate. `mc_dimension` may be omit
 
 Returns whether weather can occur at `pos`. Weather remains limited to the Overworld and its non-deadly void safety margin.
 
-## `mcl_worlds.has_dust(pos)`
-
-Retained for compatibility. Always returns `false`; Nether dust is disabled.
-
 ## `mcl_worlds.compass_works(pos)` and `mcl_worlds.clock_works(pos)`
 
 Return whether compasses or clocks work at `pos`. Both use the same behavior: they work in the Overworld and non-deadly void safety margin.

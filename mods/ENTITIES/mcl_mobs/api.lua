@@ -125,8 +125,6 @@ function mob_class:mob_activate(staticdata, def, dtime)
 
 	local tmp = minetest.deserialize(staticdata)
 	if tmp then
-		-- Patch incorrectly converted mobs
-		if tmp.base_mesh ~= minetest.registered_entities[self.name].initial_properties.mesh then mcl_mobs.strip_staticdata(tmp) end
 		for _, stat in pairs(tmp) do self[_] = stat end
 	end
 

@@ -365,30 +365,6 @@ function mcl_mobs:non_spawn_specific(mob_name,dimension,min_light,max_light)
 	}
 end
 
----@param name string
----@param dimension string
----@param type_of_spawning string
----@param biomes string[]
----@deprecated
-function mcl_mobs:spawn_specific(name, dimension, type_of_spawning, biomes, min_light, max_light, interval, chance, aoc, min_height, max_height, day_toggle, on_spawn, check_position)
-	mcl_mobs:spawn_setup({
-		name = name,
-		dimension = dimension,
-		type_of_spawning = type_of_spawning,
-		biomes = biomes,
-		min_light = min_light,
-		max_light = max_light,
-		interval = interval,
-		chance = chance,
-		aoc = aoc,
-		min_height = min_height,
-		max_height = max_height,
-		day_toggle = day_toggle,
-		on_spawn = on_spawn,
-		check_position = check_position,
-	})
-end
-
 local function get_next_mob_spawn_pos(pos)
 	-- Select a distance such that distances closer to the player are selected much more often than
 	-- those further away from the player. This does produce a concentration at INNER (24 blocks)

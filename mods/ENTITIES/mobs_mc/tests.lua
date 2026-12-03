@@ -22,7 +22,8 @@ t.test("ordinary Overworld creatures remain available", function()
 	assert(not pig.on_lightning_strike)
 	for _, mob in ipairs({"witch", "rover"}) do
 		for _, drop in ipairs(core.registered_entities["mobs_mc:" .. mob].drops or {}) do
-			assert(not mcl_vars.is_legacy_dimension_item(drop.name), drop.name)
+			assert(not drop.name:match("^mcl_nether:") and not drop.name:match("^mcl_end:")
+				and not drop.name:match("^mcl_blackstone:") and not drop.name:match("^mcl_crimson:"), drop.name)
 		end
 	end
 end)

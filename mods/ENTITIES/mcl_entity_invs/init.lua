@@ -54,10 +54,8 @@ function mcl_entity_invs.load_inv(ent,size)
 		inv:set_size("main", size)
 		if ent._mcl_entity_invs_load_items then
 			local lists = ent:_mcl_entity_invs_load_items()
-			vl_legacy.convert_inventory_lists(lists)
 			inv:set_list("main", lists)
 		elseif ent._items then
-			vl_legacy.convert_inventory_lists(ent._items)
 			inv:set_list("main",ent._items)
 		end
 	end

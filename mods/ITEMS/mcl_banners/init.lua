@@ -66,10 +66,6 @@ mcl_banners.registered_patterns = {}
 ---@type table<string, mcl_banners.PatternDef>
 mcl_banners.pattern_item_to_pattern = {}
 
---- Ordered replacement pattern names indexed by the retired pattern name.
----@type table<string, string[]>
-mcl_banners.registered_pattern_migrations = {}
-
 local dye_to_colorid = {}
 for colorid, colortab in pairs(mcl_banners.colors) do
 	dye_to_colorid[colortab[5]] = colorid
@@ -110,7 +106,7 @@ function mcl_banners.register_pattern(pattern_name, def)
 	if type(def.shield_texture) ~= "string" or def.shield_texture == "" then
 		error("Banner pattern requires a shield_texture: " .. pattern_name)
 	end
-	if mcl_banners.registered_patterns[pattern_name] or mcl_banners.registered_pattern_migrations[pattern_name] then
+	if mcl_banners.registered_patterns[pattern_name] then
 		error("Banner pattern already registered: " .. pattern_name)
 	end
 	if def.pattern_item and mcl_banners.pattern_item_to_pattern[def.pattern_item] then
@@ -158,71 +154,11 @@ function mcl_banners.register_pattern(pattern_name, def)
 end
 
 
---- Register ordered replacements for a retired pattern name.
----
---- Replacements are resolved for display and saved when banner layers are edited.
----
---- Targets must already be registered with register_pattern
----@param name string Retired pattern identifier
----@param new_names string[] Non-empty list of replacement pattern names
-function mcl_banners.register_pattern_migration(name, new_names)
-	if type(name) ~= "string" or name == "" then
-		error("Invalid banner pattern migration name")
-	end
-	if mcl_banners.registered_patterns[name] or mcl_banners.registered_pattern_migrations[name] then
-		error("Banner pattern or migration already registered: " .. name)
-	end
-	if type(new_names) ~= "table" or next(new_names) == nil then
-		error("Banner pattern migration requires a nonempty list: " .. name)
-	end
-
-	local count = 0
-	for index in pairs(new_names) do
-		if type(index) ~= "number" or index < 1 or index % 1 ~= 0 then
-			error("Banner pattern migration requires an ordered list: " .. name)
-		end
-		count = count + 1
-	end
-	local replacements = {}
-	for index = 1, count do
-		local target = new_names[index]
-		if type(target) ~= "string" or not mcl_banners.registered_patterns[target] then
-			error("Unknown banner pattern migration target: " .. tostring(target))
-		end
-		replacements[index] = target
-	end
-	mcl_banners.registered_pattern_migrations[name] = replacements
-end
 
 ---@class mcl_banners.PatternLayer
 ---@field pattern string Registered pattern name or alias
 ---@field color string Dye color ID from mcl_banners.colors, e.g. "unicolor_white"
 
---- Expand retired patterns without changing the input array or its layer records.
---- Unknown pattern names and additional layer fields are preserved.
----@param layers mcl_banners.PatternLayer[]? Stored layers
----@return mcl_banners.PatternLayer[] layers Independent copies of the layers, with replacements inserted in order
----@return boolean changed Whether any retired pattern was replaced
-function mcl_banners.migrate_pattern_layers(layers)
-	local migrated, changed = {}, false
-	if type(layers) ~= "table" then
-		return migrated, changed
-	end
-	for _, layer in ipairs(layers) do
-		local replacements = mcl_banners.registered_pattern_migrations[layer.pattern]
-		if replacements then
-			for _, pattern_name in ipairs(replacements) do
-				local replacement = table.copy(layer)
-				replacement.pattern = pattern_name
-				table.insert(migrated, replacement)
-			end
-			changed = true
-		else
-			table.insert(migrated, table.copy(layer))
-		end
-	end
-	return migrated, changed
-end
 
 core.register_on_mods_loaded(function()
 	for _, pattern in ipairs(mcl_banners.registered_patterns) do
@@ -241,7 +177,7 @@ end)
 ---@param layers mcl_banners.PatternLayer[]?
 ---@return string
 function mcl_banners.make_advanced_banner_description(description, layers)
-	layers = mcl_banners.migrate_pattern_layers(layers)
+	layers = type(layers) == "table" and layers or {}
 	if #layers == 0 then
 		return ""
 	end
@@ -279,7 +215,8 @@ function mcl_banners.add_pattern_layer(banner, pattern_name, dye)
 	end
 
 	local meta = banner:get_meta()
-	local layers = mcl_banners.migrate_pattern_layers(core.deserialize(meta:get_string("layers")))
+	local layers = core.deserialize(meta:get_string("layers"))
+	if type(layers) ~= "table" then layers = {} end
 	table.insert(layers, { pattern = pattern_name, color = colorid })
 	meta:set_string("layers", core.serialize(layers))
 
@@ -315,7 +252,7 @@ local function make_pattern_texture(surface, base_color, layers)
 		"((" .. surface.base .. "^[colorize:" .. colorize .. ":" .. base_color_ratio ..
 		")^[mask:" .. surface.mask .. ")"
 
-	layers = mcl_banners.migrate_pattern_layers(layers)
+	layers = type(layers) == "table" and layers or {}
 	for _, layerinfo in ipairs(layers) do
 		local pattern = mcl_banners.registered_patterns[layerinfo.pattern]
 		local layer_color = mcl_banners.colors[layerinfo.color]
@@ -640,7 +577,8 @@ for _, colortab in pairs(mcl_banners.colors) do
 
 						local imeta = itemstack:get_meta()
 						local layers_raw = imeta:get_string("layers")
-						local layers = mcl_banners.migrate_pattern_layers(core.deserialize(layers_raw))
+						local layers = core.deserialize(layers_raw)
+						if type(layers) ~= "table" then layers = {} end
 						if #layers > 0 then
 							table.remove(layers)
 							imeta:set_string("layers", core.serialize(layers))
@@ -751,10 +689,8 @@ for _, colortab in pairs(mcl_banners.colors) do
 		_mcl_generate_description = function(itemstack)
 			local meta = itemstack:get_meta()
 			local layers_raw = meta:get_string("layers")
-			local layers, changed = mcl_banners.migrate_pattern_layers(core.deserialize(layers_raw))
-			if changed then
-				meta:set_string("layers", core.serialize(layers))
-			end
+			local layers = core.deserialize(layers_raw)
+			if type(layers) ~= "table" then layers = {} end
 			local desc = itemstack:get_definition().description
 			local name = meta:get_string("name")
 			local newdesc = name ~= "" and core.colorize(mcl_colors.YELLOW, name)

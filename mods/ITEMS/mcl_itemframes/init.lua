@@ -390,4 +390,3 @@ core.register_lbm({
 local modpath = core.get_modpath(core.get_current_modname())
 
 dofile(modpath .. "/register.lua")
-dofile(modpath .. "/compat.lua")

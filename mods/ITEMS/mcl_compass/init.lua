@@ -133,17 +133,6 @@ end
 -- Export stereotype item for other mods to use
 mcl_compass.stereotype = "mcl_compass:" .. stereotype_frame
 
---- Get partial compass itemname.
--- Returns partial itemname of a compass with needle direction matching compass position.
--- Legacy compatibility function for mods using older api.
---
-function mcl_compass.get_compass_image(pos, dir)
-	minetest.log("warning", "mcl_compass: deprecated function " ..
-		"get_compass_image() called, use get_compass_itemname().")
-	local itemstack = ItemStack(mcl_compass.stereotype)
-	return get_compass_frame(pos, dir, itemstack)
-end
-
 --- Get compass itemname.
 -- Returns the itemname of a compass with needle direction matching the
 -- current compass position.
@@ -154,7 +143,7 @@ end
 --
 function mcl_compass.get_compass_itemname(pos, dir, itemstack)
 	if not itemstack then
-		minetest.log("warning", "mcl_compass.get_compass_image called without itemstack!")
+		minetest.log("warning", "mcl_compass.get_compass_itemname called without itemstack!")
 		return "mcl_compass:" .. stereotype_frame
 	end
 	local frame = get_compass_frame(pos, dir, itemstack)

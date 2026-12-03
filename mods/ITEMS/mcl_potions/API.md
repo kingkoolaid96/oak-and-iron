@@ -5,7 +5,7 @@
   - [Namespace](#namespace)
   - [Effects](#effects)
     - [Functions](#functions)
-    - [Deprecated functions](#deprecated-functions)
+
     - [Tables](#tables)
     - [Internally registered effects](#internally-registered-effects)
     - [Constants](#constants)
@@ -122,25 +122,6 @@ This section describes parts of the API related to defining and managing effects
 `mcl_potions.healing_func(object, hp)` – attempts to heal the `object` by `hp`. Negative `hp` harms magically instead.
 
 `mcl_potions.get_lingering_clouds_at(check_pos)` - returns a table of lingering effects at pos of shape: {pos, color, timer, def, is_water, potency, plus, radius}
-
-#### Deprecated functions
-**Don't use the following functions, use the above API instead!** The following are only provided for backwards compatibility and will be removed later. They all call `mcl_potions.give_effect()` internally.
-
-* `mcl_potions.strength_func(object, factor, duration)`
-* `mcl_potions.leaping_func(object, factor, duration)`
-* `mcl_potions.weakness_func(object, factor, duration)`
-* `mcl_potions.swiftness_func(object, factor, duration)`
-* `mcl_potions.slowness_func(object, factor, duration)`
-* `mcl_potions.withering_func(object, factor, duration)`
-* `mcl_potions.poison_func(object, factor, duration)`
-* `mcl_potions.regeneration_func(object, factor, duration)`
-* `mcl_potions.invisiblility_func(object, null, duration)`
-* `mcl_potions.water_breathing_func(object, null, duration)`
-* `mcl_potions.fire_resistance_func(object, null, duration)`
-* `mcl_potions.night_vision_func(object, null, duration)`
-* `mcl_potions.bad_omen_func(object, factor, duration)`
-
-
 
 #### Tables
 `mcl_potions.registered_effects` – contains all effects that have been registered. You can read from it various data about the effects. You can overwrite the data and alter the effects' definitions too, but this is discouraged, i.e. only do this if you really know what you are doing. You shouldn't add effects directly to this table, as this would skip important setup; instead use the `mcl_potions.register_effect()` function, which is described above.

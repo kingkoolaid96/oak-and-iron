@@ -1821,55 +1821,6 @@ function mcl_potions.healing_func(object, hp)
 	end
 end
 
-function mcl_potions.strength_func(object, factor, duration)
-	return mcl_potions.give_effect("strength", object, factor, duration)
-end
-function mcl_potions.leaping_func(object, factor, duration)
-	return mcl_potions.give_effect("leaping", object, factor, duration)
-end
-function mcl_potions.weakness_func(object, factor, duration)
-	return mcl_potions.give_effect("weakness", object, factor, duration)
-end
-function mcl_potions.swiftness_func(object, factor, duration)
-	return mcl_potions.give_effect("swiftness", object, factor, duration)
-end
-function mcl_potions.slowness_func(object, factor, duration)
-	return mcl_potions.give_effect("slowness", object, factor, duration)
-end
-
-function mcl_potions.withering_func(object, factor, duration)
-	return mcl_potions.give_effect("withering", object, factor, duration)
-end
-
-
-function mcl_potions.poison_func(object, factor, duration)
-	return mcl_potions.give_effect("poison", object, factor, duration)
-end
-
-
-function mcl_potions.regeneration_func(object, factor, duration)
-	return mcl_potions.give_effect("regeneration", object, factor, duration)
-end
-
-
-function mcl_potions.invisiblility_func(object, null, duration)
-	return mcl_potions.give_effect("invisibility", object, null, duration)
-end
-
-function mcl_potions.water_breathing_func(object, null, duration)
-	return mcl_potions.give_effect("water_breathing", object, null, duration)
-end
-
-
-function mcl_potions.fire_resistance_func(object, null, duration)
-	return mcl_potions.give_effect("fire_resistance", object, null, duration)
-end
-
-
-function mcl_potions.night_vision_func(object, null, duration)
-	return mcl_potions.give_effect("night_vision", object, null, duration)
-end
-
 function mcl_potions._extinguish_nearby_fire(pos, radius)
 	local epos = {x=pos.x, y=pos.y+0.5, z=pos.z}
 	local dnode = minetest.get_node({x=pos.x,y=pos.y-0.5,z=pos.z})
@@ -1922,8 +1873,4 @@ function mcl_potions._extinguish_nearby_fire(pos, radius)
 		mcl_burning.extinguish(obj)
 	end
 	return exting
-end
-
-function mcl_potions.bad_omen_func(object, factor, duration)
-	mcl_potions.give_effect("bad_omen", object, factor, duration)
 end

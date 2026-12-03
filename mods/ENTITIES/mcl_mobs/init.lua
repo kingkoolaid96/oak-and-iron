@@ -41,7 +41,7 @@ dofile(path .. "/breeding.lua")
 dofile(path .. "/spawning.lua")
 dofile(path .. "/mount.lua")
 dofile(path .. "/crafts.lua")
-dofile(path .. "/compat.lua")
+
 
 local DEFAULT_FALL_SPEED = -9.81*1.5
 local MAX_MOB_NAME_LENGTH = 30
@@ -420,38 +420,6 @@ function mcl_mobs.register_mob(name, def)
 end -- END mcl_mobs.register_mob function
 
 
-local STRIP_FIELDS = { "mesh", "base_size", "textures", "base_mesh", "base_texture" }
----@param unpacked_staticdata table
-function mcl_mobs.strip_staticdata(unpacked_staticdata)
-	-- Strip select fields from the staticdata to prevent conversion issues
-	for i = 1,#STRIP_FIELDS do
-		unpacked_staticdata[STRIP_FIELDS[i]] = nil
-	end
-end
-function mcl_mobs.register_conversion(old_name, new_name)
-	minetest.register_entity(old_name, {
-		on_activate = function(self, staticdata, dtime)
-			local unpacked_staticdata = minetest.deserialize(staticdata) or {}
-			mcl_mobs.strip_staticdata(unpacked_staticdata)
-			staticdata = minetest.serialize(unpacked_staticdata)
-
-			local old_object = self.object
-			if not old_object then return end
-
-			local pos = old_object:get_pos()
-			if not pos then return end
-			old_object:remove()
-
-			local new_object = minetest.add_entity(pos, new_name, staticdata)
-			if not new_object then return end
-
-			local hook = (new_object:get_luaentity() or {})._on_after_convert
-			if hook then hook(new_object) end
-		end,
-		_convert_to = new_name,
-	})
-end
-
 function mcl_mobs.get_arrow_damage_func(damage, typ)
 	local typ = mcl_damage.types[typ] and typ or "arrow"
 	return function(projectile, object)
@@ -610,12 +578,6 @@ local function configure_spawner_with_egg(spawner, player, eggs)
 	if not privs.maphack then
 		core.chat_send_player(playername, S("You need the “maphack” privilege to change the mob spawner."))
 		return eggs
-	end
-
-	-- mob conversion may be required for some eggs
-	local convertto = (core.registered_entities[mobname] or {})._convert_to
-	if convertto then
-		mobname = convertto
 	end
 
 	local dim = mcl_worlds.pos_to_dimension(player:get_pos())

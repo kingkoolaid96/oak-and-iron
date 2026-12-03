@@ -54,23 +54,3 @@ to other behaviors. Before calling, verify that the player is wielding bone meal
 	bone meal is applied
 
 Returns itemstack with one bone meal consumed if not in creative mode.
-
-# Legacy API
-The bone meal API also provides a legacy compatibility function.  This
-function is not meant to be continued and callers should migrate to the
-newer bonemealing API.
-
-## mcl_bone_meal.register_on_bone_meal_apply(function(pointed_thing, placer))
-Called when the bone meal is applied anywhere.
-* `pointed_thing`: exact pointing location (see Luanti API), where the
-	bone meal is applied
-* `placer`: ObjectRef of the player who aplied the bone meal, can be nil!
-This function is deprecated and will be removed at some time in the future.
-Bone meal is not consumed unless the provided function returns true.
-
-## mcl_dye.add_bone_meal_particle(pos, def)
-## mcl_dye.register_on_bone_meal_apply(function(pointed_thing, user))
-These shims in mcl_dye that point to corresponding legacy compatibility
-functions in mcl_bone_meal remain for legacy callers that have not yet been
-updated to the new API.  These shims will be removed at some time in the
-future.

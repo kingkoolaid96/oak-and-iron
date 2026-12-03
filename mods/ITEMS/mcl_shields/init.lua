@@ -22,7 +22,6 @@ interact_priv.give_to_admin = false
 
 local overlay = mcl_enchanting.overlay
 local hud = "mcl_shield_hud.png"
-dofile(modpath .. "/legacy_patterns.lua")
 dofile(modpath .. "/patterns.lua")
 
 minetest.register_tool("mcl_shields:shield", {
@@ -80,28 +79,17 @@ minetest.register_entity("mcl_shields:shield_entity", {
 		local meta = itemstack:get_meta()
 		local name = itemstack:get_name()
 		local raw = meta:get_string("layers")
-		local saved = meta:get_string("mcl_shields:shield_custom_pattern_texture")
-		if self._pattern_item == name and self._pattern_layers == raw and self._pattern_legacy == saved then
+		if self._pattern_item == name and self._pattern_layers == raw then
 			return
 		end
 
-		local layers, changed = mcl_shields.migrate_pattern_layers(itemstack)
-		if changed then
-			tt.reload_itemstack_description(itemstack)
-			if i == 1 then
-				player:get_inventory():set_stack("offhand", 1, itemstack)
-			else
-				player:set_wielded_item(itemstack)
-			end
-		end
+		local layers = mcl_shields.get_pattern_layers(itemstack)
 		local shield_texture = mcl_shields.make_texture(itemstack, layers)
 		if mcl_enchanting.is_enchanted(name) then
 			shield_texture = shield_texture .. overlay
 		end
-		-- Cache the resulting metadata, so a successful migration writes only once.
 		self._pattern_item = name
 		self._pattern_layers = meta:get_string("layers")
-		self._pattern_legacy = meta:get_string("mcl_shields:shield_custom_pattern_texture")
 
 		if self._texture_copy ~= shield_texture then
 			self.object:set_properties({textures = {shield_texture}})
@@ -543,8 +531,7 @@ local function craft_banner_on_shield(itemstack, player, old_craft_grid, craft_i
 	result:set_name(itemstack:get_name())
 	result:set_count(itemstack:get_count())
 	local meta = result:get_meta()
-	meta:set_string("mcl_shields:shield_custom_pattern_texture", "")
-	meta:set_string("layers", layers and core.serialize(mcl_banners.migrate_pattern_layers(layers)) or "")
+	meta:set_string("layers", layers and core.serialize(layers) or "")
 	tt.reload_itemstack_description(result)
 	return result
 end

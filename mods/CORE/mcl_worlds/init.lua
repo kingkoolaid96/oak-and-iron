@@ -40,11 +40,6 @@ function mcl_worlds.has_weather(pos)
 	return pos.y <= mcl_vars.mg_overworld_max and pos.y >= mcl_vars.mg_overworld_min - 64
 end
 
--- Nether dust no longer occurs; retained as a compatibility API for dependent mods.
-function mcl_worlds.has_dust(_pos)
-	return false
-end
-
 -- Takes a position (pos) and returns true if compasses are working here
 function mcl_worlds.compass_works(pos)
 	local _, dim = mcl_worlds.y_to_layer(pos.y)

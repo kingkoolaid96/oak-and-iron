@@ -220,13 +220,6 @@ tt.register_snippet(function(itemstring, _, itemstack)
 	return get_desc_tail(meta:get_string("author"))
 end)
 
-vl_legacy.register_item_conversion("mcl_books:written_book", nil, function(itemstack)
-	local meta = itemstack:get_meta()
-	if meta and not meta:get("name") then
-		meta:set_string("name", make_name(meta:get_string("title"), meta:get_int("generation")))
-	end
-end)
-
 if minetest.get_modpath("mcl_dye") and minetest.get_modpath("mcl_mobitems") then
 	minetest.register_craft({
 		type = "shapeless",
