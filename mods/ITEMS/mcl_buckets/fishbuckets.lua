@@ -24,7 +24,7 @@ local function on_place_fish(itemstack, placer, pointed_thing)
 	local n = minetest.get_node(pointed_thing.above)
 	local def = minetest.registered_nodes[minetest.get_node(pointed_thing.under).name]
 
-	if ( def and def.buildable_to ) or n.name == "mcl_portals:portal" then
+	if def and def.buildable_to then
 		pos = pointed_thing.under
 		n = minetest.get_node(pointed_thing.under)
 	end

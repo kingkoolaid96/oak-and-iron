@@ -1055,7 +1055,7 @@ local function summon_golem(self)
 
 		local summon = mcl_mobs.spawn(n, "mobs_mc:iron_golem")
 		if summon then
-			minetest.sound_play("mcl_portals_open_end_portal", {pos=n, gain=0.5, max_hear_distance = 16}, true)
+			minetest.sound_play("mobs_mc_iron_golem_random", {pos=n, gain=0.5, max_hear_distance = 16}, true)
 			return summon
 		end
 	end

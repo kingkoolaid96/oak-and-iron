@@ -91,3 +91,26 @@ def test_item_frame_and_spawner_conversion_paths_are_removed():
     spawners = (REPO / "mods/ITEMS/mcl_mobspawners/init.lua").read_text()
     assert "_convert_to" not in spawners
     assert "convert_to" not in spawners
+
+
+def test_retained_gameplay_has_no_unreachable_dimension_branches():
+    paths_and_ids = {
+        "mods/ENTITIES/mcl_falling_nodes/init.lua": ["mcl_portals:"],
+        "mods/CORE/mcl_explosions/init.lua": ["mcl_end:crystal"],
+        "mods/HUD/mcl_experience/bottle.lua": ["mcl_portals:"],
+        "mods/ITEMS/mcl_buckets/fishbuckets.lua": ["mcl_portals:"],
+        "mods/ITEMS/mcl_buckets/init.lua": ["mcl_portals:"],
+        "mods/ITEMS/mcl_torches/api.lua": ["mcl_nether:", "mcl_end:", "mcl_portals:"],
+        "mods/ITEMS/mcl_bamboo/bamboo_base.lua": ["mcl_nether:"],
+        "mods/ITEMS/REDSTONE/mesecons_mvps/init.lua": ["mcl_portals:", "mcl_end:", "mcl_nether:"],
+        "mods/ITEMS/REDSTONE/mesecons_noteblock/init.lua": ["mcl_nether:"],
+        "mods/PLAYER/mcl_playerplus/init.lua": ["mcl_nether:", "mcl_portals:"],
+        "mods/ENTITIES/mobs_mc/rover.lua": ["mcl_portals_particle"],
+        "mods/ENTITIES/mobs_mc/villager.lua": ["mcl_portals_open_end_portal"],
+        "mods/ITEMS/vl_hollow_logs/recipes.lua": ["mcl_crimson:"],
+        "mods/ITEMS/vl_hollow_logs/API.md": ["mcl_crimson:"],
+    }
+    for relative, identifiers in paths_and_ids.items():
+        source = (REPO / relative).read_text()
+        for identifier in identifiers:
+            assert identifier not in source, f"{relative} retains {identifier}"

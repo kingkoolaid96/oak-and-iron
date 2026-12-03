@@ -179,8 +179,7 @@ local bamboo_def = {
 
 		local node_above_name = minetest.get_node(pointed_thing.above).name
 		mcl_bamboo.mcl_log("\n\n\nnode_above name: " .. node_above_name)
-		if node_above_name ~= "mcl_core:water_source" and node_above_name ~= "mcl_core:lava_source"
-			and node_above_name ~= "mcl_nether:nether_lava_source" then
+		if node_above_name ~= "mcl_core:water_source" and node_above_name ~= "mcl_core:lava_source" then
 			local _, position = minetest.item_place(place_item, placer, pointed_thing, fdir)
 			if position then
     		minetest.sound_play({name="default_wood_footstep", gain=1}, {

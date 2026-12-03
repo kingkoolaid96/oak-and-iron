@@ -30,8 +30,6 @@ for _, defs in pairs(vl_hollow_logs.logs) do
 		mod = "mcl_cherry_blossom:"
 	elseif name:find("mangrove") then
 		mod = "mcl_mangrove:"
-	elseif name:find("hyphae") then
-		mod = "mcl_crimson:"
 	else
 		mod = "mcl_core:"
 	end

@@ -8,11 +8,6 @@
 -- implemented teleport to avoid rain.
 -- implemented teleport to chase.
 -- added particles.
--- drew mcl_portal_particle1.png
--- drew mcl_portal_particle2.png
--- drew mcl_portal_particle3.png
--- drew mcl_portal_particle4.png
--- drew mcl_portal_particle5.png
 -- added rain damage.
 -- fixed the grass_with_dirt issue.
 
@@ -144,7 +139,7 @@ local psdefs = {{
 	collisiondetection = true,
 	vertical = false,
 	time = 0,
-	texture = "mcl_portals_particle"..math.random(1, 5)..".png",
+	texture = "mcl_particles_smoke.png",
 }}
 
 mcl_mobs.register_mob("mobs_mc:rover", {

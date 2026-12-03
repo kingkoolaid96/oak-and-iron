@@ -138,14 +138,8 @@ minetest.register_entity(":__builtin:falling_node", {
 		-- Turn to actual node when colliding with ground, or continue to move
 		local pos = self.object:get_pos()
 
-		-- Portal check
 		local np = {x = pos.x, y = pos.y + 0.3, z = pos.z}
 		local n2 = minetest.get_node(np)
-		if n2.name == "mcl_portals:portal_end" then
-			-- TODO: Teleport falling node.
-			self.object:remove()
-			return
-		end
 
 		-- Position of bottom center point
 		local bcp = {x = pos.x, y = pos.y - 0.7, z = pos.z}
@@ -180,9 +174,7 @@ minetest.register_entity(":__builtin:falling_node", {
 				return
 			end
 			local nd = minetest.registered_nodes[n2.name]
-			--if n2.name == "mcl_portals:portal_end" then
-			-- TODO: Teleport falling node.
-            if (nd and nd.buildable_to == true) or minetest.get_item_group(self.node.name, "crush_after_fall") ~= 0 then
+			if (nd and nd.buildable_to == true) or minetest.get_item_group(self.node.name, "crush_after_fall") ~= 0 then
 				-- Replace destination node if it's buildable to
 				minetest.remove_node(np)
 				-- Run script hook
