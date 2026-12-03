@@ -34,6 +34,8 @@ dofile(modpath .. "/assertions.lua")
 
 ---@type vl_unittests.Test[]
 local tests = {}
+-- Final tests run after all mods-loaded callbacks have finished, before shutdown.
+local final_tests = {}
 ---@type table<string, table<string, boolean>>
 local names = {}
 local started = false
@@ -41,7 +43,7 @@ local started = false
 ---Register a test
 ---@param name string Test name, unique within the registering mod.
 ---@param func fun() Synchronous test callback; return values are ignored.
-function vl_unittests.test(name, func)
+local function register_test(queue, name, func)
 	assert(not started, "cannot register tests after execution starts")
 	assert(type(name) == "string" and name:find("%S"), "test name must be a nonempty string")
 	assert(type(func) == "function", "test callback must be a function")
@@ -54,8 +56,16 @@ function vl_unittests.test(name, func)
 	names[test_modname][name] = true
 
 	if vl_unittests.enabled then
-		tests[#tests + 1] = { modname = test_modname, name = name, func = func }
+		queue[#queue + 1] = { modname = test_modname, name = name, func = func }
 	end
+end
+
+function vl_unittests.test(name, func)
+	register_test(tests, name, func)
+end
+
+function vl_unittests.test_final(name, func)
+	register_test(final_tests, name, func)
 end
 
 ---Output to log a test or summary record
@@ -76,28 +86,33 @@ end
 core.register_on_mods_loaded(function()
 	if not vl_unittests.enabled or started then return end
 	started = true
-	table.sort(tests, function(a, b)
-		if a.modname == b.modname then return a.name < b.name end
-		return a.modname < b.modname
-	end)
-
 	local passed, failed = 0, 0
-	for _, test in ipairs(tests) do
-		local start = core.get_us_time()
-		local ok, err = xpcall(test.func, traceback)
-		local duration = (core.get_us_time() - start) / 1000000
-		if ok then passed = passed + 1 else failed = failed + 1 end
-		emit({
-			event = "test",
-			mod = test.modname,
-			name = test.name,
-			status = ok and "pass" or "fail",
-			duration = duration,
-			traceback = ok and "" or err,
-		})
+	local function run(queue)
+		table.sort(queue, function(a, b)
+			if a.modname == b.modname then return a.name < b.name end
+			return a.modname < b.modname
+		end)
+		for _, test in ipairs(queue) do
+			local start = core.get_us_time()
+			local ok, err = xpcall(test.func, traceback)
+			local duration = (core.get_us_time() - start) / 1000000
+			if ok then passed = passed + 1 else failed = failed + 1 end
+			emit({
+				event = "test",
+				mod = test.modname,
+				name = test.name,
+				status = ok and "pass" or "fail",
+				duration = duration,
+				traceback = ok and "" or err,
+			})
+		end
 	end
-
-	emit({ event = "summary", total = #tests, passed = passed, failed = failed })
-
-	core.request_shutdown("VoxeLibre unit tests finished", false, 0)
+	run(tests)
+	-- Preserve early tests that inspect registrations before wrappers run,
+	-- but include final-state tests in the same machine-readable summary.
+	core.after(0, function()
+		run(final_tests)
+		emit({ event = "summary", total = #tests + #final_tests, passed = passed, failed = failed })
+		core.request_shutdown("Oak and Iron unit tests finished", false, 0)
+	end)
 end)

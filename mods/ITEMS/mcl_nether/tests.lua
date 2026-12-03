@@ -12,6 +12,8 @@ t.test("Nether-exclusive registered items are hidden and non-dropping", function
 				t.assert_equal(def.drop, "", name)
 				t.assert_equal(def._mcl_silk_touch_drop, false, name)
 				t.assert_equal(def._mcl_fortune_drop, false, name)
+				t.assert_equal(def._mcl_shears_drop, false, name)
+				t.assert_equal(def._vl_crushing_drop, false, name)
 			end
 		end
 	end
@@ -55,10 +57,8 @@ t.test("Nether quartz Overworld recipes are removed", function()
 	end
 end)
 
--- Cross-mod recipes are cleared again after every mod has registered. The
--- test runner executes before that late callback, so these assertions cover
--- only recipes available at test time, not the late sweep itself.
-t.test("Existing solar panel and observer recipe removals remain", function()
+-- Confirm that no dependent mod reintroduces these recipes in the late sweep.
+t.test_final("Existing solar panel and observer recipe removals remain", function()
 	for _, name in ipairs({
 		"mesecons_solarpanel:solar_panel_off",
 		"mcl_observers:observer_off",

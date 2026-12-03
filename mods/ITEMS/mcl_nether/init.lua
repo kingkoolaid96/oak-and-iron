@@ -446,6 +446,8 @@ local function apply_restrictions()
 				-- drop alone does not make a legacy ore unobtainable.
 				override._mcl_silk_touch_drop = false
 				override._mcl_fortune_drop = false
+				override._mcl_shears_drop = false
+				override._vl_crushing_drop = false
 			end
 			minetest.override_item(name, override)
 			-- This includes recipes registered by other mods, such as Nether blocks.
@@ -479,11 +481,9 @@ end
 -- consumers see the disabled legacy items. Reapply after all mods register to
 -- catch derived blocks and recipes added by dependent mods.
 apply_restrictions()
-minetest.register_on_mods_loaded(function()
-	apply_restrictions()
-	-- The unit-test runner's mods-loaded callback can run before ours.
-	-- Assert the final state here too, after the real late sweep.
-	if vl_unittests.enabled then
+minetest.register_on_mods_loaded(apply_restrictions)
+if vl_unittests.enabled then
+	vl_unittests.test_final("final legacy restrictions cover all mod registrations", function()
 		for name, def in pairs(minetest.registered_items) do
 			if is_restricted(name) then
 				assert(def.groups.not_in_creative_inventory == 1, name .. ": visible in creative")
@@ -491,8 +491,9 @@ minetest.register_on_mods_loaded(function()
 				assert(not minetest.get_all_craft_recipes(name), name .. ": legacy recipe survived")
 				if minetest.registered_nodes[name] then
 					assert(def.drop == "", name .. ": normal drop survived")
-					assert(not def._mcl_silk_touch_drop and not def._mcl_fortune_drop,
-						name .. ": enchanted drop survived")
+					assert(not def._mcl_silk_touch_drop and not def._mcl_fortune_drop
+						and not def._mcl_shears_drop and not def._vl_crushing_drop,
+						name .. ": special tool drop survived")
 				end
 			end
 		end
@@ -502,9 +503,8 @@ minetest.register_on_mods_loaded(function()
 				assert(not is_restricted(output), output .. ": legacy stonecutter output survived")
 			end
 		end
-		minetest.log("action", "[mcl_nether] final legacy restrictions verified")
-	end
-end)
+	end)
+end
 
 local modpath = minetest.get_modpath(minetest.get_current_modname())
 if vl_unittests.enabled then

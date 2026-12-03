@@ -127,6 +127,7 @@ if vl_unittests and vl_unittests.enabled then
 			vl_unittests.assert_equal(def.groups.not_in_creative_inventory, 1, name)
 		end
 		vl_unittests.assert_equal(core.get_all_craft_recipes("mcl_chests:ender_chest"), nil)
+		vl_unittests.assert_equal(type(core.registered_nodes["mcl_chests:ender_chest_small"].on_rightclick), "function")
 	end)
 end
 

@@ -660,27 +660,53 @@ local professions = {
 	}
 }
 
-local sanitize_legacy_ender_pearl_trades
+local blocked_trade_items = {
+	["mcl_throwing:ender_pearl"] = true,
+	["mcl_mobitems:flaming_rod"] = true,
+	["mcl_mobitems:flaming_powder"] = true,
+	["mcl_mobitems:blaze_rod"] = true,
+	["mcl_mobitems:blaze_powder"] = true,
+	["mcl_mobitems:ghast_tear"] = true,
+	["mcl_mobitems:magma_cream"] = true,
+	["mcl_mobitems:nether_star"] = true,
+	["mcl_mobitems:shulker_shell"] = true,
+}
+local function is_removed_trade_item(name)
+	if type(name) ~= "string" then return false end
+	name = name:match("^(%S+)") or ""
+	return blocked_trade_items[name] == true
+		or name:match("^mcl_nether:") ~= nil
+		or name:match("^mcl_end:") ~= nil
+		or name:match("^mcl_blackstone:") ~= nil
+		or name:match("^mcl_crimson:") ~= nil
+end
+
+local sanitize_legacy_dimension_trades
 if vl_unittests and vl_unittests.enabled then
-	vl_unittests.test("villagers no longer offer Ender Pearls", function()
+	vl_unittests.test("villagers no longer trade removed dimension items", function()
 		for _, profession in pairs(professions) do
 			for _, tier in ipairs(profession.trades or {}) do
 				for _, trade in ipairs(tier) do
 					for _, side in ipairs(trade) do
-						vl_unittests.assert_equal(side[1] == "mcl_throwing:ender_pearl", false)
+						vl_unittests.assert_equal(is_removed_trade_item(side[1]), false)
 					end
 				end
 			end
 		end
 	end)
 
-	vl_unittests.test("saved villager Ender Pearl offers are removed", function()
+	vl_unittests.test("saved villager dimension offers are removed", function()
 		local saved = {
 			{wanted = {"mcl_core:emerald 5"}, offered = {name = "mcl_throwing:ender_pearl", count = 1}},
 			{wanted = {"mcl_throwing:ender_pearl 1"}, offered = {name = "mcl_core:emerald", count = 1}},
+			{wanted = {"mcl_core:emerald 4"}, offered = {name = "mcl_nether:glowstone", count = 1}},
+			{wanted = {"mcl_nether:quartz 12"}, offered = {name = "mcl_core:emerald", count = 1}},
+			{wanted = {"mcl_nether:nether_wart_item 22"}, offered = {name = "mcl_core:emerald", count = 1}},
+			{wanted = {"mcl_core:emerald 1"}, offered = {name = "mcl_nether:quartz_pillar", count = 1}},
+			{wanted = {"mcl_core:emerald 1"}, offered = {name = "mcl_nether:quartz_block", count = 1}},
 			{wanted = {"mcl_core:emerald 1"}, offered = {name = "mcl_core:iron_ingot", count = 1}},
 		}
-		vl_unittests.assert_equal(sanitize_legacy_ender_pearl_trades(saved), true)
+		vl_unittests.assert_equal(sanitize_legacy_dimension_trades(saved), true)
 		vl_unittests.assert_equal(#saved, 1)
 		vl_unittests.assert_equal(saved[1].offered.name, "mcl_core:iron_ingot")
 	end)
@@ -1510,23 +1536,22 @@ local function do_activity (self)
 
 end
 
--- Remove pearl trades from persisted villager offers when players next open them.
-sanitize_legacy_ender_pearl_trades = function(trades)
+-- Remove all dimension-exclusive trades from persisted villager offers.
+sanitize_legacy_dimension_trades = function(trades)
 	local removed = false
 	for index = #trades, 1, -1 do
 		local trade = trades[index]
-		local uses_ender_pearl = type(trade.offered) == "table"
-			and trade.offered.name == "mcl_throwing:ender_pearl"
-		if not uses_ender_pearl then
+		local restricted = type(trade.offered) == "table"
+			and is_removed_trade_item(trade.offered.name)
+		if not restricted then
 			for _, wanted in ipairs(type(trade.wanted) == "table" and trade.wanted or {}) do
-				local item_name = type(wanted) == "string" and wanted:match("^(%S+)")
-				if item_name == "mcl_throwing:ender_pearl" then
-					uses_ender_pearl = true
+				if is_removed_trade_item(wanted) then
+					restricted = true
 					break
 				end
 			end
 		end
-		if uses_ender_pearl then
+		if restricted then
 			table.remove(trades, index)
 			removed = true
 		end
@@ -1542,7 +1567,7 @@ local function update_max_tradenum(self)
 	if type(trades) ~= "table" then
 		return
 	end
-	if sanitize_legacy_ender_pearl_trades(trades) then
+	if sanitize_legacy_dimension_trades(trades) then
 		if #trades == 0 then
 			self._trades = false
 			self._max_tradenum = 0

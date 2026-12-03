@@ -81,6 +81,42 @@ if vl_unittests and vl_unittests.enabled then
 		vl_unittests.assert_equal(ok, true)
 		vl_unittests.assert_equal(fallback, nil)
 	end)
+	vl_unittests.test("surface spawn requires loaded terrain, solid ground and clear dry headroom", function()
+		local pos = {x = 0, y = mcl_vars.mg_overworld_min + 20, z = 0}
+		local old_get_node, old_get_node_or_nil = core.get_node, core.get_node_or_nil
+		local old_protected = core.is_protected
+		local nodes, protected = {}, false
+		local function get_node(p)
+			local name = nodes[p.y - pos.y]
+			return name and {name = name} or nil
+		end
+		core.get_node = get_node
+		core.get_node_or_nil = get_node
+		core.is_protected = function() return protected end
+		local ok, err = pcall(function()
+			nodes = {[-1] = "mcl_core:stone", [0] = "air", [1] = "air"}
+			vl_unittests.assert_equal(mcl_spawn.is_safe_surface_spawn(pos, "test"), true)
+			nodes[1] = "mcl_core:stone"
+			vl_unittests.assert_equal(mcl_spawn.is_safe_surface_spawn(pos, "test"), false)
+			nodes[1] = "air"
+			nodes[0] = "mcl_core:water_source"
+			vl_unittests.assert_equal(mcl_spawn.is_safe_surface_spawn(pos, "test"), false)
+			nodes[0] = "mcl_core:lava_source"
+			vl_unittests.assert_equal(mcl_spawn.is_safe_surface_spawn(pos, "test"), false)
+			nodes[0] = "air"
+			nodes[-1] = "air"
+			vl_unittests.assert_equal(mcl_spawn.is_safe_surface_spawn(pos, "test"), false)
+			nodes[-1] = "mcl_core:stone"
+			protected = true
+			vl_unittests.assert_equal(mcl_spawn.is_safe_surface_spawn(pos, "test"), false)
+			protected = false
+			nodes[1] = nil
+			vl_unittests.assert_equal(mcl_spawn.is_safe_surface_spawn(pos, "test"), false)
+		end)
+		core.get_node, core.get_node_or_nil = old_get_node, old_get_node_or_nil
+		core.is_protected = old_protected
+		if not ok then error(err) end
+	end)
 	vl_unittests.test("legacy command spawn in removed dimension is migrated on respawn", function()
 		local old_spawn = {x = 0, y = mcl_vars.mg_overworld_min - 128, z = 0}
 		local world_spawn = {x = 12, y = mcl_vars.mg_overworld_min + 8, z = 12}
@@ -434,8 +470,15 @@ end
 -- Find a real Overworld surface, not an arbitrary coordinate. Only use
 -- terrain that has been loaded and checked for headroom, liquids and damage.
 function mcl_spawn.is_safe_surface_spawn(pos, player_name)
-	return pos ~= nil and not mcl_worlds.is_in_void(pos)
-		and good_for_respawn(vector.round(pos), player_name or "")
+	if not pos or mcl_worlds.is_in_void(pos) then return false end
+	pos = vector.round(pos)
+	-- Avoid synchronous disk loads for every candidate in the surface search.
+	-- An unloaded candidate is not safe until the recovery code emerges it.
+	for dy = -1, 1 do
+		local node = core.get_node_or_nil(vector.offset(pos, 0, dy, 0))
+		if not node or node.name == "ignore" then return false end
+	end
+	return good_for_respawn(pos, player_name or "")
 end
 
 function mcl_spawn.get_surface_spawn_candidates()

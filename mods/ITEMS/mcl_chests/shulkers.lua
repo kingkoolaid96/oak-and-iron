@@ -371,6 +371,11 @@ if vl_unittests and vl_unittests.enabled then
 				vl_unittests.assert_equal(def ~= nil, true, variant)
 				vl_unittests.assert_equal(def.groups.not_in_creative_inventory, 1, variant)
 				vl_unittests.assert_equal(def.drop, "", variant)
+				-- The small variant serializes the existing inventory into its
+				-- item on destruction; never strip this migration callback.
+				if variant == name .. "_small" then
+					vl_unittests.assert_equal(type(def.on_destruct), "function", variant)
+				end
 			end
 			vl_unittests.assert_equal(core.get_all_craft_recipes(name), nil, name)
 		end
