@@ -29,6 +29,7 @@ t.test_final("removed derived tools and mob loot are absent", function()
 		"mcl_armor:chestplate_netherite", "mcl_armor:leggings_netherite", "mcl_armor:boots_netherite",
 		"mcl_flowers:wither_rose", "mcl_flowerpots:flower_pot_wither_rose",
 		"mcl_heads:wither_skeleton",
+		"vl_weaponry:hammer_netherite", "vl_weaponry:spear_netherite", "vl_weaponry:scythe_netherite",
 	}) do
 		assert(not core.registered_items[name], name)
 	end
@@ -54,7 +55,7 @@ end)
 t.test_final("legacy item policy handles aliases without blocking ordinary resources", function()
 	for _, name in ipairs({"mcl_nether:quartz", "mcl_end:ender_eye", "mcl_mobitems:blaze_powder",
 		"mcl_chests:ender_chest_small", "mcl_tools:pick_netherite", "mcl_farming:hoe_netherite", "mcl_potions:healing_lingering",
-		"mcl_potions:healing_arrow", "mcl_potions:water_lingering", "mcl_portals:portal_end"}) do
+		"mcl_potions:healing_arrow", "mcl_potions:water_lingering", "vl_weaponry:hammer_netherite", "mcl_portals:portal_end"}) do
 		assert(mcl_vars.is_legacy_dimension_item(name), name)
 	end
 	for _, name in ipairs({"mcl_core:iron_ingot", "mcl_core:charcoal_lump", "mcl_mushrooms:mushroom_brown",

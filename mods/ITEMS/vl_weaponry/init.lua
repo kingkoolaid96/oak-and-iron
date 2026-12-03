@@ -235,7 +235,6 @@ local uses = {
 	iron = 251,
 	gold = 33,
 	diamond = 1562,
-	netherite = 2031,
 }
 local materials = {
 	wood = "group:wood",
@@ -361,27 +360,6 @@ core.register_tool("vl_weaponry:hammer_diamond", {
 	_mcl_diggroups = {
 		pickaxey = { speed = 4, level = 5, uses = uses.diamond },
 		shovely = { speed = 4, level = 5, uses = uses.diamond }
-	},
-})
-core.register_tool("vl_weaponry:hammer_netherite", {
-	description = S("Netherite Hammer"),
-	_tt_help = hammer_tt,
-	_doc_items_longdesc = hammer_longdesc,
-	_doc_items_usagehelp = hammer_use,
-	inventory_image = "vl_tool_netheritehammer.png",
-	wield_scale = wield_scale,
-	groups = { weapon=1, hammer=1, dig_speed_class=2, enchantability=10, fire_immune=1, not_in_creative_inventory=1 },
-	tool_capabilities = {
-		full_punch_interval = 1.0,
-		max_drop_level=5,
-		damage_groups = {fleshy=9},
-		punch_attack_uses = uses.netherite,
-	},
-	sound = { breaks = "default_tool_breaks" },
-	_mcl_toollike_wield = true,
-	_mcl_diggroups = {
-		pickaxey = { speed = 6, level = 6, uses = uses.netherite },
-		shovely = { speed = 6, level = 6, uses = uses.netherite }
 	},
 })
 
@@ -523,32 +501,6 @@ core.register_tool("vl_weaponry:spear_diamond", {
 	touch_interaction = "short_dig_long_place",
 	_mcl_spear_thrown_damage = 8,
 })
-core.register_tool("vl_weaponry:spear_netherite", {
-	description = S("Netherite Spear"),
-	_tt_help = spear_tt,
-	_doc_items_longdesc = spear_longdesc,
-	_doc_items_usagehelp = spear_use,
-	inventory_image = "vl_tool_netheritespear.png",
-	wield_scale = wield_scale,
-	on_place = spear_on_place,
-	on_secondary_use = spear_on_place,
-	groups = { weapon=1, weapon_ranged=1, spear=1, dig_speed_class=2, enchantability=10, fire_immune=1, not_in_creative_inventory=1 },
-	range = SPEAR_RANGE,
-	tool_capabilities = {
-		full_punch_interval = 0.75,
-		max_drop_level=5,
-		damage_groups = {fleshy=8},
-		punch_attack_uses = uses.netherite,
-	},
-	sound = { breaks = "default_tool_breaks" },
-	_mcl_toollike_wield = true,
-	_mcl_diggroups = {
-		swordy = { speed = 2, level = 1, uses = uses.netherite },
-		swordy_cobweb = { speed = 2, level = 1, uses = uses.netherite }
-	},
-	touch_interaction = "short_dig_long_place",
-	_mcl_spear_thrown_damage = 12,
-})
 
 -- Scythes
 core.register_tool("vl_weaponry:scythe_wood", {
@@ -671,29 +623,6 @@ core.register_tool("vl_weaponry:scythe_diamond", {
 		hoey = { speed = 8, level = 5, uses = uses.diamond }
 	},
 })
-core.register_tool("vl_weaponry:scythe_netherite", {
-	description = S("Netherite Scythe"),
-	_tt_help = scythe_tt,
-	_doc_items_longdesc = scythe_longdesc,
-	_doc_items_usagehelp = scythe_use,
-	inventory_image = "vl_tool_netheritescythe.png",
-	wield_scale = wield_scale,
-	groups = { weapon=1, tool=1, scythe=1, dig_speed_class=6, enchantability=10, not_in_creative_inventory=1 },
-	range = SCYTHE_RANGE,
-	tool_capabilities = {
-		full_punch_interval = 1.1,
-		max_drop_level=5,
-		damage_groups = {fleshy=9},
-		punch_attack_uses = uses.netherite,
-	},
-	sound = { breaks = "default_tool_breaks" },
-	_mcl_toollike_wield = true,
-	_mcl_diggroups = {
-		swordy = { speed = 9, level = 6, uses = uses.netherite },
-		swordy_cobweb = { speed = 9, level = 6, uses = uses.netherite },
-		hoey = { speed =9, level = 6, uses = uses.netherite }
-	},
-})
 
 local locked_digger = false
 core.register_on_dignode(function(pos, oldnode, digger)
@@ -763,18 +692,4 @@ for t,m in pairs(materials) do
 			{ b, b, s }
 		}
 	})
-end
-
-if vl_unittests and vl_unittests.enabled then
-	vl_unittests.test("Netherite weaponry remains compatibility-only", function()
-		for _, name in ipairs({
-			"vl_weaponry:hammer_netherite", "vl_weaponry:spear_netherite",
-			"vl_weaponry:scythe_netherite",
-		}) do
-			local def = core.registered_items[name]
-			vl_unittests.assert_equal(def ~= nil, true, name)
-			vl_unittests.assert_equal(def.groups.not_in_creative_inventory, 1, name)
-			vl_unittests.assert_equal(def._repair_material, nil, name)
-		end
-	end)
 end

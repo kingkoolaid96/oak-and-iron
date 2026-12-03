@@ -82,6 +82,7 @@ local function is_legacy(name)
 		or name:match("^mcl_beds:respawn_anchor") ~= nil
 		or name:match("^mcl_tools:.*_netherite") ~= nil
 		or name:match("^mcl_armor:.*_netherite") ~= nil
+		or name:match("^vl_weaponry:.*_netherite") ~= nil
 		or name:match("^mcl_potions:.*_lingering$") ~= nil
 		or name:match("^mcl_potions:.*_arrow$") ~= nil
 end
