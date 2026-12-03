@@ -7,10 +7,6 @@ Chance to hatch chicks when broken=
 
 Eggs can be thrown or launched from a dispenser and breaks on impact. There is a small chance that 1 or even 4 chicks will pop out of the egg.=Los huevos pueden ser arrojados o lanzados desde un dispensador y se rompen al impactar. Hay una pequeña posibilidad de que 1 o incluso 4 pollitos salgan del huevo.
 
-##[ ender_pearl.lua ]##
-Ender Pearl=Perla de ender
-
-
 ##[ snowball.lua ]##
 Snowball=Bola de nieve
 

@@ -342,15 +342,6 @@ function mcl_spawn.set_player_spawn_pos(player, pos, on_bed, message)
 	return spawn_changed
 end
 
--- DEPRECATED: Sets the player's spawn position to pos.
--- Set pos to nil to clear the spawn position.
--- If message is set to true, informs the player with a chat message when the
--- spawn position changed, otherwise set to false.
--- The spawn position set using this function will always be marked as on bed
--- for compatibility.
-function mcl_spawn.set_spawn_pos(player, pos, message)
-	return mcl_spawn.set_player_spawn_pos(player, pos, true, message)
-end
 
 -- Find a real Overworld surface, not an arbitrary coordinate. Only use
 -- terrain that has been loaded and checked for headroom, liquids and damage.

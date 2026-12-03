@@ -7,10 +7,6 @@ Chance to hatch chicks when broken=壊れてもヒナが孵化するチャンス
 
 Eggs can be thrown or launched from a dispenser and breaks on impact. There is a small chance that 1 or even 4 chicks will pop out of the egg.=卵は投げたりディスペンサーから発射したりでき、衝撃で割れます。 卵からヒナが 1 ～ 4 羽飛び出す可能性がわずかにあります。
 
-##[ ender_pearl.lua ]##
-Ender Pearl=エンダーパール
-
-
 ##[ snowball.lua ]##
 Snowball=雪玉
 

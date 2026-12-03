@@ -7,10 +7,6 @@ Chance to hatch chicks when broken=Når knust; sjanse for å klekke kyllingar
 
 Eggs can be thrown or launched from a dispenser and breaks on impact. There is a small chance that 1 or even 4 chicks will pop out of the egg.=Egg kan kastast eller skytast frå ein utskytar og knusast ved samanstøyt. Det er ein liten sjanse for at 1 eller til og med 4 ungar sprett ut av egget.
 
-##[ ender_pearl.lua ]##
-Ender Pearl=Enderperle
-
-
 ##[ snowball.lua ]##
 Snowball=Snøball
 

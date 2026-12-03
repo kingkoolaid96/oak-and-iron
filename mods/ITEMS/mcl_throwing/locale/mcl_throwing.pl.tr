@@ -7,10 +7,6 @@ Chance to hatch chicks when broken=Szansa na wyklucie kurcząt po rozbiciu
 
 Eggs can be thrown or launched from a dispenser and breaks on impact. There is a small chance that 1 or even 4 chicks will pop out of the egg.=Jaja mogą być rzucone lub wystrzelone z dozownika i rozbiją się przy uderzeniu. Jest mała szansa, że 1 lub nawet 4 kurczęta wyskoczą z jaja.
 
-##[ ender_pearl.lua ]##
-Ender Pearl=Perła kresu
-
-
 ##[ snowball.lua ]##
 Snowball=Śnieżka
 

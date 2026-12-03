@@ -39,20 +39,6 @@ local function get_text(itemstack)
 	local meta = itemstack:get_meta()
 	local text = meta:get_string("text")
 
-	-- Backwards-compability with MCL2 0.21.0
-	-- Remember that get_metadata is deprecated since MT 0.4.16!
-	if text == nil or text == "" then
-		local meta_legacy = itemstack:get_metadata()
-		if itemstack:get_name() == "mcl_books:written_book" then
-			local des = minetest.deserialize(meta_legacy)
-			if des then
-				text = des.text
-			end
-		else
-			text = meta_legacy
-		end
-	end
-
 	-- Security check
 	if not text then
 		text = ""

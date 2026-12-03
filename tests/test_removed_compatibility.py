@@ -93,6 +93,28 @@ def test_item_frame_and_spawner_conversion_paths_are_removed():
     assert "convert_to" not in spawners
 
 
+
+
+def test_unneeded_compatibility_aliases_and_migrations_are_removed():
+    forbidden = {
+        "mods/ITEMS/mcl_books/init.lua": ["get_metadata", "Backwards-compability with MCL2"],
+        "mods/ITEMS/mcl_jukebox/init.lua": ["mcl_jukebox:record_1"],
+        "mods/MAPGEN/mcl_dungeons/init.lua": ["mcl_jukebox:record_1\"", "mcl_jukebox:record_4\""],
+        "mods/ITEMS/mcl_throwing/locale/template.txt": ["Ender Pearl", "ender_pearl.lua"],
+        "mods/ITEMS/mcl_armor_stand/init.lua": ["3d_armor_stand:"],
+        "mods/ITEMS/mcl_wool/init.lua": ["mcl_wool:dark_blue", "Backwards compatibility"],
+        "mods/ITEMS/mcl_core/functions.lua": ["replace_legacy_dry_grass"],
+        "mods/ITEMS/mcl_mushrooms/huge.lua": ["replace_legacy_mushroom_caps", "mushroom_block_cap_full"],
+        "mods/ITEMS/vl_sus_stew/init.lua": ["mcl_sus_stew:"],
+        "mods/PLAYER/mcl_cozy/init.lua": ["mcl_cozy.pos", "backwards compatibility w/ mcl_cozy"],
+        "mods/PLAYER/mcl_spawn/init.lua": ["function mcl_spawn.set_spawn_pos"],
+    }
+    for relative, identifiers in forbidden.items():
+        source = (REPO / relative).read_text()
+        for identifier in identifiers:
+            assert identifier not in source, f"{relative} retains {identifier}"
+
+
 def test_retained_gameplay_has_no_unreachable_dimension_branches():
     paths_and_ids = {
         "mods/ENTITIES/mcl_falling_nodes/init.lua": ["mcl_portals:"],

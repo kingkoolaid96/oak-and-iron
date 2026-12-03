@@ -7,10 +7,6 @@ Chance to hatch chicks when broken=Chance de eclodir pintinhos quando quebrado
 
 Eggs can be thrown or launched from a dispenser and breaks on impact. There is a small chance that 1 or even 4 chicks will pop out of the egg.=Ovos podem ser arremessados ou lançados a partir de um ejetor e quebra no impacto. Existe uma pequena chance de 1 ou até 4 pintinhos aparecerem desse ovo.
 
-##[ ender_pearl.lua ]##
-Ender Pearl=Pérola do Ender
-
-
 ##[ snowball.lua ]##
 Snowball=Bola de Neve
 

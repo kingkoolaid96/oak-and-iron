@@ -7,10 +7,6 @@ Chance to hatch chicks when broken=Шанс вылупления цыплят п
 
 Eggs can be thrown or launched from a dispenser and breaks on impact. There is a small chance that 1 or even 4 chicks will pop out of the egg.=Яйца можно бросать или запускать из раздатчика, они ломаются при столкновении. Есть небольшой шанс вылупления 1 или даже 4 цыплят из яйца.
 
-##[ ender_pearl.lua ]##
-Ender Pearl=Жемчуг Края
-
-
 ##[ snowball.lua ]##
 Snowball=Снежок
 

@@ -7,10 +7,6 @@ Chance to hatch chicks when broken=Possibilité d'éclosion de poussins lorsqu'i
 
 Eggs can be thrown or launched from a dispenser and breaks on impact. There is a small chance that 1 or even 4 chicks will pop out of the egg.=Les œufs peuvent être jetés ou lancés à partir d'un distributeur et se cassent à l'impact. Il y a une petite chance que 1 ou même 4 poussins sortent de l'oeuf.
 
-##[ ender_pearl.lua ]##
-Ender Pearl=Ender Perle
-
-
 ##[ snowball.lua ]##
 Snowball=Boule de Neige
 

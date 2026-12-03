@@ -7,10 +7,6 @@ Chance to hatch chicks when broken=Hai unha pequena Posibilidade de qe nazan pit
 
 Eggs can be thrown or launched from a dispenser and breaks on impact. There is a small chance that 1 or even 4 chicks will pop out of the egg.=Os ovos poden lanzarse ou dispararse desde un dispensador e rompense ao impactar. Hai unha pequena probabilidade de que aparezcan 1 ou mesmo 4 pitos do ovo.
 
-##[ ender_pearl.lua ]##
-Ender Pearl=Perla de ender
-
-
 ##[ snowball.lua ]##
 Snowball=Bóla de neve
 

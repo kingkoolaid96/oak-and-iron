@@ -15,9 +15,7 @@
   movement physics.
 
 - [rails.lua](./rails.lua) - This file contains code related to rail registation,
-  placement, connection rules and cart direction selection. This contains the rail
-  behaviors and the LBM code for updating legacy rail nodes to the new versions
-  that don't use the raillike draw type.
+	placement, connection rules and cart direction selection.
 
 - [storage.lua](./storage.lua) - This file contains the code than manages minecart
   state data to allow processing minecarts while entities are unloaded.
