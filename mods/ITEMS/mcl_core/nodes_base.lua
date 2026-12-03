@@ -947,16 +947,11 @@ for i=0,3 do
 		-- Increase age of frosted age or turn to water source if too old
 		local nn = minetest.get_node(pos).name
 		local age = tonumber(string.sub(nn, -1))
-		local dim = mcl_worlds.pos_to_dimension(pos)
 		if age == nil then return end
 		if age < 3 then
 			minetest.swap_node(pos, { name = "mcl_core:frosted_ice_"..(age+1) })
 		else
-			if dim ~= "nether" then
-				minetest.set_node(pos, { name = "mcl_core:water_source" })
-			else
-				minetest.remove_node(pos)
-			end
+			minetest.set_node(pos, { name = "mcl_core:water_source" })
 		end
 		-- Spread aging to neighbor blocks, but not recursively
 		if first_melt and i == 3 then

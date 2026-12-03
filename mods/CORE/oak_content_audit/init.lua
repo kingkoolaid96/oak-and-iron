@@ -2,6 +2,75 @@
 local t = vl_unittests
 if not t.enabled then return end
 
+-- Test-only denylist: keep removed dimension content out of the shipped game.
+-- This is deliberately not loaded by gameplay code or used to filter rewards.
+local removed_prefixes = {"mcl_nether:", "mcl_end:", "mcl_portals:", "mcl_blackstone:", "mcl_crimson:"}
+local removed_exact = {
+	["mcl_mobitems:shulker_shell"] = true, ["mcl_throwing:ender_pearl"] = true,
+	["mcl_potions:dragon_breath"] = true, ["mcl_potions:ominous"] = true,
+	["mcl_potions:withering"] = true, ["mcl_potions:compat_potion"] = true,
+	["mcl_potions:compat_arrow"] = true, ["mcl_fire:fire_charge"] = true,
+	["mcl_beacons:beacon"] = true, ["mcl_beacons:beacon_beam"] = true,
+	["mcl_chests:ender_chest"] = true, ["mcl_chests:ender_chest_small"] = true,
+	["mcl_mobitems:blaze_rod"] = true, ["mcl_mobitems:blaze_powder"] = true,
+	["mcl_flowers:wither_rose"] = true, ["mcl_farming:hoe_netherite"] = true,
+	["mcl_flowerpots:flower_pot_wither_rose"] = true,
+	["mcl_fences:nether_brick_fence"] = true,
+	["mclx_fences:red_nether_brick_fence"] = true,
+	["mclx_fences:red_nether_brick_fence_gate"] = true,
+	["mclx_fences:red_nether_brick_fence_gate_open"] = true,
+	["mclx_fences:nether_brick_fence_gate"] = true,
+	["mclx_fences:nether_brick_fence_gate_open"] = true,
+	["mcl_mobitems:magma_cream"] = true, ["mcl_mobitems:ghast_tear"] = true,
+	["mcl_mobitems:nether_star"] = true, ["mcl_heads:wither_skeleton"] = true,
+	["mcl_mobitems:warped_fungus_on_a_stick"] = true,
+	["mcl_lanterns:soul_lantern_floor"] = true,
+	["mcl_lanterns:soul_lantern_ceiling"] = true,
+	["mcl_walls:endbricks"] = true, ["mcl_walls:netherbrick"] = true,
+	["mcl_walls:rednetherbrick"] = true,
+	["mcl_signs:standing_sign_crimson"] = true, ["mcl_signs:wall_sign_crimson"] = true,
+	["mcl_signs:standing_sign_warped"] = true, ["mcl_signs:wall_sign_warped"] = true,
+	["vl_hollow_logs:crimson_hyphae_hollow"] = true,
+	["vl_hollow_logs:stripped_crimson_hyphae_hollow"] = true,
+	["vl_hollow_logs:warped_hyphae_hollow"] = true,
+	["vl_hollow_logs:stripped_warped_hyphae_hollow"] = true,
+	["vl_hollow_logs:crimson_hyphae_hollow_ladder"] = true,
+	["vl_hollow_logs:stripped_crimson_hyphae_hollow_ladder"] = true,
+	["vl_hollow_logs:warped_hyphae_hollow_ladder"] = true,
+	["vl_hollow_logs:stripped_warped_hyphae_hollow_ladder"] = true,
+}
+for _, family in ipairs({"nether_brick", "red_nether_brick", "quartzblock", "quartz_smooth",
+	"end_bricks", "purpur_block", "blackstone", "blackstone_polished",
+	"blackstone_chiseled_polished", "blackstone_brick_polished", "warped_hyphae_wood",
+	"crimson_hyphae_wood"}) do
+	for _, shape in ipairs({"stair_", "slab_"}) do
+		local name = "mcl_stairs:" .. shape .. family
+		removed_exact[name] = true
+		if shape == "stair_" then
+			removed_exact[name .. "_inner"] = true
+			removed_exact[name .. "_outer"] = true
+		else
+			removed_exact[name .. "_top"] = true
+			removed_exact[name .. "_double"] = true
+		end
+	end
+end
+local function is_removed_content(name)
+	if type(name) ~= "string" then return false end
+	name = name:match("^(%S+)") or ""
+	if removed_exact[name] then return true end
+	for _, prefix in ipairs(removed_prefixes) do
+		if name:sub(1, #prefix) == prefix then return true end
+	end
+	return name:match("^mcl_chests:.*_shulker_box") ~= nil
+		or name:match("^mcl_beds:respawn_anchor") ~= nil
+		or name:match("^mcl_tools:.*_netherite") ~= nil
+		or name:match("^mcl_armor:.*_netherite") ~= nil
+		or name:match("^vl_weaponry:.*_netherite") ~= nil
+		or name:match("^mcl_potions:.*_lingering$") ~= nil
+		or name:match("^mcl_potions:.*_arrow$") ~= nil
+end
+
 t.test_final("removed dimension mods are absent", function()
 	for _, name in ipairs({"mcl_wither_spawning", "mcl_beacons", "mcl_blackstone", "mcl_crimson", "mcl_end", "mcl_nether", "mcl_portals", "mclx_fences", "mcl_end_island", "mcl_nether_fortresses", "mcl_strongholds"}) do
 		assert(not core.get_modpath(name), name .. ": obsolete mod still exists")
@@ -11,7 +80,7 @@ end)
 t.test_final("removed dimension items are not registered at all", function()
 	local failures = {}
 	for name in pairs(core.registered_items) do
-		if mcl_vars.is_legacy_dimension_item(name) then
+		if is_removed_content(name) then
 			failures[#failures + 1] = name
 		end
 	end
@@ -46,21 +115,25 @@ t.test_final("restored Overworld recipes are available without legacy ingredient
 		assert(recipes and #recipes > 0, name .. ": missing replacement recipe")
 		for _, recipe in ipairs(recipes) do
 			for _, item in pairs(recipe.items or {}) do
-				assert(not mcl_vars.is_legacy_dimension_item(item), name .. ": legacy ingredient " .. item)
+				assert(not is_removed_content(item), name .. ": removed ingredient " .. item)
 			end
 		end
 	end
 end)
 
-t.test_final("legacy item policy handles aliases without blocking ordinary resources", function()
+t.test_final("removed content alias targets and ordinary items are classified correctly", function()
+	for alias, target in pairs(core.registered_aliases) do
+		assert(not is_removed_content(alias), alias .. " is an alias for removed content")
+		assert(not is_removed_content(target), alias .. " -> " .. target)
+	end
 	for _, name in ipairs({"mcl_nether:quartz", "mcl_end:ender_eye", "mcl_mobitems:blaze_powder",
 		"mcl_chests:ender_chest_small", "mcl_tools:pick_netherite", "mcl_farming:hoe_netherite", "mcl_potions:healing_lingering",
 		"mcl_potions:healing_arrow", "mcl_potions:water_lingering", "vl_weaponry:hammer_netherite", "mcl_portals:portal_end"}) do
-		assert(mcl_vars.is_legacy_dimension_item(name), name)
+		assert(is_removed_content(name), name)
 	end
 	for _, name in ipairs({"mcl_core:iron_ingot", "mcl_core:charcoal_lump", "mcl_mushrooms:mushroom_brown",
 		"mcl_potions:awkward", "mcl_potions:healing", "mcl_potions:healing_splash", "group:wood"}) do
-		assert(not mcl_vars.is_legacy_dimension_item(name), name)
+		assert(not is_removed_content(name), name)
 	end
 end)
 
@@ -69,10 +142,10 @@ end)
 t.test_final("ordinary registered recipes do not depend on removed dimensions", function()
 	local issues = {}
 	for name, def in pairs(minetest.registered_items) do
-		if name ~= "" and not mcl_vars.is_legacy_dimension_item(name) then
+		if name ~= "" and not is_removed_content(name) then
 			for _, recipe in ipairs(minetest.get_all_craft_recipes(name) or {}) do
 				for _, ingredient in pairs(recipe.items or {}) do
-					if mcl_vars.is_legacy_dimension_item(ingredient) then
+					if is_removed_content(ingredient) then
 						issues[#issues + 1] = name .. " requires " .. ingredient
 					end
 				end
@@ -103,7 +176,7 @@ t.test_final("registered creature drops do not reference removed content", funct
 	for name, def in pairs(core.registered_entities) do
 		if type(def.drops) == "table" then
 			for _, drop in ipairs(def.drops) do
-				if type(drop) == "table" and mcl_vars.is_legacy_dimension_item(drop.name) then
+				if type(drop) == "table" and is_removed_content(drop.name) then
 					failures[#failures + 1] = name .. ": " .. drop.name
 				end
 			end

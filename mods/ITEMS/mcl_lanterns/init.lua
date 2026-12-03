@@ -11,14 +11,8 @@ TODO:
 
 local allowed_non_solid_nodes_floor = {
 	"mcl_core:ice",
-	"mcl_nether:soul_sand",
 	"mcl_mobspawners:spawner",
 	"mcl_core:barrier",
-	"mcl_end:chorus_flower",
-	"mcl_end:chorus_flower_dead",
-	"mcl_end:end_rod",
-	"mcl_end:dragon_egg",
-	"mcl_portals:end_portal_frame_eye",
 	"mcl_lanterns:chain",
 	"mcl_lanterns:gold_chain",
 }
@@ -32,12 +26,8 @@ local allowed_non_solid_groups_floor = {"anvil", "wall", "glass", "fence", "fenc
 
 local allowed_non_solid_nodes_ceiling = {
 	"mcl_core:ice",
-	"mcl_nether:soul_sand",
 	"mcl_mobspawners:spawner",
 	"mcl_core:barrier",
-	"mcl_end:chorus_flower",
-	"mcl_end:chorus_flower_dead",
-	"mcl_end:end_rod",
 	"mcl_core:grass_path",
 	"mcl_lanterns:chain",
 	"mcl_lanterns:gold_chain",
@@ -48,7 +38,7 @@ function mcl_lanterns.add_allowed_non_solid_nodes_ceiling (node_name)
 	table.insert (allowed_non_solid_nodes_ceiling, node_name)
 end
 
-local allowed_non_solid_groups_ceiling = {"anvil", "wall", "glass", "fence", "fence_gate", "soil", "pane", "end_portal_frame"}
+local allowed_non_solid_groups_ceiling = {"anvil", "wall", "glass", "fence", "fence_gate", "soil", "pane"}
 
 local function check_placement(node, wdir)
 	local nn = node.name

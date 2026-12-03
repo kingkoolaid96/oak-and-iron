@@ -660,9 +660,13 @@ local professions = {
 	}
 }
 
-local is_removed_trade_item = mcl_vars.is_legacy_dimension_item
-
 if vl_unittests and vl_unittests.enabled then
+	local function is_removed_trade_item(name)
+		return type(name) == "string" and (name:match("^mcl_nether:") ~= nil
+			or name:match("^mcl_end:") ~= nil or name:match("^mcl_blackstone:") ~= nil
+			or name:match("^mcl_crimson:") ~= nil or name:match("_netherite$") ~= nil
+			or name:match("_lingering$") ~= nil or name:match("_arrow$") ~= nil)
+	end
 	vl_unittests.test("villagers no longer trade removed dimension items", function()
 		for _, profession in pairs(professions) do
 			for _, tier in ipairs(profession.trades or {}) do

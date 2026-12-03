@@ -50,10 +50,6 @@ local function on_place_fish(itemstack, placer, pointed_thing)
 			elseif n.name == "mclx_core:river_water_flowing" then
 				water = nil
 			end
-			if mcl_worlds.pos_to_dimension(pos) == "nether" then
-				water = nil
-				minetest.sound_play("fire_extinguish_flame", {pos = pos, gain = 0.25, max_hear_distance = 16}, true)
-			end
 			if water then
 				minetest.set_node(pos,{name = water})
 			end
