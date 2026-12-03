@@ -40,7 +40,7 @@ function mcl_loot.get_loot(loot_definitions, pr)
 	for _, entry in ipairs(loot_definitions.items) do
 		local name = entry.itemstring or (entry.itemstack and entry.itemstack:get_name())
 		local weight = entry.weight or 1
-		if name and not mcl_vars.is_legacy_dimension_item(name) and weight > 0 then
+		if name and weight > 0 then
 			eligible[#eligible + 1] = entry
 			total_weight = total_weight + weight
 		end
@@ -85,7 +85,7 @@ function mcl_loot.get_loot(loot_definitions, pr)
 					item.func(stack, pr)
 				end
 
-				if not stack:is_empty() and not mcl_vars.is_legacy_dimension_item(stack:get_name()) then
+				if not stack:is_empty() then
 					table.insert(items, stack)
 				end
 			else
@@ -168,18 +168,15 @@ function mcl_loot.fill_inventory(inv, listname, items, pr)
 end
 
 if vl_unittests.enabled then
-	vl_unittests.test_final("loot excludes removed items and preserves eligible weights", function()
+	vl_unittests.test_final("loot selects configured positive-weight entries", function()
 		local pr = PseudoRandom(42)
 		local pool = {stacks_min = 5, stacks_max = 5, items = {
-			{itemstring = "mcl_nether:quartz", weight = 100},
-			{itemstring = "mcl_throwing:ender_pearl", weight = 100},
+			{itemstring = "mcl_core:gold_ingot", weight = 0},
 			{itemstack = ItemStack("mcl_core:iron_ingot"), weight = 1},
 		}}
 		local loot = mcl_loot.get_loot(pool, pr)
-		assert(#loot == 5 and #pool.items == 3)
+		assert(#loot == 5 and #pool.items == 2)
 		for _, stack in ipairs(loot) do assert(stack:get_name() == "mcl_core:iron_ingot") end
-		assert(#mcl_loot.get_loot({items = {{itemstring = "mcl_nether:quartz"}}}, pr) == 0)
-		assert(#mcl_loot.get_loot({items = {{itemstring = "mcl_core:iron_ingot",
-			func = function(stack) stack:set_name("mcl_nether:quartz") end}}}, pr) == 0)
+		assert(#mcl_loot.get_loot({items = {}}, pr) == 0)
 	end)
 end

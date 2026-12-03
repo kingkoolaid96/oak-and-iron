@@ -96,3 +96,19 @@ vl_unittests.test_final("removed portal nodes and storage are not registered", f
 		assert(not name:match("^mcl_chests:.*_shulker_box"), name)
 	end
 end)
+
+-- Check every registered creature definition, not just a sample of mobs.
+t.test_final("registered creature drops do not reference removed content", function()
+	local failures = {}
+	for name, def in pairs(core.registered_entities) do
+		if type(def.drops) == "table" then
+			for _, drop in ipairs(def.drops) do
+				if type(drop) == "table" and mcl_vars.is_legacy_dimension_item(drop.name) then
+					failures[#failures + 1] = name .. ": " .. drop.name
+				end
+			end
+		end
+	end
+	table.sort(failures)
+	assert(#failures == 0, "Removed creature drops:\n" .. table.concat(failures, "\n"))
+end)
