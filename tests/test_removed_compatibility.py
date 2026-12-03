@@ -212,6 +212,18 @@ def test_removed_soul_speed_is_not_referenced_by_gameplay_or_loot():
     assert matches == [], "Removed Soul Speed references remain: " + ", ".join(matches)
 
 
+def test_removed_wither_skeleton_head_has_no_live_lua_references():
+    matches = []
+    for path in (REPO / "mods").rglob("*.lua"):
+        relative = path.relative_to(REPO)
+        if relative.parts[:3] == ("mods", "CORE", "oak_content_audit"):
+            continue
+        for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if "mcl_heads:wither_skeleton" in line:
+                matches.append(f"{relative}:{line_number}: {line.strip()}")
+    assert not matches, "Removed wither skeleton head references remain:\n" + "\n".join(matches)
+
+
 def schematic_palette(path):
     """Decode the uncompressed name table of a Luanti MTS v1-v4 schematic."""
     import struct

@@ -20,7 +20,6 @@ local builtin_patterns = {
 	{ "half_vertical_right", N("@1 Per Pale Inverted") },
 	{ "thing", N("@1 Thing Charge"), "mcl_core:apple_gold_enchanted" },
 	{ "rhombus", N("@1 Lozenge") },
-	{ "skull", N("@1 Skull Charge"), "mcl_heads:wither_skeleton" },
 	{ "small_stripes", N("@1 Paly") },
 	{ "square_bottom_left", N("@1 Base Dexter Canton") },
 	{ "square_bottom_right", N("@1 Base Sinister Canton") },

@@ -152,25 +152,8 @@ stray.textures = {
 		"mcl_bows_bow_0.png",
 	},
 }
-stray.arrow = "mcl_potions:frost_arrow_entity"
+stray.arrow = "mcl_bows:arrow_entity"
 -- TODO: different sound (w/ echo)
-table.insert(stray.drops, {
-	name = "mcl_potions:frost_arrow",
-	chance = 2,
-	min = 1,
-	max = 1,
-	looting = "rare",
-	looting_chance_function = function(lvl)
-		local chance = 0.5
-		for i = 1, lvl do
-			if chance > 1 then
-				return 1 -- TODO verify this logic, I think this is not how chance works
-			end
-			chance = chance + (1 - chance) / 2
-		end
-		return chance
-	end,
-})
 table.insert(stray.drops, {
 	name = "mcl_mobitems:shiny_ice_crystal",
 	chance = 3,

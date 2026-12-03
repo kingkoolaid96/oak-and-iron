@@ -649,7 +649,6 @@ mesecon.register_mvps_unsticky("mcl_flowers:waterlily")
 mesecon.register_mvps_unsticky("mcl_heads:stalker")
 mesecon.register_mvps_unsticky("mcl_heads:skeleton")
 mesecon.register_mvps_unsticky("mcl_heads:steve")
-mesecon.register_mvps_unsticky("mcl_heads:wither_skeleton")
 mesecon.register_mvps_unsticky("mcl_heads:zombie")
 -- Item Frame
 mesecon.register_mvps_unsticky("mcl_itemframes:frame")
