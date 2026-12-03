@@ -65,11 +65,8 @@ local group_stereotypes = {
 	wood_slab    = "mcl_stairs:slab_wood",
 	wood_stairs  = "mcl_stairs:stairs_wood",
 	coal         = "mcl_core:coal_lump",
-	shulker_box  = "mcl_chests:violet_shulker_box",
-	quartz_block = "mcl_nether:quartz_block",
 	banner       = "mcl_banners:banner_item_white",
 	mesecon_conductor_craftable = "mesecons:wire_00000000_off",
-	purpur_block = "mcl_end:purpur_block",
 	normal_sandstone = "mcl_core:sandstone",
 	red_sandstone = "mcl_core:redsandstone",
 	compass      = mcl_compass.stereotype,
@@ -77,7 +74,6 @@ local group_stereotypes = {
 }
 
 local group_names = {
-	shulker_box = S("Any shulker box"),
 	wool = S("Any wool"),
 	wood = S("Any wood planks"),
 	tree = S("Any wood"),
@@ -92,8 +88,6 @@ local group_names = {
 	wood_slab = S("Any wooden slab"),
 	wood_stairs = S("Any wooden stairs"),
 	coal = S("Any coal"),
-	quartz_block = S("Any kind of quartz block"),
-	purpur_block = S("Any kind of purpur block"),
 	stonebrick = S("Any stone bricks"),
 	stick = S("Any stick"),
 }
@@ -366,17 +360,6 @@ local function cache_recipes(output)
 		end
 	end
 
-	-- Suppress obsolete inputs even when another mod registers a recipe
-	-- before the legacy compatibility sweep.
-	for i = #recipes, 1, -1 do
-		local recipe = recipes[i]
-		for _, ingredient in pairs(recipe.items or {}) do
-			if mcl_vars and mcl_vars.is_legacy_dimension_item(ingredient) then
-				table.remove(recipes, i)
-				break
-			end
-		end
-	end
 	if #recipes > 0 then
 		recipes_cache[output] = recipes
 		return true
@@ -888,9 +871,8 @@ end
 local function get_init_items()
 	local c = 0
 	for name, def in pairs(reg_items) do
-		local legacy = mcl_vars and mcl_vars.is_legacy_dimension_item(name)
-		local is_fuel = not legacy and cache_fuel(name)
-		if not legacy and not (def.groups.not_in_craft_guide == 1) and
+		local is_fuel = cache_fuel(name)
+		if not (def.groups.not_in_craft_guide == 1) and
 				def.description and def.description ~= "" and
 				(cache_recipes(name) or is_fuel) then
 			c = c + 1
