@@ -219,16 +219,12 @@ local mod_family_priorities = {
 				["mcl_potions:river_water"] = 8,
 				["mcl_potions:water"] = 7.3,
 				["mcl_potions:water_splash"] = 7.2,
-				["mcl_potions:water_lingering"] = 7.1,
 				["mcl_potions:awkward"] = 6.3,
 				["mcl_potions:awkward_splash"] = 6.2,
-				["mcl_potions:awkward_lingering"] = 6.1,
 				["mcl_potions:thick"] = 5.3,
 				["mcl_potions:thick_splash"] = 5.2,
-				["mcl_potions:thick_lingering"] = 5.1,
 				["mcl_potions:mundane"] = 4.3,
 				["mcl_potions:mundane_splash"] = 4.2,
-				["mcl_potions:mundane_lingering"] = 4.1,
 			}
 		},
 	},
@@ -1248,10 +1244,8 @@ minetest.register_on_placenode(function(pos, newnode, placer, oldnode, itemstack
 end)
 
 if minetest.is_creative_enabled("") then
-	minetest.register_on_placenode(function(pos, newnode, placer, oldnode, itemstack)
-		-- Place infinite nodes, except for shulker boxes
-		local group = minetest.get_item_group(itemstack:get_name(), "shulker_box")
-		return group == 0 or group == nil
+	minetest.register_on_placenode(function()
+		return true
 	end)
 
 	function minetest.handle_node_drops(pos, drops, digger)
