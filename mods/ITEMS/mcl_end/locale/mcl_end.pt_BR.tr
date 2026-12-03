@@ -1,25 +1,17 @@
 # textdomain: mcl_end
 ##[ chorus_plant.lua ]##
 Chorus Flower=Flor do Coral
-Grows on end stone=Cresce na rocha do fim
 
-A chorus flower is the living part of a chorus plant. It can grow into a tall chorus plant, step by step. When it grows, it may die on old age eventually. It also dies when it is unable to grow.=Uma flor de coral é a parte viva de uma planta de coral. Aos poucos pode se transformar em uma planta do coral alta. Quando cresce, pode eventualmente morrer de velhice. Também morre quando não consegue crescer.
 
-Place it and wait for it to grow. It can only be placed on top of end stone, on top of a chorus plant stem, or at the side of exactly one chorus plant stem.=Ponha e espere que cresça. Ele só pode ser colocado em cima da rocha do fim, em cima de um caule de planta do coral ou exatamente ao lado de um caule de planta do coral.
 
 Dead Chorus Flower=Flor do Coral Morta
 
-This is a part of a chorus plant. It doesn't grow. Chorus flowers die of old age or when they are unable to grow. A dead chorus flower can be harvested to obtain a fresh chorus flower which is able to grow again.=Isso faz parte de uma planta do coral. Não cresce. As flores do coral morrem da velhice ou quando não conseguem crescer. Uma flor do coral morto pode ser colhida para obter uma flor do coral fresca, capaz de crescer novamente.
 
 Chorus Plant Stem=Caule de Planta do Coral
 
-A chorus plant stem is the part of a chorus plant which holds the whole plant together. It needs end stone as its soil. Stems are grown from chorus flowers.=O caule de planta do coral é a parte de uma planta de coral que mantém toda a planta unida. Precisa que a rocha do fim como seu solo. Os caules são cultivados a partir de flores do coral.
 
-The stem attaches itself to end stone and other chorus blocks.=O caule se prende à rocha do fim e outros blocos do coral.
 Chorus Fruit=Fruta do Coral
-Randomly teleports you when eaten=Te teletransporta aleatoriamente quando comida
 
-A chorus fruit is an edible fruit from the chorus plant which is home to the End. Eating it teleports you to the top of a random solid block nearby, provided you won't end up inside a liquid, solid or harmful blocks. Teleportation might fail if there are very few or no places to teleport to.=Uma fruta de coral é uma fruta comestível da planta do coral, nativa do Fim. Ao comer, te teletransporta para o topo de um bloco sólido aleatório nas proximidades, desde que você não termine dentro de um bloco líquido, sólido ou nocivo. O teletransporte pode falhar se houver bem poucos ou nenhum lugar para se teletransportar.
 
 Popped Chorus Fruit=Fruta do Coral Estourada
 ##[ building.lua ]##

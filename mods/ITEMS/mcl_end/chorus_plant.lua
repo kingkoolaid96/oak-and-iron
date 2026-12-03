@@ -120,9 +120,9 @@ end
 
 minetest.register_node("mcl_end:chorus_flower", {
 	description = S("Chorus Flower"),
-	_tt_help = S("Grows on end stone"),
-	_doc_items_longdesc = S("A chorus flower is the living part of a chorus plant. It can grow into a tall chorus plant, step by step. When it grows, it may die on old age eventually. It also dies when it is unable to grow."),
-	_doc_items_usagehelp = S("Place it and wait for it to grow. It can only be placed on top of end stone, on top of a chorus plant stem, or at the side of exactly one chorus plant stem."),
+	_tt_help = S("Legacy chorus block retained for existing worlds; growth is disabled."),
+	_doc_items_longdesc = S("A legacy chorus flower retained for compatibility with existing worlds. It no longer grows."),
+	_doc_items_usagehelp = S("Growth is disabled. Placing this legacy block does not grow a chorus plant."),
 	tiles = {
 		"mcl_end_chorus_flower.png",
 		"mcl_end_chorus_flower.png",
@@ -212,7 +212,7 @@ minetest.register_node("mcl_end:chorus_flower", {
 
 minetest.register_node("mcl_end:chorus_flower_dead", {
 	description = S("Dead Chorus Flower"),
-	_doc_items_longdesc = S("This is a part of a chorus plant. It doesn't grow. Chorus flowers die of old age or when they are unable to grow. A dead chorus flower can be harvested to obtain a fresh chorus flower which is able to grow again."),
+	_doc_items_longdesc = S("A legacy chorus flower retained for compatibility with existing worlds. It does not grow or yield a fresh chorus flower."),
 	tiles = {
 		"mcl_end_chorus_flower_dead.png",
 		"mcl_end_chorus_flower_dead.png",
@@ -237,8 +237,8 @@ minetest.register_node("mcl_end:chorus_flower_dead", {
 
 minetest.register_node("mcl_end:chorus_plant", {
 	description = S("Chorus Plant Stem"),
-	_doc_items_longdesc = S("A chorus plant stem is the part of a chorus plant which holds the whole plant together. It needs end stone as its soil. Stems are grown from chorus flowers."),
-	_doc_items_usagehelp = S("The stem attaches itself to end stone and other chorus blocks."),
+	_doc_items_longdesc = S("A legacy chorus plant stem retained for compatibility with existing worlds. Chorus plant growth is disabled."),
+	_doc_items_usagehelp = S("This legacy stem may remain attached to end stone and other chorus blocks, but it does not grow."),
 	tiles = {
 		"mcl_end_chorus_plant.png",
 		"mcl_end_chorus_plant.png",

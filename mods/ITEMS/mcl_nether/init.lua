@@ -391,6 +391,8 @@ local restricted_derived_items = {
 	"mcl_mobitems:flaming_rod", "mcl_mobitems:flaming_powder",
 	"mcl_mobitems:magma_cream", "mcl_mobitems:ghast_tear", "mcl_mobitems:nether_star",
 	"mcl_heads:wither_skeleton",
+	"mcl_mobitems:warped_fungus_on_a_stick",
+	"mcl_lanterns:soul_lantern_floor", "mcl_lanterns:soul_lantern_ceiling",
 	"mcl_walls:endbricks", "mcl_walls:netherbrick", "mcl_walls:rednetherbrick",
 	"mcl_signs:standing_sign_crimson", "mcl_signs:wall_sign_crimson",
 	"mcl_signs:standing_sign_warped", "mcl_signs:wall_sign_warped",
@@ -449,6 +451,9 @@ local function apply_restrictions()
 	-- Remove recipes for ordinary Overworld items that require Nether quartz.
 	minetest.clear_craft({output = "mesecons_solarpanel:solar_panel_off"})
 	minetest.clear_craft({output = "mcl_observers:observer_off"})
+	minetest.clear_craft({output = "mcl_comparators:comparator_off_comp"})
+	minetest.clear_craft({output = "mesecons_lightstone:lightstone_off"})
+	minetest.clear_craft({output = "mcl_core:diorite"})
 	minetest.clear_craft({recipe = {"mcl_core:diorite", "mcl_nether:quartz"}})
 
 	-- The stonecutter uses its own recipe table, separate from Luanti crafts.

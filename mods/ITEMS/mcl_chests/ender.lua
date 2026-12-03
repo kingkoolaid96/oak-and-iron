@@ -3,25 +3,23 @@ local F = core.formspec_escape
 local C = core.colorize
 
 local longdesc = S(
-	"Ender chests grant you access to a single personal interdimensional inventory with 27 slots. This " ..
-	"inventory is the same no matter from which ender chest you access it from. If you put one item into one " ..
-	"ender chest, you will find it in all other ender chests. Each player will only see their own items, but " ..
-	"not the items of other players."
+	"Ender Chests provide each player with a personal 27-slot inventory. The same items are available from every " ..
+	"Ender Chest. Other players cannot see your items."
 )
 
 core.register_node("mcl_chests:ender_chest", {
 	description = S("Ender Chest"),
-	_tt_help = S("27 interdimensional inventory slots") .. "\n" ..
-		S("Put items inside, retrieve them from any ender chest"),
+	_tt_help = S("Personal inventory shared among all Ender Chests") .. "\n" ..
+		S("Put items inside; retrieve them from any Ender Chest"),
 	_doc_items_longdesc = longdesc,
-	_doc_items_usagehelp = S("Rightclick the ender chest to access your personal interdimensional inventory."),
+	_doc_items_usagehelp = S("Rightclick the Ender Chest to access your personal Ender Chest inventory."),
 	drawtype = "mesh",
 	mesh = "mcl_chests_chest.b3d",
 	tiles = mcl_chests.tiles.chest_ender_small,
 	use_texture_alpha = "opaque",
 	paramtype = "light",
 	paramtype2 = "facedir",
-	groups = {deco_block = 1},
+	groups = {deco_block = 1, not_in_creative_inventory = 1},
 	sounds = mcl_sounds.node_sound_stone_defaults(),
 	on_construct = function(pos)
 		local node = core.get_node(pos)
@@ -50,10 +48,10 @@ mcl_chests.formspec_ender_chest = table.concat({
 
 core.register_node("mcl_chests:ender_chest_small", {
 	description = S("Ender Chest"),
-	_tt_help = S("27 interdimensional inventory slots") .. "\n" ..
-		S("Put items inside, retrieve them from any ender chest"),
+	_tt_help = S("Personal inventory shared among all Ender Chests") .. "\n" ..
+		S("Put items inside; retrieve them from any Ender Chest"),
 	_doc_items_longdesc = longdesc,
-	_doc_items_usagehelp = S("Rightclick the ender chest to access your personal interdimensional inventory."),
+	_doc_items_usagehelp = S("Rightclick the Ender Chest to access your personal Ender Chest inventory."),
 	drawtype = "nodebox",
 	node_box = {
 		type = "fixed",
@@ -120,6 +118,17 @@ end)
 
 -- Existing Ender Chests remain registered for world compatibility, but their
 -- End-progression recipe is disabled with the End dimension.
+
+if vl_unittests and vl_unittests.enabled then
+	vl_unittests.test("legacy Ender Chests remain usable in worlds but hidden from Creative", function()
+		for _, name in ipairs({"mcl_chests:ender_chest", "mcl_chests:ender_chest_small"}) do
+			local def = core.registered_nodes[name]
+			vl_unittests.assert_equal(def ~= nil, true, name)
+			vl_unittests.assert_equal(def.groups.not_in_creative_inventory, 1, name)
+		end
+		vl_unittests.assert_equal(core.get_all_craft_recipes("mcl_chests:ender_chest"), nil)
+	end)
+end
 
 core.register_lbm({
 	label = "Upgrade old ender chest formspec",

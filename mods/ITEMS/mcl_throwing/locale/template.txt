@@ -9,9 +9,9 @@ Eggs can be thrown or launched from a dispenser and breaks on impact. There is a
 
 ##[ ender_pearl.lua ]##
 Ender Pearl=
-Teleports you on impact for cost of 5 HP=
-
-An ender pearl is an item which can be used for teleportation at the cost of health. It can be thrown and teleport the thrower to its impact location when it hits a solid block or a plant. Each teleportation hurts the user by 5 hit points.=
+Legacy item retained for compatibility; use is disabled.=
+Ender Pearl teleportation is disabled in this game.=
+This legacy item can no longer be used.=
 
 ##[ snowball.lua ]##
 Snowball=

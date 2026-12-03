@@ -43,6 +43,29 @@ if vl_unittests and vl_unittests.enabled then
 		vl_unittests.assert_equal(safe.y, 0)
 		vl_unittests.assert_equal(safe.z, 0)
 	end)
+	vl_unittests.test("void world spawn falls back through the respawn path", function()
+		local void_world_spawn = {x = 0, y = mcl_vars.mg_overworld_min - 128, z = 0}
+		local values = {}
+		local meta = {
+			get_string = function(_, key) return values[key] or "" end,
+			set_string = function(_, key, value) values[key] = value end,
+		}
+		local actual_spawn
+		local player = {
+			is_player = function() return true end,
+			get_meta = function() return meta end,
+			get_player_name = function() return "migration-test" end,
+			set_pos = function(_, pos) actual_spawn = pos end,
+		}
+		local original_world_spawn = mcl_spawn.get_world_spawn_pos
+		mcl_spawn.get_world_spawn_pos = function() return void_world_spawn end
+		local ok = pcall(mcl_spawn.spawn, player)
+		mcl_spawn.get_world_spawn_pos = original_world_spawn
+		vl_unittests.assert_equal(ok, true)
+		vl_unittests.assert_equal(actual_spawn.x, 0)
+		vl_unittests.assert_equal(actual_spawn.y, 0)
+		vl_unittests.assert_equal(actual_spawn.z, 0)
+	end)
 	vl_unittests.test("legacy command spawn in removed dimension is migrated on respawn", function()
 		local old_spawn = {x = 0, y = mcl_vars.mg_overworld_min - 128, z = 0}
 		local world_spawn = {x = 12, y = mcl_vars.mg_overworld_min + 8, z = 12}
@@ -53,20 +76,87 @@ if vl_unittests and vl_unittests.enabled then
 			get_string = function(_, key) return values[key] or "" end,
 			set_string = function(_, key, value) values[key] = value end,
 		}
+		local actual_spawn
 		local player = {
 			is_player = function() return true end,
 			get_meta = function() return meta end,
 			get_player_name = function() return "migration-test" end,
+			set_pos = function(_, pos) actual_spawn = pos end,
 		}
 		local original_world_spawn = mcl_spawn.get_world_spawn_pos
 		mcl_spawn.get_world_spawn_pos = function() return world_spawn end
-		local ok, spawn, is_player_spawn = pcall(mcl_spawn.get_player_spawn_pos, player)
+		local ok, custom_spawn = pcall(mcl_spawn.spawn, player)
 		mcl_spawn.get_world_spawn_pos = original_world_spawn
 		vl_unittests.assert_equal(ok, true)
-		vl_unittests.assert_equal(spawn.x, world_spawn.x)
-		vl_unittests.assert_equal(spawn.y, world_spawn.y)
-		vl_unittests.assert_equal(spawn.z, world_spawn.z)
-		vl_unittests.assert_equal(is_player_spawn, false)
+		vl_unittests.assert_equal(custom_spawn, true)
+		vl_unittests.assert_equal(actual_spawn.x, world_spawn.x)
+		vl_unittests.assert_equal(actual_spawn.y, world_spawn.y)
+		vl_unittests.assert_equal(actual_spawn.z, world_spawn.z)
+		vl_unittests.assert_equal(values["mcl_spawn:spawnpoint"], "")
+	end)
+	vl_unittests.test("stale bed spawn metadata in removed dimension is cleared on respawn", function()
+		local old_spawn = {x = 4, y = mcl_vars.mg_overworld_min - 128, z = 4}
+		local world_spawn = {x = 12, y = mcl_vars.mg_overworld_min + 8, z = 12}
+		local values = {
+			["mcl_spawn:spawnpoint"] = core.pos_to_string(old_spawn) .. ";true",
+			["mcl_beds:spawn"] = core.pos_to_string(old_spawn),
+		}
+		local meta = {
+			get_string = function(_, key) return values[key] or "" end,
+			set_string = function(_, key, value) values[key] = value end,
+		}
+		local actual_spawn
+		local player = {
+			is_player = function() return true end,
+			get_meta = function() return meta end,
+			get_player_name = function() return "migration-test" end,
+			set_pos = function(_, pos) actual_spawn = pos end,
+		}
+		local original_world_spawn = mcl_spawn.get_world_spawn_pos
+		local original_get_meta = core.get_meta
+		mcl_spawn.get_world_spawn_pos = function() return world_spawn end
+		core.get_meta = function() return {get_string = function() return "" end} end
+		local ok = pcall(mcl_spawn.spawn, player)
+		mcl_spawn.get_world_spawn_pos = original_world_spawn
+		core.get_meta = original_get_meta
+		vl_unittests.assert_equal(ok, true)
+		vl_unittests.assert_equal(actual_spawn.x, world_spawn.x)
+		vl_unittests.assert_equal(actual_spawn.y, world_spawn.y)
+		vl_unittests.assert_equal(actual_spawn.z, world_spawn.z)
+		vl_unittests.assert_equal(values["mcl_spawn:spawnpoint"], "")
+		vl_unittests.assert_equal(values["mcl_beds:spawn"], "")
+	end)
+	vl_unittests.test("saved respawn-anchor spawn metadata is cleared on respawn", function()
+		local anchor_pos = {x = 4, y = mcl_vars.mg_overworld_min + 8, z = 4}
+		local world_spawn = {x = 12, y = mcl_vars.mg_overworld_min + 8, z = 12}
+		local values = {
+			["mcl_spawn:spawnpoint"] = core.pos_to_string(anchor_pos) .. ";true",
+		}
+		local meta = {
+			get_string = function(_, key) return values[key] or "" end,
+			set_string = function(_, key, value) values[key] = value end,
+		}
+		local actual_spawn
+		local player = {
+			is_player = function() return true end,
+			get_meta = function() return meta end,
+			get_player_name = function() return "migration-test" end,
+			set_pos = function(_, pos) actual_spawn = pos end,
+		}
+		local original_world_spawn = mcl_spawn.get_world_spawn_pos
+		local original_get_node = core.get_node
+		local original_get_meta = core.get_meta
+		mcl_spawn.get_world_spawn_pos = function() return world_spawn end
+		core.get_node = function() return {name = "mcl_beds:respawn_anchor_charged_4"} end
+		core.get_meta = function() return {get_string = function() return "" end} end
+		local ok = pcall(mcl_spawn.spawn, player)
+		mcl_spawn.get_world_spawn_pos = original_world_spawn
+		core.get_node = original_get_node
+		core.get_meta = original_get_meta
+		vl_unittests.assert_equal(ok, true)
+		vl_unittests.assert_equal(actual_spawn.x, world_spawn.x)
+		vl_unittests.assert_equal(actual_spawn.y, world_spawn.y)
+		vl_unittests.assert_equal(actual_spawn.z, world_spawn.z)
 		vl_unittests.assert_equal(values["mcl_spawn:spawnpoint"], "")
 	end)
 end

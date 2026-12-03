@@ -40,5 +40,10 @@ mcl_mobs.register_mob("mobs_mc:endermite", {
 	reach = 1,
 })
 
-mcl_mobs.register_egg("mobs_mc:endermite", S("Endermite"), "#161616", "#6d6d6d", 0)
-mcl_mobs:non_spawn_specific("mobs_mc:endermite","overworld",0,7)
+-- Preserve the legacy spawn-egg ID for saved inventories without allowing spawning.
+minetest.register_craftitem("mobs_mc:endermite", {
+	description = S("Endermite Spawn Egg (Disabled)"),
+	inventory_image = "(spawn_egg.png^[multiply:#161616)^(spawn_egg_overlay.png^[multiply:#6d6d6d)",
+	groups = {spawn_egg = 1, not_in_creative_inventory = 1},
+})
+mcl_mobs:non_spawn_specific("mobs_mc:endermite", "overworld", 0, 7)

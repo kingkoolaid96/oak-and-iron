@@ -52,6 +52,43 @@ t.test("Nether-exclusive mobs have no spawn eggs", function()
 	end
 end)
 
+t.test("Overworld pigs do not convert into Nether-exclusive zombified piglins", function()
+	local pig = minetest.registered_entities["mobs_mc:pig"]
+	t.assert_equal(pig ~= nil, true)
+	t.assert_equal(pig.on_lightning_strike, nil)
+end)
+
+t.test("legacy Endermite spawn egg is retained but inert and hidden", function()
+	local endermite = minetest.registered_entities["mobs_mc:endermite"]
+	local egg = minetest.registered_items["mobs_mc:endermite"]
+	t.assert_equal(endermite ~= nil, true)
+	t.assert_equal(egg ~= nil, true)
+	t.assert_equal(egg.groups.spawn_egg, 1)
+	t.assert_equal(egg.groups.not_in_creative_inventory, 1)
+	t.assert_equal(egg.on_place, nil)
+end)
+
+t.test("Ender Pearls are hidden, unusable, and legacy projectiles are discarded", function()
+	local item = minetest.registered_items["mcl_throwing:ender_pearl"]
+	if not item then
+		return
+	end
+	t.assert_equal(item.groups.not_in_creative_inventory, 1)
+	t.assert_equal(item.on_use, nil)
+	t.assert_equal(minetest.get_all_craft_recipes("mcl_throwing:ender_pearl"), nil)
+
+	local projectile = minetest.registered_entities["mcl_throwing:ender_pearl_entity"]
+	t.assert_equal(projectile ~= nil, true)
+	local removed = false
+	projectile.on_activate({object = {remove = function() removed = true end}}, "", 0)
+	t.assert_equal(removed, true)
+
+	local rover = mcl_mobs.registered_mobs["mobs_mc:rover"]
+	for _, drop in ipairs(rover.drops or {}) do
+		t.assert_equal(drop.name == "mcl_throwing:ender_pearl", false)
+	end
+end)
+
 t.test("legacy Nether mobs cannot drop Nether-exclusive progression items", function()
 	local blocked_drops = {
 		["mcl_mobitems:flaming_rod"] = true,

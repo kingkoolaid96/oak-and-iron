@@ -181,13 +181,6 @@ mcl_mobs.register_mob("mobs_mc:rover", {
 	damage = 7,
 	reach = 2,
 	particlespawners = psdefs,
-	drops = {
-		{name = "mcl_throwing:ender_pearl",
-		chance = 1,
-		min = 0,
-		max = 1,
-		looting = "common"},
-	},
 	_vl_projectile = {
 		can_punch = function() return false end
 	},

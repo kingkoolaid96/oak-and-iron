@@ -9,9 +9,7 @@ Eggs can be thrown or launched from a dispenser and breaks on impact. There is a
 
 ##[ ender_pearl.lua ]##
 Ender Pearl=Ender biser
-Teleports you on impact for cost of 5 HP=Teleportira vas ob trku za ceno 5 točk zdravja
 
-An ender pearl is an item which can be used for teleportation at the cost of health. It can be thrown and teleport the thrower to its impact location when it hits a solid block or a plant. Each teleportation hurts the user by 5 hit points.=Ender biser je predmet, ki se lahko uporabi za teleportacijo za ceno zdravja. Lahko se vrže in teleportira metalca na mesto trka, ko zadene trden blok ali rastlino. Vsaka teleportacija uporabnika poškoduje za 5 točk zdravja.
 
 ##[ snowball.lua ]##
 Snowball=Snežna kepa

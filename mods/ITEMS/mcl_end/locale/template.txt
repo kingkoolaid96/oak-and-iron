@@ -1,25 +1,25 @@
 # textdomain: mcl_end
 ##[ chorus_plant.lua ]##
 Chorus Flower=
-Grows on end stone=
+A legacy chorus block retained for existing worlds; growth is disabled.=
 
-A chorus flower is the living part of a chorus plant. It can grow into a tall chorus plant, step by step. When it grows, it may die on old age eventually. It also dies when it is unable to grow.=
+A legacy chorus flower retained for compatibility with existing worlds. It no longer grows.=
 
-Place it and wait for it to grow. It can only be placed on top of end stone, on top of a chorus plant stem, or at the side of exactly one chorus plant stem.=
+Growth is disabled. Placing this legacy block does not grow a chorus plant.=
 
 Dead Chorus Flower=
 
-This is a part of a chorus plant. It doesn't grow. Chorus flowers die of old age or when they are unable to grow. A dead chorus flower can be harvested to obtain a fresh chorus flower which is able to grow again.=
+A legacy chorus flower retained for compatibility with existing worlds. It does not grow or yield a fresh chorus flower.=
 
 Chorus Plant Stem=
 
-A chorus plant stem is the part of a chorus plant which holds the whole plant together. It needs end stone as its soil. Stems are grown from chorus flowers.=
+A legacy chorus plant stem retained for compatibility with existing worlds. Chorus plant growth is disabled.=
 
-The stem attaches itself to end stone and other chorus blocks.=
+This legacy stem may remain attached to end stone and other chorus blocks, but it does not grow.=
 Chorus Fruit=
-Randomly teleports you when eaten=
+A legacy item retained for existing worlds; it can no longer be eaten.=
 
-A chorus fruit is an edible fruit from the chorus plant which is home to the End. Eating it teleports you to the top of a random solid block nearby, provided you won't end up inside a liquid, solid or harmful blocks. Teleportation might fail if there are very few or no places to teleport to.=
+Chorus fruit is retained for compatibility with existing worlds. It can no longer be eaten or teleport the player.=
 
 Popped Chorus Fruit=
 ##[ building.lua ]##

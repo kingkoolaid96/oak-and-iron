@@ -40,8 +40,9 @@ minetest.register_craft({
 		{"mcl_core:iron_nugget", "mcl_blackstone:soul_torch" , "mcl_core:iron_nugget"},
 		{"mcl_core:iron_nugget", "mcl_core:iron_nugget"      , "mcl_core:iron_nugget"},
 	},
-	
-	minetest.register_craft({
+})
+
+minetest.register_craft({
 	output = "mcl_lanterns:gold_lantern_floor",
 	recipe = {
 		{"mcl_core:gold_nugget", "mcl_core:gold_nugget", "mcl_core:gold_nugget"},
@@ -50,4 +51,13 @@ minetest.register_craft({
 	},
 })
 
-})
+-- Soul lanterns are legacy-compatible but Nether-exclusive in this game.
+for _, name in ipairs({
+	"mcl_lanterns:soul_lantern_floor",
+	"mcl_lanterns:soul_lantern_ceiling",
+}) do
+	local groups = table.copy(minetest.registered_items[name].groups or {})
+	groups.not_in_creative_inventory = 1
+	minetest.override_item(name, {groups = groups, drop = ""})
+end
+minetest.clear_craft({output = "mcl_lanterns:soul_lantern_floor"})

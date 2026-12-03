@@ -95,6 +95,7 @@ minetest.register_craft({
 		{"group:wood_slab", "group:wood_slab", "group:wood_slab"},
 	}
 })
+minetest.clear_craft({output = "mesecons_solarpanel:solar_panel_off"})
 
 minetest.register_abm({
 	label = "Daylight turns on solar panels",

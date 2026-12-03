@@ -1,25 +1,17 @@
 # textdomain: mcl_end
 ##[ chorus_plant.lua ]##
 Chorus Flower=Refrengblom
-Grows on end stone=Veks på endestein
 
-A chorus flower is the living part of a chorus plant. It can grow into a tall chorus plant, step by step. When it grows, it may die on old age eventually. It also dies when it is unable to grow.=Ein refrengblom er den levande delen av ein refrengplante. Han kan trinnvis vekse til ei høg refrengplante. Når han veks, kan han til slutt døy av alderdom. Han døyr òg når han ikkje klarar å vekse.
 
-Place it and wait for it to grow. It can only be placed on top of end stone, on top of a chorus plant stem, or at the side of exactly one chorus plant stem.=Plasser den og vent til han veks. Han kan berre plasserast oppå endestein, på toppen av ein refrengplantestamme, eller ved sida av nøyaktig éin refrengplantestamme.
 
 Dead Chorus Flower=Død refrengblom
 
-This is a part of a chorus plant. It doesn't grow. Chorus flowers die of old age or when they are unable to grow. A dead chorus flower can be harvested to obtain a fresh chorus flower which is able to grow again.=Dette er ein del av ei refrengplante. Han veks ikkje. Refrengblomar døyr av alderdom eller når dei ikkje klarar å veksa. Ein død refrengblom kan haustast for å få ein frisk refrengblom som er i stand til å veksa att.
 
 Chorus Plant Stem=Refrengplantestomn
 
-A chorus plant stem is the part of a chorus plant which holds the whole plant together. It needs end stone as its soil. Stems are grown from chorus flowers.=Ein refrengplantestomn er den delen av ei refrengplante som held heile planta saman. Han treng endestein som jordsmonn. Stenglar gror frå refrengblomar
 
-The stem attaches itself to end stone and other chorus blocks.=Stomnen festar seg til endestein og andre refrengblokkar.
 Chorus Fruit=Refrengfrukt
-Randomly teleports you when eaten=Teleporterar deg vilkårleg når du et den
 
-A chorus fruit is an edible fruit from the chorus plant which is home to the End. Eating it teleports you to the top of a random solid block nearby, provided you won't end up inside a liquid, solid or harmful blocks. Teleportation might fail if there are very few or no places to teleport to.=Ei refrengfrukt er ei eteleg frukt frå refrengplanta som høyrer heime i Enden. Å ete ho teleporterer deg oppå ei vilkårleg solid blokk i nærleiken, føreset at du ikkje hamnar inne i ei flytande, fast eller skadeleg blokk. Teleportering kan mislukkast viss det er svært få eller ingen stader å teleportere til.
 
 Popped Chorus Fruit=Poppa refrengfrukt
 ##[ building.lua ]##

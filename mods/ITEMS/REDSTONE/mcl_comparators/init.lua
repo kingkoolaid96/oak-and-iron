@@ -326,6 +326,7 @@ minetest.register_craft({
 		{ stone,   stone,   stone   },
 	}
 })
+minetest.clear_craft({output = "mcl_comparators:comparator_off_comp"})
 
 -- Register active block handlers
 minetest.register_abm({

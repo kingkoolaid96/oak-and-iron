@@ -286,6 +286,7 @@ minetest.register_craft({
 		{ "mcl_core:cobble", "mcl_core:cobble", "mcl_core:cobble" },
 	},
 })
+minetest.clear_craft({output = "mcl_observers:observer_off"})
 
 if realtime then
 	-- Override basic functions for observing:

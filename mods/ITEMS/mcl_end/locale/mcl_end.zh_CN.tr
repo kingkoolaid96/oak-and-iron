@@ -1,25 +1,17 @@
 # textdomain: mcl_end
 ##[ chorus_plant.lua ]##
 Chorus Flower=紫颂花
-Grows on end stone=生长在末地石上
 
-A chorus flower is the living part of a chorus plant. It can grow into a tall chorus plant, step by step. When it grows, it may die on old age eventually. It also dies when it is unable to grow.=紫颂花是紫颂植物有生命的部分。它可以一步步生长成高大的紫颂植物。在生长过程中，它最终可能会因生长周期结束而死亡。当无法生长时，它也会死亡。
 
-Place it and wait for it to grow. It can only be placed on top of end stone, on top of a chorus plant stem, or at the side of exactly one chorus plant stem.=放置它然后等待其生长。它只能放置在末地石顶部、紫颂植物茎的顶部或者正好挨着一根紫颂植物茎的侧面。
 
 Dead Chorus Flower=凋零紫颂花
 
-This is a part of a chorus plant. It doesn't grow. Chorus flowers die of old age or when they are unable to grow. A dead chorus flower can be harvested to obtain a fresh chorus flower which is able to grow again.=这是紫颂植物的一部分，它不会生长。紫颂花会因生长周期结束或无法生长而死亡。凋零紫颂花可以被采集以获得能够再次生长的新鲜紫颂花。
 
 Chorus Plant Stem=紫颂植物茎
 
-A chorus plant stem is the part of a chorus plant which holds the whole plant together. It needs end stone as its soil. Stems are grown from chorus flowers.=紫颂植物茎是将整个紫颂植物连接在一起的部分。它需要末地石作为生长的基底。茎是由紫颂花生长而来的。
 
-The stem attaches itself to end stone and other chorus blocks.=茎会附着在末地石和其他紫颂方块上。
 Chorus Fruit=紫颂果
-Randomly teleports you when eaten=食用时随机传送你
 
-A chorus fruit is an edible fruit from the chorus plant which is home to the End. Eating it teleports you to the top of a random solid block nearby, provided you won't end up inside a liquid, solid or harmful blocks. Teleportation might fail if there are very few or no places to teleport to.=紫颂果是产自末地紫颂植物的一种可食用果实。食用它会将你传送到附近随机一个固体方块的顶部，前提是你不会被传送到液体、固体障碍物或有害方块内部。如果可传送的位置非常少或根本没有，传送可能会失败。
 
 Popped Chorus Fruit=爆裂紫颂果
 ##[ building.lua ]##

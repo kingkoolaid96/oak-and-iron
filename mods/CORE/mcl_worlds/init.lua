@@ -64,7 +64,7 @@ mcl_worlds.registered_on_dimension_change = {}
 -- It will be called whenever a player changes between dimensions.
 -- The void counts as dimension.
 -- * player: The player who changed the dimension
--- * dimension: The new dimension of the player ("overworld", "nether", "end", "void").
+-- * dimension: The new dimension of the player ("overworld" or "void").
 function mcl_worlds.register_on_dimension_change(func)
 	table.insert(mcl_worlds.registered_on_dimension_change, func)
 end
@@ -75,7 +75,7 @@ local last_dimension = {}
 
 -- Notifies this mod about a dimension change of a player.
 -- * player: Player who changed the dimension
--- * dimension: New dimension ("overworld", "nether", "end", "void")
+-- * dimension: New dimension ("overworld" or "void")
 function mcl_worlds.dimension_change(player, dimension)
 	local playername = player:get_player_name()
 	for i=1, #mcl_worlds.registered_on_dimension_change do

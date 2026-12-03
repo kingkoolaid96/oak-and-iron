@@ -1,25 +1,17 @@
 # textdomain: mcl_end
 ##[ chorus_plant.lua ]##
 Chorus Flower=Refrenski cvet
-Grows on end stone=Raste na enderskem kamnu
 
-A chorus flower is the living part of a chorus plant. It can grow into a tall chorus plant, step by step. When it grows, it may die on old age eventually. It also dies when it is unable to grow.=Refrenski cvet je živi del refrenske rastline. Lahko zraste v visoko refrensko rastlino, korak za korakom. Ko raste, lahko sčasoma odmre zaradi starosti. Odmre tudi, če ne more rasti.
 
-Place it and wait for it to grow. It can only be placed on top of end stone, on top of a chorus plant stem, or at the side of exactly one chorus plant stem.=Postavite ga in počakajte, da zraste. Postavite ga lahko le na vrh enderskega kamna, na vrh stebla refrenske rastline ali na stran natanko enega stebla refrenske rastline.
 
 Dead Chorus Flower=Odmrl refrenski cvet
 
-This is a part of a chorus plant. It doesn't grow. Chorus flowers die of old age or when they are unable to grow. A dead chorus flower can be harvested to obtain a fresh chorus flower which is able to grow again.=To je del refrenske rastline. Ne raste. Refrenski cvetovi odmrejo zaradi starosti ali ko ne morejo rasti. Odmrl refrenski cvet lahko poberete, da dobite svež refrenski cvet, ki lahko znova raste.
 
 Chorus Plant Stem=Steblo refrenske rastline
 
-A chorus plant stem is the part of a chorus plant which holds the whole plant together. It needs end stone as its soil. Stems are grown from chorus flowers.=Steblo refrenske rastline je del refrenske rastline, ki drži celotno rastlino skupaj. Kot zemljo potrebuje enderski kamen. Stebla zrastejo iz refrenskih cvetov.
 
-The stem attaches itself to end stone and other chorus blocks.=Steblo se oprime enderskega kamna in drugih refrenskih blokov.
 Chorus Fruit=Refrenski sadež
-Randomly teleports you when eaten=Ob zaužitju vas naključno teleportira
 
-A chorus fruit is an edible fruit from the chorus plant which is home to the End. Eating it teleports you to the top of a random solid block nearby, provided you won't end up inside a liquid, solid or harmful blocks. Teleportation might fail if there are very few or no places to teleport to.=Refrenski sadež je užiten sadež refrenske rastline, ki domuje v Endu. Zaužitje vas teleportira na vrh naključnega trdnega bloka v bližini, pod pogojem, da ne končate v tekočini, trdnem bloku ali škodljivih blokih. Teleportacija morda ne bo uspela, če je mest za teleportacijo zelo malo ali jih ni.
 
 Popped Chorus Fruit=Počen refrenski sadež
 ##[ building.lua ]##

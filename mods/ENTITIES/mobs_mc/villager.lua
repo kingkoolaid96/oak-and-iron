@@ -583,7 +583,6 @@ local professions = {
 			{
 			--{ { "FIXME: scute", 4, 4 }, E1 },
 			{ { "mcl_potions:glass_bottle", 9, 9 }, E1 },
-			{ { "mcl_core:emerald", 5, 5 }, { "mcl_throwing:ender_pearl", 1, 1 } },
 			},
 
 
@@ -660,6 +659,32 @@ local professions = {
 		trades = nil,
 	}
 }
+
+local sanitize_legacy_ender_pearl_trades
+if vl_unittests and vl_unittests.enabled then
+	vl_unittests.test("villagers no longer offer Ender Pearls", function()
+		for _, profession in pairs(professions) do
+			for _, tier in ipairs(profession.trades or {}) do
+				for _, trade in ipairs(tier) do
+					for _, side in ipairs(trade) do
+						vl_unittests.assert_equal(side[1] == "mcl_throwing:ender_pearl", false)
+					end
+				end
+			end
+		end
+	end)
+
+	vl_unittests.test("saved villager Ender Pearl offers are removed", function()
+		local saved = {
+			{wanted = {"mcl_core:emerald 5"}, offered = {name = "mcl_throwing:ender_pearl", count = 1}},
+			{wanted = {"mcl_throwing:ender_pearl 1"}, offered = {name = "mcl_core:emerald", count = 1}},
+			{wanted = {"mcl_core:emerald 1"}, offered = {name = "mcl_core:iron_ingot", count = 1}},
+		}
+		vl_unittests.assert_equal(sanitize_legacy_ender_pearl_trades(saved), true)
+		vl_unittests.assert_equal(#saved, 1)
+		vl_unittests.assert_equal(saved[1].offered.name, "mcl_core:iron_ingot")
+	end)
+end
 
 local WORK = "work"
 local SLEEP = "sleep"
@@ -1485,11 +1510,46 @@ local function do_activity (self)
 
 end
 
+-- Remove pearl trades from persisted villager offers when players next open them.
+sanitize_legacy_ender_pearl_trades = function(trades)
+	local removed = false
+	for index = #trades, 1, -1 do
+		local trade = trades[index]
+		local uses_ender_pearl = type(trade.offered) == "table"
+			and trade.offered.name == "mcl_throwing:ender_pearl"
+		if not uses_ender_pearl then
+			for _, wanted in ipairs(type(trade.wanted) == "table" and trade.wanted or {}) do
+				local item_name = type(wanted) == "string" and wanted:match("^(%S+)")
+				if item_name == "mcl_throwing:ender_pearl" then
+					uses_ender_pearl = true
+					break
+				end
+			end
+		end
+		if uses_ender_pearl then
+			table.remove(trades, index)
+			removed = true
+		end
+	end
+	return removed
+end
+
 local function update_max_tradenum(self)
 	if not self._trades then
 		return
 	end
 	local trades = minetest.deserialize(self._trades)
+	if type(trades) ~= "table" then
+		return
+	end
+	if sanitize_legacy_ender_pearl_trades(trades) then
+		if #trades == 0 then
+			self._trades = false
+			self._max_tradenum = 0
+			return
+		end
+		self._trades = minetest.serialize(trades)
+	end
 	for t=1, #trades do
 		local trade = trades[t]
 		if trade.tier > self._max_trade_tier then

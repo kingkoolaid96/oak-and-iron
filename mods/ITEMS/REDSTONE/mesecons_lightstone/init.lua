@@ -108,6 +108,7 @@ minetest.register_craft({
 	    {"","mesecons:redstone",""},
     }
 })
+minetest.clear_craft({output = "mesecons_lightstone:lightstone_off"})
 
 -- Add entry alias for the Help
 if minetest.get_modpath("doc") then

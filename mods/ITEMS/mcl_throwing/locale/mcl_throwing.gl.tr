@@ -9,9 +9,7 @@ Eggs can be thrown or launched from a dispenser and breaks on impact. There is a
 
 ##[ ender_pearl.lua ]##
 Ender Pearl=Perla de ender
-Teleports you on impact for cost of 5 HP=Teletransportate ao impacto por un custo de 5 PV
 
-An ender pearl is an item which can be used for teleportation at the cost of health. It can be thrown and teleport the thrower to its impact location when it hits a solid block or a plant. Each teleportation hurts the user by 5 hit points.=Unha perla de ender é un obxecto que se pode usar para teletransportarse a custo da saúde. Pode ser lanzada e teletransporta ao lanzador ao lugar de impacto cando bate cun bloque sólido ou unha planta. Cada teletransporte dana ao usuario con 5 puntos de vida.
 
 ##[ snowball.lua ]##
 Snowball=Bóla de neve

@@ -10,7 +10,6 @@ local trading_items = {
 
 	{ itemstring = "mcl_potions:water", amount_min = 1, amount_max = 1 },
 	{ itemstring = "mcl_core:iron_nugget", amount_min = 10, amount_max = 36 },
-	{ itemstring = "mcl_throwing:ender_pearl", amount_min = 2, amount_max = 6 },
 	{ itemstring = "mcl_potions:fire_resistance", amount_min = 1, amount_max = 1 },
 	{ itemstring = "mcl_potions:fire_resistance_splash", amount_min = 1, amount_max = 1 },
 	{ itemstring = "mcl_enchanting:book_enchanted", amount_min = 1, amount_max = 1 },
@@ -27,6 +26,7 @@ if vl_unittests and vl_unittests.enabled then
 		for _, trade in ipairs(trading_items) do
 			vl_unittests.assert_equal(trade.itemstring:sub(1, #"mcl_nether:") == "mcl_nether:", false)
 			vl_unittests.assert_equal(trade.itemstring == "mcl_nether:quartz", false)
+			vl_unittests.assert_equal(trade.itemstring == "mcl_throwing:ender_pearl", false)
 		end
 	end)
 end

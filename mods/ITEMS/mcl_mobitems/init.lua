@@ -614,6 +614,12 @@ minetest.register_craft({
 	},
 })
 
+-- Keep the legacy tool registered, but don't expose or craft Nether content.
+minetest.override_item("mcl_mobitems:warped_fungus_on_a_stick", {
+	groups = {transport = 1, not_in_creative_inventory = 1},
+})
+minetest.clear_craft({output = "mcl_mobitems:warped_fungus_on_a_stick"})
+
 minetest.register_craft({
 	type = "cooking",
 	output = "mcl_mobitems:cooked_mutton",

@@ -17,12 +17,12 @@ A trapped chest is a container which provides 27 inventory slots. When it is ope
 Emits a redstone signal when opened=
 ##[ ender.lua ]##
 
-Ender chests grant you access to a single personal interdimensional inventory with 27 slots. This inventory is the same no matter from which ender chest you access it from. If you put one item into one ender chest, you will find it in all other ender chests. Each player will only see their own items, but not the items of other players.=
+Ender Chests provide each player with a personal 27-slot inventory. The same items are available from every Ender Chest. Other players cannot see your items.=
 
 Ender Chest=
-27 interdimensional inventory slots=
-Put items inside, retrieve them from any ender chest=
-Rightclick the ender chest to access your personal interdimensional inventory.=
+Personal inventory shared among all Ender Chests=
+Put items inside; retrieve them from any Ender Chest=
+Rightclick the Ender Chest to access your personal Ender Chest inventory.=
 ##[ shulkers.lua ]##
 White Shulker Box=
 Light Grey Shulker Box=
