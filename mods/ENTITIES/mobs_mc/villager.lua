@@ -660,26 +660,7 @@ local professions = {
 	}
 }
 
-local blocked_trade_items = {
-	["mcl_throwing:ender_pearl"] = true,
-	["mcl_mobitems:flaming_rod"] = true,
-	["mcl_mobitems:flaming_powder"] = true,
-	["mcl_mobitems:blaze_rod"] = true,
-	["mcl_mobitems:blaze_powder"] = true,
-	["mcl_mobitems:ghast_tear"] = true,
-	["mcl_mobitems:magma_cream"] = true,
-	["mcl_mobitems:nether_star"] = true,
-	["mcl_mobitems:shulker_shell"] = true,
-}
-local function is_removed_trade_item(name)
-	if type(name) ~= "string" then return false end
-	name = name:match("^(%S+)") or ""
-	return blocked_trade_items[name] == true
-		or name:match("^mcl_nether:") ~= nil
-		or name:match("^mcl_end:") ~= nil
-		or name:match("^mcl_blackstone:") ~= nil
-		or name:match("^mcl_crimson:") ~= nil
-end
+local is_removed_trade_item = mcl_vars.is_legacy_dimension_item
 
 local sanitize_legacy_dimension_trades
 if vl_unittests and vl_unittests.enabled then

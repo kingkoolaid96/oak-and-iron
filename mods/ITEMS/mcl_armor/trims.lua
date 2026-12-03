@@ -20,7 +20,23 @@ for _, template_name in pairs(mcl_armor.trims.overlays) do
 	})
 end
 
--- The Ender Eye-based Eye trim recipe is unavailable without End progression.
+-- Cosmetic trims remain available independently of the removed dimensions.
+-- Match the established eight-diamond first-template recipes.
+local replacement_templates = {
+	eye = "mcl_core:lapisblock",
+	rib = "mcl_core:bone_block",
+	spire = "mcl_core:ironblock",
+}
+for template, center in pairs(replacement_templates) do
+	minetest.register_craft({
+		output = mod_registername .. template,
+		recipe = {
+			{"mcl_core:diamond", "mcl_core:diamond", "mcl_core:diamond"},
+			{"mcl_core:diamond", center, "mcl_core:diamond"},
+			{"mcl_core:diamond", "mcl_core:diamond", "mcl_core:diamond"},
+		},
+	})
+end
 
 minetest.register_craft({
 	output = mod_registername .. "ward",

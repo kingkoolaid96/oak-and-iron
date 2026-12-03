@@ -62,7 +62,8 @@ local legacy_only = {
 	["mcl_mobitems:blaze_rod"] = true,
 	["mcl_mobitems:blaze_powder"] = true,
 	["mcl_flowers:wither_rose"] = true,
-	["mcl_armor:eye"] = true,
+	["mcl_farming:hoe_netherite"] = true,
+	["mcl_flowerpots:flower_pot_wither_rose"] = true,
 }
 
 function mcl_vars.is_restricted_dimension_block(name)
@@ -88,6 +89,7 @@ function mcl_vars.is_legacy_dimension_item(name)
 	if is_legacy(name) then return true end
 	-- Resolve registered aliases, including old resource names.
 	local aliases = core.registered_aliases
+	if not aliases[name] then return false end
 	local seen = {}
 	while aliases[name] and not seen[name] do
 		seen[name] = true

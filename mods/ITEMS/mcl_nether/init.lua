@@ -386,12 +386,14 @@ local is_restricted = mcl_vars.is_restricted_dimension_block
 
 local function apply_restrictions()
 	for name, def in pairs(minetest.registered_items) do
-		if is_restricted(name) then
+		if mcl_vars.is_legacy_dimension_item(name) then
 			local groups = table.copy(def.groups or {})
 			groups.not_in_creative_inventory = 1
 			groups.not_in_craft_guide = 1
 			local override = {groups = groups, _doc_items_create_entry = false}
-			if minetest.registered_nodes[name] then
+			-- Restrict the old resource blocks without destroying the
+			-- inventory-preserving callbacks of legacy storage nodes.
+			if is_restricted(name) and minetest.registered_nodes[name] then
 				override.drop = ""
 				-- Enchantments use separate drop definitions. A blank ordinary
 				-- drop alone does not make a legacy ore unobtainable.
@@ -410,11 +412,11 @@ local function apply_restrictions()
 
 	-- The stonecutter uses its own recipe table, separate from Luanti crafts.
 	for input, outputs in pairs(mcl_stonecutter.registered_recipes) do
-		if is_restricted(input) then
+		if mcl_vars.is_legacy_dimension_item(input) then
 			mcl_stonecutter.registered_recipes[input] = nil
 		else
 			for output in pairs(outputs) do
-				if is_restricted(output) then
+				if mcl_vars.is_legacy_dimension_item(output) then
 					outputs[output] = nil
 				end
 			end
