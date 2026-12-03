@@ -35,29 +35,36 @@ Returns: Table of itemstrings
 function mcl_loot.get_loot(loot_definitions, pr)
 	local items = {}
 
+	local eligible = {}
 	local total_weight = 0
-	for i=1, #loot_definitions.items do
-		total_weight = total_weight + (loot_definitions.items[i].weight or 1)
+	for _, entry in ipairs(loot_definitions.items) do
+		local name = entry.itemstring or (entry.itemstack and entry.itemstack:get_name())
+		local weight = entry.weight or 1
+		if name and not mcl_vars.is_legacy_dimension_item(name) and weight > 0 then
+			eligible[#eligible + 1] = entry
+			total_weight = total_weight + weight
+		end
 	end
+	if total_weight == 0 then return items end
 
 	--local stacks_min = loot_definitions.stacks_min or 1
 	--local stacks_max = loot_definitions.stacks_max or 1
 
-	local stacks = pr:next(loot_definitions.stacks_min, loot_definitions.stacks_max)
+	local stacks = pr:next(loot_definitions.stacks_min or 1, loot_definitions.stacks_max or 1)
 	for s=1, stacks do
 		local r = pr:next(1, total_weight)
 
 		local accumulated_weight = 0
 		local item
-		for i=1, #loot_definitions.items do
-			accumulated_weight = accumulated_weight + (loot_definitions.items[i].weight or 1)
+		for i=1, #eligible do
+			accumulated_weight = accumulated_weight + (eligible[i].weight or 1)
 			if accumulated_weight >= r then
-				item = loot_definitions.items[i]
+				item = eligible[i]
 				break
 			end
 		end
 		if item then
-			local itemstring = item.itemstring
+			local itemstring = item.itemstring or item.itemstack
 
 			if itemstring then
 				local stack = ItemStack(itemstring)
@@ -78,7 +85,9 @@ function mcl_loot.get_loot(loot_definitions, pr)
 					item.func(stack, pr)
 				end
 
-				table.insert(items, stack)
+				if not stack:is_empty() and not mcl_vars.is_legacy_dimension_item(stack:get_name()) then
+					table.insert(items, stack)
+				end
 			else
 				minetest.log("error", "[mcl_loot] INTERNAL ERROR! Failed to select random loot item!")
 			end
@@ -156,4 +165,21 @@ function mcl_loot.fill_inventory(inv, listname, items, pr)
 		inv:add_item(listname, leftovers[l])
 	end
 	-- If there are still items left, tough luck!
+end
+
+if vl_unittests.enabled then
+	vl_unittests.test_final("loot excludes removed items and preserves eligible weights", function()
+		local pr = PseudoRandom(42)
+		local pool = {stacks_min = 5, stacks_max = 5, items = {
+			{itemstring = "mcl_nether:quartz", weight = 100},
+			{itemstring = "mcl_throwing:ender_pearl", weight = 100},
+			{itemstack = ItemStack("mcl_core:iron_ingot"), weight = 1},
+		}}
+		local loot = mcl_loot.get_loot(pool, pr)
+		assert(#loot == 5 and #pool.items == 3)
+		for _, stack in ipairs(loot) do assert(stack:get_name() == "mcl_core:iron_ingot") end
+		assert(#mcl_loot.get_loot({items = {{itemstring = "mcl_nether:quartz"}}}, pr) == 0)
+		assert(#mcl_loot.get_loot({items = {{itemstring = "mcl_core:iron_ingot",
+			func = function(stack) stack:set_name("mcl_nether:quartz") end}}}, pr) == 0)
+	end)
 end

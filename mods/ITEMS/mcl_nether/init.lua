@@ -382,56 +382,7 @@ dofile(minetest.get_modpath(minetest.get_current_modname()).."/nether_wart.lua")
 dofile(minetest.get_modpath(minetest.get_current_modname()).."/lava.lua")
 
 -- Keep legacy IDs readable, but make dimension-exclusive content unobtainable.
-local restricted_prefixes = {"mcl_nether:", "mcl_blackstone:", "mcl_crimson:"}
-local restricted_derived_items = {
-	"mcl_fences:nether_brick_fence",
-	"mclx_fences:red_nether_brick_fence",
-	"mclx_fences:red_nether_brick_fence_gate", "mclx_fences:red_nether_brick_fence_gate_open",
-	"mclx_fences:nether_brick_fence_gate", "mclx_fences:nether_brick_fence_gate_open",
-	"mcl_mobitems:flaming_rod", "mcl_mobitems:flaming_powder",
-	"mcl_mobitems:magma_cream", "mcl_mobitems:ghast_tear", "mcl_mobitems:nether_star",
-	"mcl_heads:wither_skeleton",
-	"mcl_mobitems:warped_fungus_on_a_stick",
-	"mcl_lanterns:soul_lantern_floor", "mcl_lanterns:soul_lantern_ceiling",
-	"mcl_walls:endbricks", "mcl_walls:netherbrick", "mcl_walls:rednetherbrick",
-	"mcl_signs:standing_sign_crimson", "mcl_signs:wall_sign_crimson",
-	"mcl_signs:standing_sign_warped", "mcl_signs:wall_sign_warped",
-	"vl_hollow_logs:crimson_hyphae_hollow", "vl_hollow_logs:stripped_crimson_hyphae_hollow",
-	"vl_hollow_logs:warped_hyphae_hollow", "vl_hollow_logs:stripped_warped_hyphae_hollow",
-	"vl_hollow_logs:crimson_hyphae_hollow_ladder", "vl_hollow_logs:stripped_crimson_hyphae_hollow_ladder",
-	"vl_hollow_logs:warped_hyphae_hollow_ladder", "vl_hollow_logs:stripped_warped_hyphae_hollow_ladder",
-}
-local restricted_stair_families = {
-	"nether_brick", "red_nether_brick", "quartzblock", "quartz_smooth",
-	"end_bricks", "purpur_block",
-	"blackstone", "blackstone_polished", "blackstone_chiseled_polished", "blackstone_brick_polished",
-	"warped_hyphae_wood", "crimson_hyphae_wood",
-}
-for _, family in ipairs(restricted_stair_families) do
-	for _, prefix in ipairs({"stair_", "slab_"}) do
-		table.insert(restricted_derived_items, "mcl_stairs:" .. prefix .. family)
-		if prefix == "stair_" then
-			table.insert(restricted_derived_items, "mcl_stairs:" .. prefix .. family .. "_inner")
-			table.insert(restricted_derived_items, "mcl_stairs:" .. prefix .. family .. "_outer")
-		else
-			table.insert(restricted_derived_items, "mcl_stairs:" .. prefix .. family .. "_top")
-			table.insert(restricted_derived_items, "mcl_stairs:" .. prefix .. family .. "_double")
-		end
-	end
-end
-local function is_restricted(name)
-	for _, prefix in ipairs(restricted_prefixes) do
-		if name:sub(1, #prefix) == prefix then
-			return true
-		end
-	end
-	for _, itemname in ipairs(restricted_derived_items) do
-		if name == itemname then
-			return true
-		end
-	end
-	return false
-end
+local is_restricted = mcl_vars.is_restricted_dimension_block
 
 local function apply_restrictions()
 	for name, def in pairs(minetest.registered_items) do
@@ -439,7 +390,7 @@ local function apply_restrictions()
 			local groups = table.copy(def.groups or {})
 			groups.not_in_creative_inventory = 1
 			groups.not_in_craft_guide = 1
-			local override = {groups = groups}
+			local override = {groups = groups, _doc_items_create_entry = false}
 			if minetest.registered_nodes[name] then
 				override.drop = ""
 				-- Enchantments use separate drop definitions. A blank ordinary

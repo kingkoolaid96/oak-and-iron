@@ -151,49 +151,52 @@ function mob_class:item_drop(params)
 
 	for n = 1, #drops do
 		local dropdef = drops[n]
-		local looting = dropdef.looting or "common"
+		if not mcl_vars.is_legacy_dimension_item(dropdef.name) then
+			local looting = dropdef.looting or "common"
 
-		local chance, error = calculate_drop_chance(dropdef, looting_level, attacker_name)
-		if error then
-			core.log("warning", string.format(
-				"error calculating drop chance of drop #%d for entity %q, falling back to 1: %s",
-				n, self.name, error))
-			chance = 1
-		end
-
-		-- Only do special drops when killed by a player
-		if not player_kill and looting ~= "common" then
-			chance = 0
-		end
-
-		local num = 0
-		local do_common_looting = (looting_level > 0 and looting == "common")
-		if random() < chance then
-			num = random(dropdef.min or 1, dropdef.max or 1)
-		elseif not dropdef.looting_ignore_chance then
-			do_common_looting = false
-		end
-
-		if do_common_looting then
-			num = num + floor(random(0, looting_level) + 0.5)
-		end
-
-		if num > 0 then
-			local item = dropdef.name
-
-			if cooked then
-				local output = minetest.get_craft_result({method = "cooking", width = 1, items = {item}})
-				if output and output.item and not output.item:is_empty() then
-					item = output.item:get_name()
-				end
+			local chance, error = calculate_drop_chance(dropdef, looting_level, attacker_name)
+			if error then
+				core.log("warning", string.format(
+					"error calculating drop chance of drop #%d for entity %q, falling back to 1: %s",
+					n, self.name, error))
+				chance = 1
 			end
 
-			for x = 1, num do
-				local obj = minetest.add_item(pos, ItemStack(item .. " " .. 1))
-				if obj and obj:get_luaentity() then
-					obj:set_velocity(vector.new((random() - 0.5) * 1.5, 6, (random() - 0.5) * 1.5))
-				elseif obj then
-					obj:remove() -- item does not exist
+			-- Only do special drops when killed by a player
+			if not player_kill and looting ~= "common" then
+				chance = 0
+			end
+
+			local num = 0
+			local do_common_looting = (looting_level > 0 and looting == "common")
+			if random() < chance then
+				num = random(dropdef.min or 1, dropdef.max or 1)
+			elseif not dropdef.looting_ignore_chance then
+				do_common_looting = false
+			end
+
+			if do_common_looting then
+				num = num + floor(random(0, looting_level) + 0.5)
+			end
+
+			if num > 0 then
+				local item = dropdef.name
+
+				if cooked then
+					local output = minetest.get_craft_result({method = "cooking", width = 1, items = {item}})
+					if output and output.item and not output.item:is_empty() then
+						item = output.item:get_name()
+					end
+				end
+
+				if mcl_vars.is_legacy_dimension_item(item) then num = 0 end
+				for x = 1, num do
+					local obj = minetest.add_item(pos, ItemStack(item .. " " .. 1))
+					if obj and obj:get_luaentity() then
+						obj:set_velocity(vector.new((random() - 0.5) * 1.5, 6, (random() - 0.5) * 1.5))
+					elseif obj then
+						obj:remove() -- item does not exist
+					end
 				end
 			end
 		end
@@ -205,7 +208,7 @@ function mob_class:item_drop(params)
 
 	for _, item in pairs(self.armor_list) do
 		local stack = ItemStack(item)
-		if not stack:is_empty() then
+		if not stack:is_empty() and not mcl_vars.is_legacy_dimension_item(stack:get_name()) then
 			local obj = core.add_item(pos, stack)
 			if obj and obj:get_luaentity() then
 				obj:set_velocity(vector.new((random() - 0.5) * 1.5, 6, (random() - 0.5) * 1.5))

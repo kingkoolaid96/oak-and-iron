@@ -4,6 +4,7 @@ local modpath = core.get_modpath(core.get_current_modname())
 
 minetest.log("action", "World seed = " .. minetest.get_mapgen_setting("seed"))
 dofile(modpath.."/versioning.lua")
+dofile(modpath.."/legacy_dimensions.lua")
 
 mcl_vars.redstone_tick = 0.1
 

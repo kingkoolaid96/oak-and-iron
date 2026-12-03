@@ -61,3 +61,15 @@ t.test_final("restored Overworld recipes are available without legacy ingredient
 		end
 	end
 end)
+
+t.test_final("legacy item policy handles aliases without blocking ordinary resources", function()
+	for _, name in ipairs({"mcl_nether:quartz", "mcl_end:ender_eye", "mcl_mobitems:blaze_powder",
+		"mcl_chests:ender_chest_small", "mcl_tools:pick_netherite", "mcl_potions:healing_lingering",
+		"mcl_potions:healing_arrow", "mcl_portals:portal_end"}) do
+		assert(mcl_vars.is_legacy_dimension_item(name), name)
+	end
+	for _, name in ipairs({"mcl_core:iron_ingot", "mcl_core:charcoal_lump", "mcl_mushrooms:mushroom_brown",
+		"mcl_potions:awkward", "mcl_potions:healing", "mcl_potions:healing_splash", "group:wood"}) do
+		assert(not mcl_vars.is_legacy_dimension_item(name), name)
+	end
+end)
