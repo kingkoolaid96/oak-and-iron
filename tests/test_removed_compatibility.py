@@ -212,11 +212,35 @@ def test_removed_soul_speed_is_not_referenced_by_gameplay_or_loot():
     assert matches == [], "Removed Soul Speed references remain: " + ", ".join(matches)
 
 
+def schematic_palette(path):
+    """Decode the uncompressed name table of a Luanti MTS v1-v4 schematic."""
+    import struct
+
+    data = path.read_bytes()
+    assert data[:4] == b"MTSM", path
+    version, x, y, z = struct.unpack_from(">4H", data, 4)
+    assert 1 <= version <= 4 and min(x, y, z) > 0, path
+    offset = 12 + (y if version >= 3 else 0)
+    count, = struct.unpack_from(">H", data, offset)
+    offset += 2
+    names = []
+    for _ in range(count):
+        size, = struct.unpack_from(">H", data, offset)
+        offset += 2
+        assert offset + size <= len(data), path
+        names.append(data[offset:offset + size].decode("utf-8"))
+        offset += size
+    assert offset < len(data), path
+    return names
+
+
 def test_active_schematics_do_not_reference_removed_dimensions():
-    for path in (REPO / "mods/MAPGEN/mcl_structures/schematics").glob("*.mts"):
-        data = path.read_bytes()
-        for namespace in (b"mcl_nether:", b"mcl_end:", b"mcl_blackstone:", b"mcl_crimson:"):
-            assert namespace not in data, f"{path.relative_to(REPO)} retains {namespace!r}"
+    paths = sorted((REPO / "mods").rglob("*.mts"))
+    assert paths, "No schematics found"
+    retired = re.compile("^(?:mcl_(?:nether|end|blackstone|crimson|portals|beacons):|mcl_beds:respawn_anchor|mcl_chests:(?:ender_chest|.*_shulker_box)|mcl_campfires:soul_campfire|mcl_lanterns:soul_lantern|mcl_heads:wither_skeleton|mcl_flowerpots:flower_pot_(?:crimson_|warped_|wither_rose)|mcl_signs:(?:standing|wall)_sign_(?:crimson|warped)|mcl_stairs:(?:stair|slab)_(?:blackstone|nether_brick|red_nether_brick|crimson_hyphae_wood|warped_hyphae_wood|end_bricks|purpur_block|quartz_smooth|quartzblock)|mcl_walls:(?:endbricks|netherbrick|rednetherbrick)|mclx_fences:|mcl_fences:nether_brick_fence|mesecons_button:button_(?:crimson_hyphae_wood|warped_hyphae_wood|polished_blackstone)|mesecons_pressureplates:pressure_plate_(?:crimson_hyphae_wood|warped_hyphae_wood|polished_blackstone)|vl_hollow_logs:(?:stripped_)?(?:crimson|warped)_hyphae)")
+    for path in paths:
+        for name in schematic_palette(path):
+            assert not retired.search(name), f"{path.relative_to(REPO)} retains {name}"
 
 
 def test_removed_soul_variants_are_not_registered_or_used_by_helpers():
@@ -237,3 +261,28 @@ def test_removed_soul_variants_are_not_registered_or_used_by_helpers():
         "mesecons_pressureplates:pressure_plate_warped_hyphae_wood_off",
     ):
         assert item not in map_colors, item
+
+
+def test_torch_construction_calls_particle_initializers():
+    api = (REPO / "mods/ITEMS/mcl_torches/api.lua").read_text()
+    registration = (REPO / "mods/ITEMS/mcl_torches/register.lua").read_text()
+    assert "set_flames" not in api
+    assert "flame_type" not in registration
+    for orientation in ("floor", "wall"):
+        assert re.search(
+            r"on_construct\s*=\s*function\(pos\)\s*if def\.particles then\s*"
+            + f"spawn_flames_{orientation}" + r"\(pos\)", api
+        )
+
+
+def test_cartography_contains_no_retired_dimension_nodes():
+    import json
+
+    retired = re.compile("^(?:mcl_(?:nether|end|blackstone|crimson|portals|beacons):|mcl_beds:respawn_anchor|mcl_chests:(?:ender_chest|.*_shulker_box)|mcl_campfires:soul_campfire|mcl_lanterns:soul_lantern|mcl_heads:wither_skeleton|mcl_flowerpots:flower_pot_(?:crimson_|warped_|wither_rose)|mcl_signs:(?:standing|wall)_sign_(?:crimson|warped)|mcl_stairs:(?:stair|slab)_(?:blackstone|nether_brick|red_nether_brick|crimson_hyphae_wood|warped_hyphae_wood|end_bricks|purpur_block|quartz_smooth|quartzblock)|mcl_walls:(?:endbricks|netherbrick|rednetherbrick)|mclx_fences:|mcl_fences:nether_brick_fence|mesecons_button:button_(?:crimson_hyphae_wood|warped_hyphae_wood|polished_blackstone)|mesecons_pressureplates:pressure_plate_(?:crimson_hyphae_wood|warped_hyphae_wood|polished_blackstone)|vl_hollow_logs:(?:stripped_)?(?:crimson|warped)_hyphae)")
+    colors = json.loads((REPO / "mods/ITEMS/mcl_maps/colors.json").read_text())
+    mapper = (REPO / "tools/colors.txt").read_text().splitlines()
+    names = list(colors) + [
+        line.split()[0] for line in mapper
+        if line.strip() and not line.lstrip().startswith("#")
+    ]
+    assert not [name for name in names if retired.search(name)]

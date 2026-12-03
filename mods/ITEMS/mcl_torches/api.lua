@@ -75,18 +75,6 @@ local function spawn_flames_wall(pos)
 	mcl_particles.spawn_smoke(pos, "torch", smoke_pdef)
 end
 
-local function set_flames(pos, attached_to)
-	if attached_to == "wall" then
-		return function(pos)
-			spawn_flames_wall(pos)
-		end
-	end
-
-	return function(pos)
-		spawn_flames_floor(pos)
-	end
-end
-
 local function remove_flames(pos)
 	mcl_particles.delete_node_particlespawners(pos)
 end
@@ -226,7 +214,7 @@ function mcl_torches.register_torch(def)
 		on_rotate = false,
 		on_construct = function(pos)
 			if def.particles then
-				set_flames(pos, "floor")
+				spawn_flames_floor(pos)
 			end
 		end,
 		on_destruct = def.particles and remove_flames,
@@ -257,7 +245,7 @@ function mcl_torches.register_torch(def)
 		on_rotate = false,
 		on_construct = function(pos)
 			if def.particles then
-				set_flames(pos, "wall")
+				spawn_flames_wall(pos)
 			end
 		end,
 		on_destruct = def.particles and remove_flames,

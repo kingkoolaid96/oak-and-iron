@@ -234,3 +234,41 @@ t.test_final("registered creature drops reference existing items", function()
 	table.sort(failures)
 	assert(#failures == 0, "Unregistered creature drops:\n" .. table.concat(failures, "\n"))
 end)
+
+-- Read every packaged mod schematic with the engine, including trees, villages,
+-- and terrain features. Validate names after final registrations are available.
+t.test_final("packaged schematics contain only registered nodes", function()
+	local failures = {}
+	local function inspect_dir(dir)
+		for _, filename in ipairs(core.get_dir_list(dir, false)) do
+			if filename:sub(-4) == ".mts" then
+				local path = dir .. "/" .. filename
+				local schematic = core.read_schematic(path, {})
+				if not schematic or type(schematic.data) ~= "table" then
+					failures[#failures + 1] = path .. ": unreadable schematic"
+				else
+					local seen = {}
+					for _, node in ipairs(schematic.data) do
+						local name = node.name
+						if not seen[name] then
+							seen[name] = true
+							local resolved = ItemStack(name):get_name()
+							if is_removed_content(name) or
+								(name ~= "ignore" and not core.registered_nodes[resolved]) then
+								failures[#failures + 1] = path .. ": invalid node " .. name
+							end
+						end
+					end
+				end
+			end
+		end
+		for _, child in ipairs(core.get_dir_list(dir, true)) do
+			inspect_dir(dir .. "/" .. child)
+		end
+	end
+	for _, modname in ipairs(core.get_modnames()) do
+		inspect_dir(core.get_modpath(modname))
+	end
+	table.sort(failures)
+	assert(#failures == 0, "Invalid schematic nodes:\n" .. table.concat(failures, "\n"))
+end)
