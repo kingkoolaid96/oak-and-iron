@@ -114,13 +114,13 @@ mcl_structures.register_structure("shipwreck",{
 					{ itemstring = "mcl_mobitems:rotten_flesh", weight = 5, amount_min = 5, amount_max = 24 },
 					{ itemstring = "mcl_farming:potato_item", weight = 3, amount_min = 1, amount_max = 5 },
 					{ itemstring = "mcl_armor:helmet_leather_enchanted", weight = 3, func = function(stack, pr)
-							mcl_enchanting.enchant_uniform_randomly(stack, {"soul_speed"}) end },
+							mcl_enchanting.enchant_uniform_randomly(stack, {}) end },
 					{ itemstring = "mcl_armor:chestplate_leather_enchanted", weight = 3, func = function(stack, pr)
-							mcl_enchanting.enchant_uniform_randomly(stack, {"soul_speed"}) end },
+							mcl_enchanting.enchant_uniform_randomly(stack, {}) end },
 					{ itemstring = "mcl_armor:leggings_leather_enchanted", weight = 3, func = function(stack, pr)
-							mcl_enchanting.enchant_uniform_randomly(stack, {"soul_speed", "swift_sneak"}) end },
+							mcl_enchanting.enchant_uniform_randomly(stack, {"swift_sneak"}) end },
 					{ itemstring = "mcl_armor:boots_leather_enchanted", weight = 3, func = function(stack, pr)
-							mcl_enchanting.enchant_uniform_randomly(stack, {"soul_speed"}) end },
+							mcl_enchanting.enchant_uniform_randomly(stack, {}) end },
 					{ itemstring = "mcl_bamboo:bamboo", weight = 2, amount_min = 1, amount_max = 3 },
 					{ itemstring = "mcl_farming:pumpkin", weight = 2, amount_min = 1, amount_max = 3 },
 					{ itemstring = "mcl_tnt:tnt", weight = 1, amount_min = 1, amount_max = 2 },

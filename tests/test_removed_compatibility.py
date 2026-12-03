@@ -200,3 +200,40 @@ def test_removed_soul_speed_has_no_remaining_translation_entries():
             source = path.read_text(encoding="utf-8")
             assert "Soul Speed=" not in source, path
             assert "Increases walking speed on soul sand" not in source, path
+
+
+def test_removed_soul_speed_is_not_referenced_by_gameplay_or_loot():
+    matches = [
+        f"{path.relative_to(REPO)}:{line_number}"
+        for path in (REPO / "mods").rglob("*.lua")
+        for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
+        if "soul_speed" in line
+    ]
+    assert matches == [], "Removed Soul Speed references remain: " + ", ".join(matches)
+
+
+def test_active_schematics_do_not_reference_removed_dimensions():
+    for path in (REPO / "mods/MAPGEN/mcl_structures/schematics").glob("*.mts"):
+        data = path.read_bytes()
+        for namespace in (b"mcl_nether:", b"mcl_end:", b"mcl_blackstone:", b"mcl_crimson:"):
+            assert namespace not in data, f"{path.relative_to(REPO)} retains {namespace!r}"
+
+
+def test_removed_soul_variants_are_not_registered_or_used_by_helpers():
+    torches = (REPO / "mods/ITEMS/mcl_torches/api.lua").read_text()
+    campfires = (REPO / "mods/ITEMS/mcl_campfires/register.lua").read_text()
+    lanterns = (REPO / "mods/ITEMS/mcl_lanterns/register.lua").read_text()
+    mvps = (REPO / "mods/ITEMS/REDSTONE/mesecons_mvps/init.lua").read_text()
+    map_colors = (REPO / "mods/ITEMS/mcl_maps/colors.json").read_text()
+    assert "soul_fire" not in torches and "flame_type" not in torches
+    assert "soul" not in campfires and "soul" not in lanterns
+    assert "mcl_campfires:soul_campfire" not in mvps
+    for item in (
+        "mcl_campfires:soul_campfire",
+        "mcl_lanterns:soul_lantern",
+        "mcl_flowerpots:flower_pot_crimson_fungus",
+        "mcl_flowerpots:flower_pot_warped_fungus",
+        "mesecons_button:button_crimson_hyphae_wood_off",
+        "mesecons_pressureplates:pressure_plate_warped_hyphae_wood_off",
+    ):
+        assert item not in map_colors, item

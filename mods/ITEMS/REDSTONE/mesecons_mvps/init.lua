@@ -920,8 +920,7 @@ mesecon.register_mvps_unsticky("mcl_farming:wheat_7")
 -- Campfires
 mesecon.register_mvps_unsticky("mcl_campfires:campfire")
 mesecon.register_mvps_unsticky("mcl_campfires:campfire_lit")
-mesecon.register_mvps_unsticky("mcl_campfires:soul_campfire")
-mesecon.register_mvps_unsticky("mcl_campfires:soul_campfire_lit")
+
 
 -- Includes node heat when moving them
 mesecon.register_on_mvps_move(mesecon.move_hot_nodes)
