@@ -20,15 +20,7 @@ for _, template_name in pairs(mcl_armor.trims.overlays) do
 	})
 end
 
---temp craft recipies, missing structures
-minetest.register_craft({
-	output = mod_registername .. "eye",
-	recipe = {
-		{"mcl_core:diamond","mcl_end:ender_eye","mcl_core:diamond"},
-		{"mcl_core:diamond","mcl_end:ender_eye","mcl_core:diamond"},
-		{"mcl_core:diamond","mcl_core:diamond","mcl_core:diamond"},
-	}
-})
+-- The Ender Eye-based Eye trim recipe is unavailable without End progression.
 
 minetest.register_craft({
 	output = mod_registername .. "ward",

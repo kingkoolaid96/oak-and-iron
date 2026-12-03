@@ -13,7 +13,8 @@ minetest.register_node("mcl_end:end_stone", {
 	_doc_items_longdesc = doc.sub.items.temp.build,
 	tiles = {"mcl_end_end_stone.png"},
 	stack_max = 64,
-	groups = {pickaxey=1, building_block=1, material_stone=1},
+	groups = {pickaxey=1, building_block=1, material_stone=1, not_in_creative_inventory=1},
+	drop = "",
 	sounds = mcl_sounds.node_sound_stone_defaults(),
 	after_dig_node = mcl_end.check_detach_chorus_plant,
 	_mcl_blast_resistance = 9,
@@ -26,7 +27,8 @@ minetest.register_node("mcl_end:end_bricks", {
 	tiles = {"mcl_end_end_bricks.png"},
 	is_ground_content = false,
 	stack_max = 64,
-	groups = {pickaxey=1, building_block=1, material_stone=1},
+	groups = {pickaxey=1, building_block=1, material_stone=1, not_in_creative_inventory=1},
+	drop = "",
 	sounds = mcl_sounds.node_sound_stone_defaults(),
 	_mcl_blast_resistance = 9,
 	_mcl_hardness = 3,
@@ -38,7 +40,8 @@ minetest.register_node("mcl_end:purpur_block", {
 	tiles = {"mcl_end_purpur_block.png"},
 	is_ground_content = false,
 	stack_max = 64,
-	groups = {pickaxey=1, building_block=1, material_stone=1, purpur_block=1},
+	groups = {pickaxey=1, building_block=1, material_stone=1, purpur_block=1, not_in_creative_inventory=1},
+	drop = "",
 	sounds = mcl_sounds.node_sound_stone_defaults(),
 	_mcl_blast_resistance = 6,
 	_mcl_hardness = 1.5,
@@ -52,7 +55,8 @@ minetest.register_node("mcl_end:purpur_pillar", {
 	is_ground_content = false,
 	on_place = mcl_util.rotate_axis,
 	tiles = {"mcl_end_purpur_pillar_top.png", "mcl_end_purpur_pillar_top.png", "mcl_end_purpur_pillar.png"},
-	groups = {pickaxey=1, building_block=1, material_stone=1, purpur_block=1},
+	groups = {pickaxey=1, building_block=1, material_stone=1, purpur_block=1, not_in_creative_inventory=1},
+	drop = "",
 	sounds = mcl_sounds.node_sound_stone_defaults(),
 	on_rotate = on_rotate,
 	_mcl_blast_resistance = 6,
@@ -73,7 +77,8 @@ local end_rod_def = {
 	paramtype2 = "facedir",
 	light_source = minetest.LIGHT_MAX,
 	sunlight_propagates = true,
-	groups = { dig_immediate=3, deco_block=1, destroy_by_lava_flow=1, end_rod=1 },
+	groups = { dig_immediate=3, deco_block=1, destroy_by_lava_flow=1, end_rod=1, not_in_creative_inventory=1 },
+	drop = "",
 	use_texture_alpha = "clip",
 	selection_box = {
 		type = "fixed",
@@ -149,7 +154,6 @@ local end_rod_mask = "^[mask:mcl_end_end_rod_mask.png"
 for num, row in ipairs(colored_end_rods) do
 	local name = row[1]
 	local desc = row[2]
-	local dye = row[3]
 	local def = table.copy(end_rod_def)
 	def.description = desc
 	def._doc_items_longdesc = nil
@@ -164,11 +168,6 @@ for num, row in ipairs(colored_end_rods) do
 		def.tiles[1] = def.tiles[1] .. "^(" .. def.tiles[1] .. end_rod_mask .. "^[multiply:" .. name .. "^[hsl:0:-100^[opacity:170)"
 	end
 	minetest.register_node(end_rod_name.."_"..name, def)
-	minetest.register_craft({
-		type = "shapeless",
-		output = end_rod_name.."_"..name,
-		recipe = {"group:end_rod", "mcl_dye:"..dye}
-	})
 end
 
 
@@ -205,49 +204,11 @@ minetest.register_node("mcl_end:dragon_egg", {
 		type = "regular",
 	},
 	groups = {handy = 1, falling_node = 1, deco_block = 1, not_in_creative_inventory = 1, dig_by_piston = 1 },
+	drop = "",
 	sounds = mcl_sounds.node_sound_stone_defaults(),
 	_mcl_blast_resistance = 9,
 	_mcl_hardness = 3,
-	on_punch = function(pos, node, puncher)
-		if not minetest.is_protected(pos, puncher:get_player_name()) then
-			local max_dist = vector.new(15, 7, 15)
-			local positions = minetest.find_nodes_in_area(vector.subtract(pos, max_dist), vector.add(pos, max_dist), "air", false)
-			if #positions > 0 then
-				local tpos = positions[math.random(#positions)]
-				minetest.remove_node(pos)
-				minetest.set_node(tpos, node)
-				minetest.check_for_falling(tpos)
-			end
-		end
-	end,
 })
 
-
-
--- Crafting recipes
-minetest.register_craft({
-	output = "mcl_end:end_bricks 4",
-	recipe = {
-		{"mcl_end:end_stone", "mcl_end:end_stone"},
-		{"mcl_end:end_stone", "mcl_end:end_stone"},
-	}
-})
-
-minetest.register_craft({
-	output = "mcl_end:purpur_block 4",
-	recipe = {
-		{"mcl_end:chorus_fruit_popped", "mcl_end:chorus_fruit_popped",},
-		{"mcl_end:chorus_fruit_popped", "mcl_end:chorus_fruit_popped",},
-	}
-})
-
-minetest.register_craft({
-	output = "mcl_end:end_rod 4",
-	recipe = {
-		{"mcl_mobitems:flaming_rod"},
-		{"mcl_end:chorus_fruit_popped"},
-	},
-})
-
-mcl_stonecutter.register_recipe("mcl_end:end_stone", "mcl_end:end_bricks")
-mcl_stonecutter.register_recipe("mcl_end:purpur_block", "mcl_end:purpur_pillar")
+-- End-exclusive blocks remain registered to read old maps, but have no
+-- creative, drop, crafting, or stonecutter acquisition path.

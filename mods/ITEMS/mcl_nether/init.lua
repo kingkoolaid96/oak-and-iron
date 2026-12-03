@@ -304,20 +304,6 @@ minetest.register_craftitem("mcl_nether:netherbrick", {
 })
 
 minetest.register_craft({
-	type = "cooking",
-	output = "mcl_nether:quartz",
-	recipe = "mcl_nether:quartz_ore",
-	cooktime = 10,
-})
-
-minetest.register_craft({
-	type = "cooking",
-	output = "mcl_nether:netherite_scrap",
-	recipe = "mcl_nether:ancient_debris",
-	cooktime = 10,
-})
-
-minetest.register_craft({
 	output = "mcl_nether:quartz_block",
 	recipe = {
 		{"mcl_nether:quartz", "mcl_nether:quartz"},
@@ -388,36 +374,104 @@ minetest.register_craft({
 	}
 })
 
-minetest.register_craft({
-	type = "shapeless",
-	output = "mcl_nether:netherite_ingot",
-	recipe = {
-		"mcl_nether:netherite_scrap", "mcl_nether:netherite_scrap", "mcl_nether:netherite_scrap",
-		"mcl_nether:netherite_scrap", "mcl_core:gold_ingot", "mcl_core:gold_ingot",
-		"mcl_core:gold_ingot", "mcl_core:gold_ingot", },
-})
-
-minetest.register_craft({
-	output = "mcl_nether:netheriteblock",
-	recipe = {
-		{"mcl_nether:netherite_ingot", "mcl_nether:netherite_ingot", "mcl_nether:netherite_ingot"},
-		{"mcl_nether:netherite_ingot", "mcl_nether:netherite_ingot", "mcl_nether:netherite_ingot"},
-		{"mcl_nether:netherite_ingot", "mcl_nether:netherite_ingot", "mcl_nether:netherite_ingot"}
-	}
-})
-
-minetest.register_craft({
-	output = "mcl_nether:netherite_ingot 9",
-	recipe = {
-		{"mcl_nether:netheriteblock", "", ""},
-		{"", "", ""},
-		{"", "", ""}
-	}
-})
-
 -- TODO register stonecutter recipe for chiseled nether brick when it is added
 mcl_stonecutter.register_recipe("mcl_nether:quartz_block", "mcl_nether:quartz_chiseled")
 mcl_stonecutter.register_recipe("mcl_nether:quartz_block", "mcl_nether:quartz_pillar")
 
 dofile(minetest.get_modpath(minetest.get_current_modname()).."/nether_wart.lua")
 dofile(minetest.get_modpath(minetest.get_current_modname()).."/lava.lua")
+
+-- Keep legacy IDs readable, but make dimension-exclusive content unobtainable.
+local restricted_prefixes = {"mcl_nether:", "mcl_blackstone:", "mcl_crimson:"}
+local restricted_derived_items = {
+	"mcl_fences:nether_brick_fence",
+	"mclx_fences:red_nether_brick_fence",
+	"mclx_fences:red_nether_brick_fence_gate", "mclx_fences:red_nether_brick_fence_gate_open",
+	"mclx_fences:nether_brick_fence_gate", "mclx_fences:nether_brick_fence_gate_open",
+	"mcl_mobitems:flaming_rod", "mcl_mobitems:flaming_powder",
+	"mcl_mobitems:magma_cream", "mcl_mobitems:ghast_tear", "mcl_mobitems:nether_star",
+	"mcl_heads:wither_skeleton",
+	"mcl_walls:endbricks", "mcl_walls:netherbrick", "mcl_walls:rednetherbrick",
+	"mcl_signs:standing_sign_crimson", "mcl_signs:wall_sign_crimson",
+	"mcl_signs:standing_sign_warped", "mcl_signs:wall_sign_warped",
+	"vl_hollow_logs:crimson_hyphae_hollow", "vl_hollow_logs:stripped_crimson_hyphae_hollow",
+	"vl_hollow_logs:warped_hyphae_hollow", "vl_hollow_logs:stripped_warped_hyphae_hollow",
+	"vl_hollow_logs:crimson_hyphae_hollow_ladder", "vl_hollow_logs:stripped_crimson_hyphae_hollow_ladder",
+	"vl_hollow_logs:warped_hyphae_hollow_ladder", "vl_hollow_logs:stripped_warped_hyphae_hollow_ladder",
+}
+local restricted_stair_families = {
+	"nether_brick", "red_nether_brick", "quartzblock", "quartz_smooth",
+	"end_bricks", "purpur_block",
+	"blackstone", "blackstone_polished", "blackstone_chiseled_polished", "blackstone_brick_polished",
+	"warped_hyphae_wood", "crimson_hyphae_wood",
+}
+for _, family in ipairs(restricted_stair_families) do
+	for _, prefix in ipairs({"stair_", "slab_"}) do
+		table.insert(restricted_derived_items, "mcl_stairs:" .. prefix .. family)
+		if prefix == "stair_" then
+			table.insert(restricted_derived_items, "mcl_stairs:" .. prefix .. family .. "_inner")
+			table.insert(restricted_derived_items, "mcl_stairs:" .. prefix .. family .. "_outer")
+		else
+			table.insert(restricted_derived_items, "mcl_stairs:" .. prefix .. family .. "_top")
+			table.insert(restricted_derived_items, "mcl_stairs:" .. prefix .. family .. "_double")
+		end
+	end
+end
+local function is_restricted(name)
+	for _, prefix in ipairs(restricted_prefixes) do
+		if name:sub(1, #prefix) == prefix then
+			return true
+		end
+	end
+	for _, itemname in ipairs(restricted_derived_items) do
+		if name == itemname then
+			return true
+		end
+	end
+	return false
+end
+
+local function apply_restrictions()
+	for name, def in pairs(minetest.registered_items) do
+		if is_restricted(name) then
+			local groups = table.copy(def.groups or {})
+			groups.not_in_creative_inventory = 1
+			local override = {groups = groups}
+			if minetest.registered_nodes[name] then
+				override.drop = ""
+			end
+			minetest.override_item(name, override)
+			-- This includes recipes registered by other mods, such as Nether blocks.
+			minetest.clear_craft({output = name})
+		end
+	end
+
+	-- Remove recipes for ordinary Overworld items that require Nether quartz.
+	minetest.clear_craft({output = "mesecons_solarpanel:solar_panel_off"})
+	minetest.clear_craft({output = "mcl_observers:observer_off"})
+	minetest.clear_craft({recipe = {"mcl_core:diorite", "mcl_nether:quartz"}})
+
+	-- The stonecutter uses its own recipe table, separate from Luanti crafts.
+	for input, outputs in pairs(mcl_stonecutter.registered_recipes) do
+		if is_restricted(input) then
+			mcl_stonecutter.registered_recipes[input] = nil
+		else
+			for output in pairs(outputs) do
+				if is_restricted(output) then
+					outputs[output] = nil
+				end
+			end
+		end
+	end
+end
+
+-- Apply to this mod's registrations immediately so its tests and any early
+-- consumers see the disabled legacy items. Reapply after all mods register to
+-- catch derived blocks and recipes added by dependent mods.
+apply_restrictions()
+minetest.register_on_mods_loaded(apply_restrictions)
+
+local modpath = minetest.get_modpath(minetest.get_current_modname())
+if vl_unittests.enabled then
+	dofile(modpath .. "/tests.lua")
+end

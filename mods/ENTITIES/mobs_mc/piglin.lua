@@ -5,10 +5,9 @@ local trading_items = {
 	{ itemstring = "mcl_core:obsidian", amount_min = 1, amount_max = 1 },
 	{ itemstring = "mcl_core:gravel", amount_min = 8, amount_max = 16 },
 	{ itemstring = "mcl_mobitems:leather", amount_min = 4, amount_max = 10 },
-	{ itemstring = "mcl_nether:soul_sand", amount_min = 4, amount_max = 16 },
-	{ itemstring = "mcl_nether:nether_brick", amount_min = 4, amount_max = 16 },
+
 	{ itemstring = "mcl_mobitems:string", amount_min = 3, amount_max = 9 },
-	{ itemstring = "mcl_nether:quartz", amount_min = 4, amount_max = 10 },
+
 	{ itemstring = "mcl_potions:water", amount_min = 1, amount_max = 1 },
 	{ itemstring = "mcl_core:iron_nugget", amount_min = 10, amount_max = 36 },
 	{ itemstring = "mcl_throwing:ender_pearl", amount_min = 2, amount_max = 6 },
@@ -16,12 +15,21 @@ local trading_items = {
 	{ itemstring = "mcl_potions:fire_resistance_splash", amount_min = 1, amount_max = 1 },
 	{ itemstring = "mcl_enchanting:book_enchanted", amount_min = 1, amount_max = 1 },
 	{ itemstring = "mcl_armor:boots_iron_enchanted", amount_min = 1, amount_max = 1 },
-	{ itemstring = "mcl_blackstone:blackstone", amount_min = 8, amount_max = 16 },
+
 	{ itemstring = "mcl_bows:arrow", amount_min = 6, amount_max = 12 },
 	{ itemstring = "mcl_core:crying_obsidian", amount_min = 1, amount_max = 1 },
 	{ itemstring = "mcl_fire:fire_charge", amount_min = 1, amount_max = 1 },
 	--{ itemstring = "FIXME:spectral_arrow", amount_min = 6, amount_max = 12 },
 }
+
+if vl_unittests and vl_unittests.enabled then
+	vl_unittests.test("legacy piglins do not barter for Nether-exclusive goods", function()
+		for _, trade in ipairs(trading_items) do
+			vl_unittests.assert_equal(trade.itemstring:sub(1, #"mcl_nether:") == "mcl_nether:", false)
+			vl_unittests.assert_equal(trade.itemstring == "mcl_nether:quartz", false)
+		end
+	end)
+end
 
 local S = minetest.get_translator("mobs_mc")
 local mod_bows = minetest.get_modpath("mcl_bows") ~= nil
@@ -407,80 +415,5 @@ piglin_brute.drops = {
 mcl_mobs.register_mob("mobs_mc:piglin_brute", piglin_brute)
 
 -- Regular spawning in the Nether
-mcl_mobs:spawn_setup({
-	name = "mobs_mc:piglin",
-	dimension = "nether",
-	type_of_spawning = "ground",
-	biomes = {
-		"Nether",
-		"CrimsonForest"
-	},
-	min_light = 0,
-	max_light = minetest.LIGHT_MAX+1,
-	chance = 150,
-	interval = 30,
-	aoc = 3,
-	min_height = mcl_vars.mg_lava_nether_max,
-	max_height = mcl_vars.mg_nether_max
-})
-
-mcl_mobs:spawn_setup({
-	name = "mobs_mc:sword_piglin",
-	dimension = "nether",
-	type_of_spawning = "ground",
-	biomes = {
-		"Nether",
-		"CrimsonForest"
-	},
-	min_light = 0,
-	max_light = minetest.LIGHT_MAX+1,
-	chance = 150,
-	interval = 30,
-	aoc = 3,
-	min_height = mcl_vars.mg_lava_nether_max,
-	max_height = mcl_vars.mg_nether_max
-})
-
-mcl_mobs:spawn_setup({
-	name = "mobs_mc:zombified_piglin",
-	dimension = "nether",
-	type_of_spawning = "ground",
-	biomes = {
-		"Nether",
-		"CrimsonForest",
-	},
-	min_light = 0,
-	max_light = minetest.LIGHT_MAX+1,
-	chance = 1000,
-	interval = 30,
-	aoc = 3,
-	min_height = mcl_vars.mg_nether_min,
-	max_height = mcl_vars.mg_nether_max
-})
-
--- Baby zombie is 20 times less likely than regular zombies
-mcl_mobs:spawn_setup({
-	name = "mobs_mc:baby_zombified_piglin",
-	dimension = "nether",
-	type_of_spawning = "ground",
-	biomes = {
-		"Nether",
-		"CrimsonForest",
-	},
-	min_light = 0,
-	max_light = minetest.LIGHT_MAX+1,
-	chance = 50,
-	interval = 30,
-	aoc = 4,
-	min_height = mcl_vars.mg_nether_min,
-	max_height = mcl_vars.mg_nether_max
-})
-
-mcl_mobs:non_spawn_specific("mobs_mc:piglin","overworld",0,7)
-mcl_mobs:non_spawn_specific("mobs_mc:sword_piglin","overworld",0,7)
-mcl_mobs:non_spawn_specific("mobs_mc:piglin_brute","overworld",0,7)
-mcl_mobs:non_spawn_specific("mobs_mc:zombified_piglin","overworld",0,minetest.LIGHT_MAX+1)
-
-mcl_mobs.register_egg("mobs_mc:piglin", S("Piglin"), "#7b4a17","#d5c381", 0)
-mcl_mobs.register_egg("mobs_mc:piglin_brute", S("Piglin Brute"), "#562b0c","#ddc89d", 0)
-mcl_mobs.register_egg("mobs_mc:zombified_piglin", S("Zombie Piglin"), "#ea9393", "#4c7129", 0)
+-- Nether-exclusive piglins remain registered for saved-world compatibility,
+-- but are not spawned or made available through spawn eggs.

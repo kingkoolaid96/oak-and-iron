@@ -52,8 +52,6 @@ This mod adds mobs which closely resemble the mobs from the game Minecraft, vers
 * Silverfish
 * Endermite
 * Shulker
-* Ender Dragon
-* Wither
 * Elder Guardian
 
 ### Peaceful mobs

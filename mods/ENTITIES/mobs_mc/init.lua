@@ -123,7 +123,6 @@ dofile(path .. "/witch.lua") -- Mesh and animation by toby109tt  / https://githu
 
 --Monsters
 dofile(path .. "/elementals.lua") -- Animation by daufinsyd
-dofile(path .. "/ender_dragon.lua") -- Mesh and animation by toby109tt  / https://github.com/22i
 dofile(path .. "/endermite.lua") -- Mesh and animation by toby109tt  / https://github.com/22i
 dofile(path .. "/villager_illusioner.lua") -- Mesh and animation by toby109tt  / https://github.com/22i
 dofile(path .. "/ghast.lua") -- maikerumine
@@ -141,7 +140,6 @@ dofile(path .. "/zombie.lua") -- Mesh by Morn76 Animation by Pavel_S
 dofile(path .. "/slime+magma_cube.lua") -- Wuzzy
 dofile(path .. "/spider.lua") -- Spider by AspireMint (fishyWET (CC-BY-SA 3.0 license for texture)
 dofile(path .. "/vex.lua") -- KrupnoPavel
-dofile(path .. "/wither.lua") -- Mesh and animation by toby109tt  / https://github.com/22i
 
 dofile(path .. "/cod.lua")
 dofile(path .. "/salmon.lua")
@@ -155,3 +153,7 @@ dofile(path .. "/piglin.lua") -- "mobs_mc_zombie_pigman.b3d" Mesh by Morn76 Anim
 dofile(path .. "/hoglin+zoglin.lua")
 
 dofile(path .. "/strider.lua")
+
+if vl_unittests.enabled then
+	dofile(path .. "/tests.lua")
+end

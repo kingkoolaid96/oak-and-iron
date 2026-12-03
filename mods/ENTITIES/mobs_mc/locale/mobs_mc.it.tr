@@ -70,8 +70,8 @@ Zombie Villager=Villico Zombi
 Witch=Strega
 ##[ elementals.lua ]##
 Fire Elemental=
-##[ ender_dragon.lua ]##
-Ender Dragon=Enderdrago
+
+
 ##[ endermite.lua ]##
 Endermite=Endermite
 ##[ villager_illusioner.lua ]##
@@ -119,8 +119,8 @@ Spider=Ragno
 Cave Spider=Ragno delle Caverne
 ##[ vex.lua ]##
 Vex=Vessante
-##[ wither.lua ]##
-Wither=Wither
+
+
 ##[ cod.lua ]##
 Cod=Merluzzo
 ##[ salmon.lua ]##

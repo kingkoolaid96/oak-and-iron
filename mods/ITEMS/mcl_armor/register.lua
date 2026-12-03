@@ -86,8 +86,7 @@ mcl_armor.register_set({
 	craft_material = "mcl_core:diamond",
 	sound_equip = "mcl_armor_equip_diamond",
 	sound_unequip = "mcl_armor_unequip_diamond",
-	_mcl_upgradable = true,
-	_mcl_upgrade_item_material = "_netherite",
+
 })
 
 mcl_armor.register_set({
@@ -106,12 +105,27 @@ mcl_armor.register_set({
 		legs = 6,
 		feet = 3,
 	},
-	groups = { fire_immune=1 },
+	groups = { fire_immune=1, not_in_creative_inventory=1 },
 	toughness = 2,
-	craft_material = "mcl_nether:netherite_ingot",
+
 	sound_equip = "mcl_armor_equip_diamond",
 	sound_unequip = "mcl_armor_unequip_diamond",
 })
+
+if vl_unittests and vl_unittests.enabled then
+	vl_unittests.test("Netherite armor is compatibility-only", function()
+		for _, name in ipairs({
+			"mcl_armor:helmet_netherite", "mcl_armor:chestplate_netherite",
+			"mcl_armor:leggings_netherite", "mcl_armor:boots_netherite",
+		}) do
+			local def = minetest.registered_items[name]
+			vl_unittests.assert_equal(def ~= nil, true, name)
+			vl_unittests.assert_equal(def.groups.not_in_creative_inventory, 1, name)
+			vl_unittests.assert_equal(def._repair_material, nil, name)
+			vl_unittests.assert_equal(minetest.get_all_craft_recipes(name), nil, name)
+		end
+	end)
+end
 
 mcl_armor.register_protection_enchantment({
 	id = "projectile_protection",
@@ -225,7 +239,7 @@ minetest.register_tool("mcl_armor:elytra", {
 	_doc_items_longdesc = mcl_armor.longdesc,
 	_doc_items_usagehelp = mcl_armor.usage,
 	inventory_image = "mcl_armor_inv_elytra.png",
-	groups = {armor = 1, non_combat_armor = 1, armor_torso = 1, non_combat_torso = 1, mcl_armor_uses = 10, enchantability = -1, elytra = 1, transport=1},
+	groups = {armor = 1, non_combat_armor = 1, armor_torso = 1, non_combat_torso = 1, mcl_armor_uses = 10, enchantability = -1, elytra = 1, transport=1, not_in_creative_inventory = 1},
 	sounds = {
 		_mcl_armor_equip = "mcl_armor_equip_leather",
 		_mcl_armor_unequip = "mcl_armor_unequip_leather",

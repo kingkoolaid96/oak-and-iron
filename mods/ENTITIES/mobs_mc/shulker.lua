@@ -56,14 +56,7 @@ mcl_mobs.register_mob("mobs_mc:shulker", {
 	jump = false,
 	can_despawn = false,
 	fall_speed = 0,
-	drops = {
-		{name = "mcl_mobitems:shulker_shell",
-		chance = 2,
-		min = 1,
-		max = 1,
-		looting = "rare",
-		looting_factor = 0.0625},
-	},
+	drops = {},
 	animation = {
 		stand_speed = 25, walk_speed = 25, run_speed = 50, punch_speed = 25,
 		speed_normal = 25,		speed_run = 50,
@@ -169,5 +162,10 @@ mcl_mobs.register_arrow("mobs_mc:shulkerbullet", {
 	hit_mob = mcl_mobs.get_arrow_damage_func(4),
 })
 
-mcl_mobs.register_egg("mobs_mc:shulker", S("Shulker"), "#946694", "#4d3852", 0)
+-- Preserve the legacy spawn-egg ID for saved inventories without allowing spawning.
+minetest.register_craftitem("mobs_mc:shulker", {
+	description = S("Shulker Spawn Egg (Disabled)"),
+	inventory_image = "(spawn_egg.png^[multiply:#946694)^(spawn_egg_overlay.png^[multiply:#4d3852)",
+	groups = {spawn_egg = 1, not_in_creative_inventory = 1},
+})
 mcl_mobs:non_spawn_specific("mobs_mc:shulker","overworld",0,minetest.LIGHT_MAX+1)

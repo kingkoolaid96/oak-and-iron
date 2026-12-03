@@ -771,13 +771,11 @@ stand_def_111.node_box = {
 }
 core.register_node("mcl_brewing:stand_111", stand_def_111)
 
-core.register_craft({
-	output = "mcl_brewing:stand_000",
-	recipe = {
-		{ "", "mcl_mobitems:flaming_rod", "" },
-		{ "group:cobble", "group:cobble", "group:cobble" },
-	}
-})
+if vl_unittests and vl_unittests.enabled then
+	vl_unittests.test("brewing stands cannot be crafted from removed Nether materials", function()
+		vl_unittests.assert_equal(core.get_all_craft_recipes("mcl_brewing:stand_000"), nil)
+	end)
+end
 
 core.register_alias("mcl_brewing:stand", "mcl_brewing:stand_000")
 

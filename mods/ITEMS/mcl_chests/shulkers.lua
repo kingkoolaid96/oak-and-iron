@@ -350,3 +350,29 @@ core.register_lbm({
 		meta:set_string("formspec", formspec_shulker_box(meta:get_string("name")))
 	end,
 })
+
+for color in pairs(boxtypes) do
+	local name = "mcl_chests:" .. color .. "_shulker_box"
+	for _, variant in ipairs({name, name .. "_small"}) do
+		local def = core.registered_nodes[variant]
+		local groups = table.copy(def.groups or {})
+		groups.not_in_creative_inventory = 1
+		core.override_item(variant, {groups = groups, drop = ""})
+	end
+	core.clear_craft({output = name})
+end
+
+if vl_unittests and vl_unittests.enabled then
+	vl_unittests.test("legacy shulker boxes stay registered but unavailable", function()
+		for color in pairs(boxtypes) do
+			local name = "mcl_chests:" .. color .. "_shulker_box"
+			for _, variant in ipairs({name, name .. "_small"}) do
+				local def = core.registered_nodes[variant]
+				vl_unittests.assert_equal(def ~= nil, true, variant)
+				vl_unittests.assert_equal(def.groups.not_in_creative_inventory, 1, variant)
+				vl_unittests.assert_equal(def.drop, "", variant)
+			end
+			vl_unittests.assert_equal(core.get_all_craft_recipes(name), nil, name)
+		end
+	end)
+end

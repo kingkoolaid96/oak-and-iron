@@ -90,7 +90,6 @@ local mod_family_priorities = {
 			mod_priority = 7,
 			items = {
 				["mcl_chests:chest"] = 10,
-				["mcl_chests:ender_chest"] = 10,
 				["mcl_chests:trapped_chest"] = 10,
 			}
 		},
@@ -813,7 +812,7 @@ local tab_icon = {
 	tools = "mcl_core:axe_iron",
 	combat = "mcl_core:sword_gold",
 	mobs = "mobs_mc:cow",
-	brew = "mcl_potions:dragon_breath",
+	brew = "mcl_potions:water",
 	matr = "mcl_core:stick",
 	inv = "mcl_chests:chest",
 }

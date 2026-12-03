@@ -21,8 +21,6 @@ Isn't It Iron Pick=
 Craft an iron pickaxe using sticks and iron.=
 DIAMONDS!=
 Pick up a diamond from the floor.=
-Playing with Fire=
-Pick up a flaming rod from the floor.=
 Cow Tipper=
 
 Pick up leather from the floor.@nHint: Cows and some other animals have a chance to drop leather, when killed.=
@@ -31,16 +29,6 @@ Getting Wood=
 
 Pick up a wooden item from the ground.@nHint: Punch a tree trunk until it pops out as an item.=
 
-Who's Cutting Onions?=
-Pick up a crying obsidian from the floor.=
-Hidden in the Depths=
-Pick up an Ancient Debris from the floor.=
-The Next Generation=
-
-Hold the Dragon Egg.@nHint: Pick up the egg from the ground and have it in your inventory.=
-
-Sky's the Limit=
-Find the elytra and prepare to fly above and beyond!=
 Acquire Hardware=
 
 Take an iron ingot from a furnace's output slot.@nHint: To smelt an iron ingot, put a fuel (like coal) and iron ore into a furnace.=
@@ -57,35 +45,20 @@ Sniper Duel=
 
 Hit a skeleton, wither skeleton or stray by bow and arrow from a distance of at least 20 meters.=
 
-We Need to Go Deeper=
-Use obsidian and a fire starter to construct a Nether portal.=
-The End?=
-Or the beginning?@nHint: Enter an end portal.=
-The Nether=
-Bring summer clothes.@nHint: Enter the Nether.=
 Postmortal=
 Use a Totem of Undying to cheat death.=
 Sweet Dreams=
 Sleep in a bed to change your respawn point.=
-Not Quite "Nine" Lives=
-Charge a Respawn Anchor to the maximum.=
 What A Deal!=
 Successfully trade with a Villager.=
 Tactical Fishing=
 Catch a fish... without a fishing rod!=
 The Cutest Predator=
 Catch an Axolotl with a bucket!=
-Withering Heights=
-Summon the wither from the dead.=
-Free the End=
-Kill the ender dragon. Good Luck!=
 Fishy Business=
 Catch a fish.@nHint: Catch a fish, salmon, clownfish, or pufferfish.=
 Country Lode, Take Me Home=
 Use a compass on a Lodestone.=
-Serious Dedication=
-
-Use a Netherite Ingot to upgrade a hoe, and then completely reevaluate your life choices.=
 
 Local Brewery=
 Brew a Potion.@nHint: Take a potion or glass bottle out of the brewing stand.=
@@ -95,8 +68,6 @@ Bring Home the Beacon=
 Use a beacon.=
 Beaconator=
 Use a fully powered beacon.=
-The End... Again...=
-Respawn the Ender Dragon.=
 Bee Our Guest=
 
 Use a campfire to collect a bottle of honey from a beehive without aggrivating the bees inside.=
@@ -131,8 +102,6 @@ Hot Stuff=
 Put lava in a bucket.=
 Ice Bucket Challenge=
 Obtain an obsidian block.=
-Fireball Redirection Service=
-Defeat a ghast with his own weapon.=
 Hero of the Village=
 Successfully defend a village from a raid=
 Voluntary Exile=

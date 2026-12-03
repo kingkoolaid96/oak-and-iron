@@ -351,22 +351,8 @@ mcl_mobs:spawn_setup({
 	max_height = mcl_vars.mg_overworld_max
 })
 
--- Nether spawn
-mcl_mobs:spawn_setup({
-	name = "mobs_mc:skeleton",
-	dimension = "nether",
-	type_of_spawning = "ground",
-	biomes = {
-		"SoulsandValley",
-	},
-	min_light = 0,
-	max_light = minetest.LIGHT_MAX+1,
-	chance = 800,
-	interval = 30,
-	aoc = 3,
-	min_height = mcl_vars.mg_nether_min,
-	max_height = mcl_vars.mg_nether_max
-})
+-- Skeleton remains registered for existing worlds but is no longer spawned
+-- naturally in the Nether.
 
 -- Stray spawn
 -- TODO: Spawn directly under the sky

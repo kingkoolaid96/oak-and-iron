@@ -1,8 +1,9 @@
 # Portals mod for VoxeLibre
-## How to create portals
+## Compatibility
 
-Nether portal: Build an upright frame of obsidian, 4 blocks wide and 5 blocks high, and use a flint and steel inside it.
-End portal: Build an upright frame of red nether brick blocks, 4 blocks wide and 5 blocks high, and use an eye of ender inside it.
+Nether and End portal travel is disabled in Oak & Iron. Legacy portal IDs are
+retained so existing worlds can load safely; these nodes do not create portals
+or transport players.
 
 ## Credits
 Created by maikerumine and Wuzzy.

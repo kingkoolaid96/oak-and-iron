@@ -9,7 +9,7 @@ mcl_maps = {}
 
 mcl_maps.max_zoom = tonumber(core.settings:get("vl_maps_max_zoom")) or 3
 mcl_maps.enable_maps = core.settings:get_bool("enable_real_maps", true)
-mcl_maps.allow_nether_maps = core.settings:get_bool("vl_maps_allow_nether", true)
+mcl_maps.allow_nether_maps = false
 mcl_maps.map_allow_overlap = core.settings:get_bool("vl_maps_allow_overlap", true) -- 50% overlap allowed in each level
 mcl_maps.map_update_rate = 1 / (tonumber(core.settings:get("vl_maps_map_update_rate")) or 15) -- invert for the globalstep check
 
@@ -180,12 +180,15 @@ local function configure_map(itemstack, cx, dim, cz, zoom, callback)
 
 	-- Legacy conversion
 	if dim == "" then
-		local fields = meta:to_table().fields
 		local minp = string_to_pos(meta:get_string("mcl_maps:minp"))
-		local maxp = string_to_pos(meta:get_string("mcl_maps:maxp"))
 		dim = mcl_worlds.pos_to_dimension(minp)
 		cx = minp.x + halfsize
 		cz = minp.z + halfsize
+	end
+
+	-- Maps only support the remaining Overworld dimension.
+	if dim ~= "overworld" then
+		return itemstack
 	end
 
 	-- If enabled, round to halfsize grid, otherwise to size grid
@@ -195,23 +198,8 @@ local function configure_map(itemstack, cx, dim, cz, zoom, callback)
 		cx, cz = (floor(cx / size) + 0.5) * size, (floor(cz / size) + 0.5) * size
 	end
 
-	-- Y range to use for mapping. In nether, if we begin above bedrock, maps will be bedrock only, similar to MC
 	-- Prefer smaller ranges for performance!
-	local miny, maxy
-	if dim == "end" then
-		miny, maxy = mcl_vars.mg_end_min + 48, mcl_vars.mg_end_min + 127
-	elseif dim == "nether" then
-		if mcl_maps.allow_nether_maps then
-			miny, maxy = mcl_vars.mg_nether_min + 16, mcl_vars.mg_nether_deco_max
-		else
-			miny, maxy = mcl_vars.mg_nether_max, mcl_vars.mg_nether_max -- map the nether roof...
-		end
-	elseif dim == "overworld" then
-		miny, maxy = -32, 63
-	else
-		miny = tonumber(dim) - 32
-		maxy = miny + 63
-	end
+	local miny, maxy = -32, 63
 
 	-- File name conventions, including a unique number in case someone maps the same area twice (old and new)
 	local seq = storage:get_int("next_id")

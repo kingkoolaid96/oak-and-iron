@@ -578,10 +578,7 @@ local professions = {
 			{ E1, { "mcl_core:lapis", 1, 1 } },
 			},
 
-			{
-			{ { "mcl_mobitems:rabbit_foot", 2, 2 }, E1 },
-			{ { "mcl_core:emerald", 4, 4 }, { "mcl_nether:glowstone", 1, 1 } },
-			},
+
 
 			{
 			--{ { "FIXME: scute", 4, 4 }, E1 },
@@ -589,12 +586,7 @@ local professions = {
 			{ { "mcl_core:emerald", 5, 5 }, { "mcl_throwing:ender_pearl", 1, 1 } },
 			},
 
-			{
-			{ { "mcl_nether:nether_wart_item", 22, 22 }, E1 },
-			{ { "mcl_core:emerald", 3, 3 }, { "mcl_experience:bottle", 1, 1 } },
-			{ { "mcl_core:emerald", 15, 15 }, { "mcl_mobitems:aery_charge", 1, 1 } }, -- TODO reconsider
-			{ { "mcl_core:emerald", 15, 15 }, { "mcl_mobitems:earthen_ash", 1, 1 } }, -- TODO reconsider
-			},
+
 		},
 	},
 	mason =	{
@@ -623,7 +615,6 @@ local professions = {
 			},
 
 			{
-			{ { "mcl_nether:quartz", 12, 12 }, E1 },
 			{ E1, { "mcl_colorblocks:hardened_clay_white", 1, 1 } },
 			{ E1, { "mcl_colorblocks:hardened_clay_grey", 1, 1 } },
 			{ E1, { "mcl_colorblocks:hardened_clay_silver", 1, 1 } },
@@ -659,10 +650,7 @@ local professions = {
 			{ E1, { "mcl_colorblocks:glazed_terracotta_purple", 1, 1 } },
 			},
 
-			{
-			{ E1, { "mcl_nether:quartz_pillar", 1, 1 } },
-			{ E1, { "mcl_nether:quartz_block", 1, 1 } },
-			},
+
 		},
 	},
 	nitwit = {

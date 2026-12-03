@@ -228,6 +228,31 @@ mcl_stairs.register_stair_and_slab("blackstone_brick_polished", "mcl_blackstone:
 		mcl_sounds.node_sound_stone_defaults(), 6, 2,
 		S("Double Polished Blackstone Brick Slab"), nil)
 
+for _, family in ipairs({"blackstone", "blackstone_polished", "blackstone_chiseled_polished", "blackstone_brick_polished"}) do
+	mcl_stairs.disable_legacy_dimension_stair_family(family)
+end
+
+if vl_unittests and vl_unittests.enabled then
+	vl_unittests.test("blackstone stairs and slabs remain registered but unavailable", function()
+		for _, family in ipairs({"blackstone", "blackstone_polished", "blackstone_chiseled_polished", "blackstone_brick_polished"}) do
+			for _, name in ipairs({
+				"mcl_stairs:stair_" .. family,
+				"mcl_stairs:stair_" .. family .. "_inner",
+				"mcl_stairs:stair_" .. family .. "_outer",
+				"mcl_stairs:slab_" .. family,
+				"mcl_stairs:slab_" .. family .. "_top",
+				"mcl_stairs:slab_" .. family .. "_double",
+			}) do
+				local def = minetest.registered_nodes[name]
+				vl_unittests.assert_equal(def ~= nil, true, name)
+				vl_unittests.assert_equal(def.groups.not_in_creative_inventory, 1, name)
+				vl_unittests.assert_equal(def.drop, "", name)
+				vl_unittests.assert_equal(minetest.get_all_craft_recipes(name), nil, name)
+			end
+		end
+	end)
+end
+
 --Wall
 mcl_walls.register_wall("mcl_blackstone:wall", S("Blackstone Wall"), "mcl_blackstone:blackstone")
 
@@ -316,18 +341,6 @@ minetest.register_craft({
 		{"mcl_nether:quartz_block","mcl_nether:quartz_block"},
 		{"mcl_nether:quartz_block","mcl_nether:quartz_block"},
 	}
-})
-minetest.register_craft({
-	type = "cooking",
-	output = "mcl_core:gold_ingot",
-	recipe = "mcl_blackstone:nether_gold",
-	cooktime = 10,
-})
-minetest.register_craft({
-	type = "cooking",
-	output = "mcl_core:gold_ingot",
-	recipe = "mcl_blackstone:blackstone_gilded",
-	cooktime = 10,
 })
 minetest.register_craft({
 	type = "cooking",

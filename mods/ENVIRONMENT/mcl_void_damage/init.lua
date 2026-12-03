@@ -5,8 +5,14 @@ local pos_to_dim = mcl_worlds.pos_to_dimension
 local dim_change = mcl_worlds.dimension_change
 local is_in_void = mcl_worlds.is_in_void
 local get_spawn_pos = mcl_spawn.get_player_spawn_pos
+local get_world_spawn_pos = mcl_spawn.get_world_spawn_pos
+local get_safe_void_spawn_pos = mcl_spawn.get_safe_void_spawn_pos
 local send_chat = minetest.chat_send_player
 local get_connected = minetest.get_connected_players
+
+local function get_safe_spawn_pos(player)
+	return get_safe_void_spawn_pos(get_spawn_pos(player), get_world_spawn_pos())
+end
 
 local voidtimer = 0
 local VOID_DAMAGE_FREQ = 0.5
@@ -51,6 +57,26 @@ minetest.register_on_mods_loaded(function()
 	end
 end)
 
+-- Move players out of removed dimension layers when loading an existing world.
+minetest.register_on_joinplayer(function(player)
+	minetest.after(0, function()
+		if not player:is_player() then
+			return
+		end
+		local pos = player:get_pos()
+		if not pos then
+			return
+		end
+		local _, void_deadly = is_in_void(pos)
+		if void_deadly then
+			local spawn = get_safe_spawn_pos(player)
+			player:set_pos(spawn)
+			dim_change(player, pos_to_dim(spawn))
+			send_chat(player:get_player_name(), S("The void is off-limits to you!"))
+		end
+	end)
+end)
+
 -- Hurt players or teleport them back to spawn if they are too deep in the void
 minetest.register_globalstep(function(dtime)
 	voidtimer = voidtimer + dtime
@@ -71,7 +97,7 @@ minetest.register_globalstep(function(dtime)
 				if is_immortal or not enable_damage then
 					-- If damage is disabled, we can't kill players.
 					-- So we just teleport the player back to spawn.
-					local spawn = get_spawn_pos(player)
+					local spawn = get_safe_spawn_pos(player)
 					player:set_pos(spawn)
 					dim_change(player, pos_to_dim(spawn))
 					send_chat(player:get_player_name(), S("The void is off-limits to you!"))

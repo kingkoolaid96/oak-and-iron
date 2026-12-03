@@ -4,8 +4,6 @@ local S = core.get_translator("mcl_mobs")
 local mob_class = mcl_mobs.mob_class
 
 local modern_lighting = core.settings:get_bool("mcl_mobs_modern_lighting", true)
-local nether_threshold = tonumber(core.settings:get("mcl_mobs_nether_threshold")) or 11
-local end_threshold = tonumber(core.settings:get("mcl_mobs_end_threshold")) or 0
 local overworld_threshold = tonumber(core.settings:get("mcl_mobs_overworld_threshold")) or 0
 local overworld_sky_threshold = tonumber(core.settings:get("mcl_mobs_overworld_sky_threshold")) or 7
 local overworld_passive_threshold = tonumber(core.settings:get("mcl_mobs_overworld_passive_threshold")) or 7
@@ -763,11 +761,7 @@ local function build_state_for_position(pos, parent_state, spawn_hostile, spawn_
 		local sky_light = core.get_natural_light(pos) or 0
 		local art_light = core.get_artificial_light(light_node.param1)
 
-		if dimension == "nether" then
-			spawn_hostile = spawn_hostile and art_light <= nether_threshold
-		elseif dimension == "end" then
-			spawn_hostile = spawn_hostile and art_light <= end_threshold
-		elseif dimension == "overworld" then
+		if dimension == "overworld" then
 			spawn_hostile = spawn_hostile and art_light <= overworld_threshold and sky_light <= overworld_sky_threshold
 		end
 

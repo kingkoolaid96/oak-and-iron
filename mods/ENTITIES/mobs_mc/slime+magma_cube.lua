@@ -356,12 +356,6 @@ local magma_cube_big = {
 	damage = 6,
 	reach = 2.35,
 	armor = 53,
-	drops = {
-		{name = "mcl_mobitems:magma_cream",
-		chance = 4,
-		min = 1,
-		max = 1,},
-	},
 	-- TODO: Fix animations
 	animation = {
 		jump_speed = 20,
@@ -440,60 +434,14 @@ magma_cube_tiny.on_corpse_remove = nil
 mcl_mobs.register_mob("mobs_mc:magma_cube_tiny", magma_cube_tiny)
 
 
-local magma_cube_biomes = {"Nether", "BasaltDelta"}
-local nether_min = mcl_vars.mg_nether_min
-local nether_max = mcl_vars.mg_nether_max
-
-mcl_mobs:spawn_setup({
-	name = "mobs_mc:magma_cube_tiny",
-	dimension = "nether",
-	type_of_spawning = "ground",
-	biomes = magma_cube_biomes,
-	min_light = 0,
-	max_light = minetest.LIGHT_MAX+1,
-	chance = 100,
-	interval = 30,
-	aoc = 4,
-	min_height = nether_min,
-	max_height = nether_max
-})
-
-mcl_mobs:spawn_setup({
-	name = "mobs_mc:magma_cube_small",
-	dimension = "nether",
-	type_of_spawning = "ground",
-	biomes = magma_cube_biomes,
-	min_light = 0,
-	max_light = minetest.LIGHT_MAX+1,
-	chance = 100,
-	interval = 30,
-	aoc = 4,
-	min_height = nether_min,
-	max_height = nether_max
-})
-
-mcl_mobs:spawn_setup({
-	name = "mobs_mc:magma_cube_big",
-	dimension = "nether",
-	type_of_spawning = "ground",
-	biomes = magma_cube_biomes,
-	min_light = 0,
-	max_light = minetest.LIGHT_MAX+1,
-	chance = 100,
-	interval = 30,
-	aoc = 4,
-	min_height = nether_min,
-	max_height = nether_max
-})
-
--- spawn eggs
-mcl_mobs.register_egg("mobs_mc:magma_cube_big", S("Magma Cube"), "#350000", "#fcfc00")
+-- Nether-exclusive magma cubes remain registered for saved-world
+-- compatibility, but are not spawned or made available through spawn eggs.
 
 -- non_spawn_specific is typically for mobs who don't spawn in the overworld, or mobs that don't spawn
 -- naturally. However, slimes are a particular case where they spawn under different conditions in the same
 -- dimension.
 mcl_mobs:non_spawn_specific("mobs_mc:slime_big","overworld",0,minetest.LIGHT_MAX+1)
-mcl_mobs:non_spawn_specific("mobs_mc:magma_cube_big","overworld",0, minetest.LIGHT_MAX+1)
+
 mcl_mobs.register_egg("mobs_mc:slime_big", S("Slime"), "#52a03e", "#7ebf6d")
 
 -- FIXME: add spawn eggs for small and tiny slimes and magma cubes

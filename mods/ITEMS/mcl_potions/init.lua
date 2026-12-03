@@ -35,7 +35,7 @@ core.register_craftitem("mcl_potions:dragon_breath", {
 	description = S("Dragon's Breath"),
 	_longdesc = S("This item is used in brewing and can be combined with splash potions to create lingering potions."),
 	inventory_image = "mcl_potions_dragon_breath.png",
-	groups = { brewitem = 1, bottle = 1 },
+	groups = { brewitem = 1, bottle = 1, not_in_creative_inventory = 1 },
 	stack_max = 64,
 })
 
@@ -383,17 +383,12 @@ function mcl_potions.register_ingredient_potion(input, out_table)
 end
 
 local water_table = {
-	["mcl_nether:nether_wart_item"] = "mcl_potions:awkward",
 	["mcl_potions:fermented_spider_eye"] = "mcl_potions:weakness",
 	["mcl_potions:speckled_melon"] = "mcl_potions:mundane",
 	["mcl_core:sugar"] = "mcl_potions:mundane",
-	["mcl_mobitems:magma_cream"] = "mcl_potions:mundane",
-	["mcl_mobitems:flaming_powder"] = "mcl_potions:mundane",
 	["mesecons:wire_00000000_off"] = "mcl_potions:mundane",
-	["mcl_mobitems:ghast_tear"] = "mcl_potions:mundane",
 	["mcl_mobitems:spider_eye"] = "mcl_potions:mundane",
 	["mcl_mobitems:rabbit_foot"] = "mcl_potions:mundane",
-	["mcl_nether:glowstone_dust"] = "mcl_potions:thick",
 	["mcl_mobitems:gunpowder"] = "mcl_potions:water_splash"
 }
 -- API
@@ -417,13 +412,10 @@ local awkward_table = {
 	["mcl_potions:speckled_melon"] = "mcl_potions:healing",
 	["mcl_farming:carrot_item_gold"] = "mcl_potions:night_vision",
 	["mcl_core:sugar"] = "mcl_potions:swiftness",
-	["mcl_mobitems:magma_cream"] = "mcl_potions:fire_resistance",
-	["mcl_mobitems:flaming_powder"] = "mcl_potions:strength",
-	["mcl_fishing:pufferfish_raw"] = "mcl_potions:water_breathing",
-	["mcl_mobitems:ghast_tear"] = "mcl_potions:regeneration",
 	["mcl_mobitems:spider_eye"] = "mcl_potions:poison",
 	["mcl_flowers:wither_rose"] = "mcl_potions:withering",
 	["mcl_mobitems:rabbit_foot"] = "mcl_potions:leaping",
+	["mcl_fishing:pufferfish_raw"] = "mcl_potions:water_breathing",
 
 	["mcl_flowers:fourleaf_clover"] = "mcl_potions:luck",
 	["mcl_farming:potato_item_poison"] = "mcl_potions:nausea",
@@ -472,8 +464,6 @@ end
 mcl_potions.register_ingredient_potion("mcl_potions:mundane", mundane_table)
 
 local thick_table = {
-	["mcl_crimson:shroomlight"] = "mcl_potions:glowing",
-	["mcl_mobitems:nether_star"] = "mcl_potions:ominous",
 	["mcl_mobitems:ink_sac"] = "mcl_potions:blindness",
 	["mcl_farming:carrot_item_gold"] = "mcl_potions:saturation",
 }
@@ -554,17 +544,12 @@ end
 core.register_on_mods_loaded(fill_inversion_table)
 
 local splash_table = {}
-local lingering_table = {}
 for potion, def in pairs(potions) do
 	if def.has_splash then
 		splash_table[potion] = potion.."_splash"
-		if def.has_lingering then
-			lingering_table[potion.."_splash"] = potion.."_lingering"
-		end
 	end
 end
 mcl_potions.register_table_modifier("mcl_mobitems:gunpowder", splash_table)
-mcl_potions.register_table_modifier("mcl_potions:dragon_breath", lingering_table)
 
 
 local meta_mod_table = { }
@@ -605,26 +590,6 @@ local function extend_dur(potionstack)
 end
 mcl_potions.register_meta_modifier("mesecons:wire_00000000_off", extend_dur)
 
-local function enhance_pow(potionstack)
-	local def = core.registered_items[potionstack:get_name()]
-	if not def then return false end
-	if not def.has_potent then return false end -- bail out if has no potent variant
-	local potionstack = ItemStack(potionstack)
-	local meta = potionstack:get_meta()
-	local potent = meta:get_int("mcl_potions:potion_potent")
-	local plus = meta:get_int("mcl_potions:potion_plus")
-	if potent == 0 then
-		if plus ~= 0 then
-			meta:set_int("mcl_potions:potion_plus", 0)
-		end
-		meta:set_int("mcl_potions:potion_potent", def._default_potent_level-1)
-		tt.reload_itemstack_description(potionstack)
-		return potionstack
-	end
-	return false
-end
-mcl_potions.register_meta_modifier("mcl_nether:glowstone_dust", enhance_pow)
-
 
 -- Find an alchemical recipe for given ingredient and potion
 -- returns outcome
@@ -658,6 +623,38 @@ function mcl_potions.get_alchemy(ingr, pot)
 	end
 
 	return false
+end
+
+if vl_unittests and vl_unittests.enabled then
+	vl_unittests.test("Nether-exclusive potion ingredients cannot be brewed", function()
+		local blocked = {
+			"mcl_nether:nether_wart_item", "mcl_nether:glowstone_dust",
+			"mcl_mobitems:flaming_powder", "mcl_mobitems:magma_cream",
+			"mcl_mobitems:ghast_tear", "mcl_mobitems:nether_star",
+			"mcl_crimson:shroomlight",
+		}
+		for _, recipes in pairs(output_table) do
+			for _, ingredient in ipairs(blocked) do
+				vl_unittests.assert_equal(recipes[ingredient], nil, ingredient)
+			end
+		end
+		vl_unittests.assert_equal(meta_mod_table["mcl_nether:glowstone_dust"], nil)
+	end)
+	vl_unittests.test("End-exclusive dragon breath remains registered but inert", function()
+		local def = core.registered_items["mcl_potions:dragon_breath"]
+		vl_unittests.assert_equal(def ~= nil, true)
+		vl_unittests.assert_equal(def.groups.not_in_creative_inventory, 1)
+		vl_unittests.assert_equal(mod_table["mcl_potions:dragon_breath"], nil)
+		local ominous = core.registered_items["mcl_potions:ominous"]
+		vl_unittests.assert_equal(ominous ~= nil, true)
+		vl_unittests.assert_equal(ominous.groups.not_in_creative_inventory, 1)
+		for _, name in ipairs({"mcl_potions:healing_lingering", "mcl_potions:healing_arrow"}) do
+			local legacy_item = core.registered_items[name]
+			vl_unittests.assert_equal(legacy_item ~= nil, true, name)
+			vl_unittests.assert_equal(legacy_item.groups.not_in_creative_inventory, 1, name)
+			vl_unittests.assert_equal(core.get_all_craft_recipes(name), nil, name)
+		end
+	end)
 end
 
 -- give withering to players in a wither rose

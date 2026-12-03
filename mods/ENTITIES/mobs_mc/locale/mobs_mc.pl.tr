@@ -70,8 +70,8 @@ Zombie Villager=Osadnik zombie
 Witch=Wiedźma
 ##[ elementals.lua ]##
 Fire Elemental=Żywiołak ognia
-##[ ender_dragon.lua ]##
-Ender Dragon=Smok
+
+
 ##[ endermite.lua ]##
 Endermite=Roztocze kresu
 ##[ villager_illusioner.lua ]##
@@ -119,8 +119,8 @@ Spider=Pająk
 Cave Spider=Pająk jaskiniowy
 ##[ vex.lua ]##
 Vex=
-##[ wither.lua ]##
-Wither=
+
+
 ##[ cod.lua ]##
 Cod=Dorsz
 ##[ salmon.lua ]##

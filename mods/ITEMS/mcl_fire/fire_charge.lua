@@ -59,9 +59,3 @@ minetest.register_craftitem("mcl_fire:fire_charge", {
 		stack:take_item()
 	end,
 })
-
-minetest.register_craft({
-	type = "shapeless",
-	output = "mcl_fire:fire_charge 3",
-	recipe = { "mcl_mobitems:flaming_powder", "group:coal", "mcl_mobitems:gunpowder" },
-})

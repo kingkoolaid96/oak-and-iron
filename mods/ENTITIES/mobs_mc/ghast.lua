@@ -43,7 +43,6 @@ mcl_mobs.register_mob("mobs_mc:ghast", {
 	run_velocity = 3.2,
 	drops = {
 		{name = "mcl_mobitems:gunpowder", chance = 1, min = 0, max = 2, looting = "common"},
-		{name = "mcl_mobitems:ghast_tear", chance = 10/6, min = 0, max = 1, looting = "common", looting_ignore_chance = true},
 	},
 	animation = {
 		stand_speed = 50,
@@ -87,40 +86,12 @@ mcl_mobs.register_mob("mobs_mc:ghast", {
 		end
 	end,
 	do_punch = function(self, hitter)
-		local le = hitter:get_luaentity()
-		self._last_hit = {
-			fireball = le and le.name == "mobs_mc:fireball",
-			owner = le and le._owner,
-		}
-
 		return true -- Force punch to continue with default behavior
 	end,
-	on_die = function(self)
-		local last_hit = self._last_hit or {}
-		if last_hit.fireball and last_hit.owner and core.get_player_by_name(last_hit.owner) then
-			awards.unlock(last_hit.owner, "mcl:fireball_redir_serv")
-		end
-	end,
 })
 
 
-mcl_mobs:spawn_setup({
-	name = "mobs_mc:ghast",
-	dimension = "nether",
-	type_of_spawning = "ground",
-	biomes = {
-		"Nether",
-		"SoulsandValley",
-		"BasaltDelta",
-	},
-	min_light = 0,
-	max_light = 7,
-	chance = 400,
-	interval = 30,
-	aoc = 2,
-	min_height = mcl_vars.mg_nether_min,
-	max_height = mcl_vars.mg_nether_max
-})
+
 
 -- fireball (projectile)
 mcl_mobs.register_arrow("mobs_mc:fireball", {
@@ -156,5 +127,5 @@ mcl_mobs.register_arrow("mobs_mc:fireball", {
 })
 
 mcl_mobs:non_spawn_specific("mobs_mc:ghast","overworld","0","7")
--- spawn eggs
-mcl_mobs.register_egg("mobs_mc:ghast", S("Ghast"), "#f9f9f9", "#bcbcbc", 0)
+-- Nether-exclusive ghasts remain registered for saved-world compatibility,
+-- but are not spawned or made available through spawn eggs.

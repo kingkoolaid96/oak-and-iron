@@ -70,8 +70,8 @@ Zombie Villager=僵尸村民
 Witch=女巫
 ##[ elementals.lua ]##
 Fire Elemental=
-##[ ender_dragon.lua ]##
-Ender Dragon=末影龙
+
+
 ##[ endermite.lua ]##
 Endermite=末影螨
 ##[ villager_illusioner.lua ]##
@@ -119,8 +119,8 @@ Spider=蜘蛛
 Cave Spider=洞穴蜘蛛
 ##[ vex.lua ]##
 Vex=恼鬼
-##[ wither.lua ]##
-Wither=凋零
+
+
 ##[ cod.lua ]##
 Cod=鳕鱼
 ##[ salmon.lua ]##

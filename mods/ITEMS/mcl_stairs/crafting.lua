@@ -22,22 +22,6 @@ minetest.register_craft({
 	}
 })
 
-minetest.register_craft({
-	output = "mcl_end:purpur_pillar",
-	recipe = {
-		{"mcl_stairs:slab_purpur_block"},
-		{"mcl_stairs:slab_purpur_block"}
-	}
-})
-
-minetest.register_craft({
-	output = "mcl_nether:quartz_chiseled 2",
-	recipe = {
-		{"mcl_stairs:slab_quartzblock"},
-		{"mcl_stairs:slab_quartzblock"},
-	}
-})
-
 -- Fuel
 minetest.register_craft({
 	type = "fuel",

@@ -290,7 +290,7 @@ minetest.register_craftitem("mcl_mobitems:flaming_rod", {
 	_doc_items_longdesc = S("This is a crafting component dropped from dead fire elementals."),
 	wield_image = "vl_mobitems_flaming_rod.png",
 	inventory_image = "vl_mobitems_flaming_rod.png",
-	groups = { craftitem = 1 },
+	groups = { craftitem = 1, not_in_creative_inventory = 1 },
 	stack_max = 64,
 })
 core.register_alias("mcl_mobitems:blaze_rod", "mcl_mobitems:flaming_rod")
@@ -300,7 +300,7 @@ minetest.register_craftitem("mcl_mobitems:flaming_powder", {
 	_doc_items_longdesc = S("This item is mainly used for crafting."),
 	wield_image = "vl_mobitems_flaming_powder.png",
 	inventory_image = "vl_mobitems_flaming_powder.png",
-	groups = { craftitem = 1, brewitem = 1 },
+	groups = { craftitem = 1, brewitem = 1, not_in_creative_inventory = 1 },
 	stack_max = 64,
 })
 core.register_alias("mcl_mobitems:blaze_powder", "mcl_mobitems:flaming_powder")
@@ -310,7 +310,7 @@ minetest.register_craftitem("mcl_mobitems:magma_cream", {
 	_doc_items_longdesc = S("Magma cream is a crafting component."),
 	wield_image = "mcl_mobitems_magma_cream.png",
 	inventory_image = "mcl_mobitems_magma_cream.png",
-	groups = { craftitem = 1, brewitem = 1 },
+	groups = { craftitem = 1, brewitem = 1, not_in_creative_inventory = 1 },
 	stack_max = 64,
 })
 
@@ -319,7 +319,7 @@ minetest.register_craftitem("mcl_mobitems:ghast_tear", {
 	_doc_items_longdesc = S("Place this item in an item frame as decoration."),
 	wield_image = "mcl_mobitems_ghast_tear.png",
 	inventory_image = "mcl_mobitems_ghast_tear.png",
-	groups = { brewitem = 1 },
+	groups = { brewitem = 1, not_in_creative_inventory = 1 },
 	stack_max = 64,
 })
 
@@ -328,9 +328,32 @@ minetest.register_craftitem("mcl_mobitems:nether_star", {
 	_doc_items_longdesc = S("A nether star is dropped when the Wither dies. Place it in an item frame to show the world how hardcore you are! Or just as decoration."),
 	wield_image = "mcl_mobitems_nether_star.png",
 	inventory_image = "mcl_mobitems_nether_star.png",
-	groups = { craftitem = 1 },
+	groups = { craftitem = 1, not_in_creative_inventory = 1 },
 	stack_max = 64,
 })
+
+if vl_unittests and vl_unittests.enabled then
+	vl_unittests.test("Wither-only Nether Star is hidden from creative", function()
+		local def = minetest.registered_items["mcl_mobitems:nether_star"]
+		vl_unittests.assert_equal(def ~= nil, true)
+		vl_unittests.assert_equal(def.groups.not_in_creative_inventory, 1)
+	end)
+	vl_unittests.test("Nether-exclusive mob drops stay registered but unavailable", function()
+		for _, name in ipairs({
+			"mcl_mobitems:flaming_rod", "mcl_mobitems:flaming_powder",
+			"mcl_mobitems:magma_cream", "mcl_mobitems:ghast_tear",
+			"mcl_mobitems:nether_star", "mcl_mobitems:shulker_shell",
+		}) do
+			local def = minetest.registered_items[name]
+			vl_unittests.assert_equal(def ~= nil, true, name)
+			vl_unittests.assert_equal(def.groups.not_in_creative_inventory, 1, name)
+		end
+		for _, name in ipairs({"mcl_mobitems:flaming_powder", "mcl_mobitems:magma_cream"}) do
+			vl_unittests.assert_equal(minetest.get_all_craft_recipes(name), nil, name)
+		end
+		vl_unittests.assert_equal(minetest.get_all_craft_recipes("mcl_fire:fire_charge"), nil)
+	end)
+end
 
 minetest.register_craftitem("mcl_mobitems:leather", {
 	description = S("Leather"),
@@ -395,9 +418,9 @@ minetest.register_craftitem("mcl_mobitems:rabbit_stew", {
 
 minetest.register_craftitem("mcl_mobitems:shulker_shell", {
 	description = S("Shulker Shell"),
-	_doc_items_longdesc = S("Shulker shells are used in crafting. They are dropped from dead shulkers."),
+	_doc_items_longdesc = S("Legacy item retained for existing worlds; it is no longer obtainable."),
 	inventory_image = "mcl_mobitems_shulker_shell.png",
-	groups = { craftitem = 1 },
+	groups = { craftitem = 1, not_in_creative_inventory = 1 },
 })
 
 minetest.register_craftitem("mcl_mobitems:slimeball", {
@@ -542,11 +565,6 @@ core.register_craft({
 })
 
 minetest.register_craft({
-	output = "mcl_mobitems:flaming_powder 2",
-	recipe = {{"mcl_mobitems:flaming_rod"}},
-})
-
-minetest.register_craft({
 	output = "mcl_mobitems:rabbit_stew",
 	recipe = {
 		{ "", "mcl_mobitems:cooked_rabbit", "", },
@@ -597,12 +615,6 @@ minetest.register_craft({
 })
 
 minetest.register_craft({
-	type = "shapeless",
-	output = "mcl_mobitems:magma_cream",
-	recipe = {"mcl_mobitems:flaming_powder", "mcl_mobitems:slimeball"},
-})
-
-minetest.register_craft({
 	type = "cooking",
 	output = "mcl_mobitems:cooked_mutton",
 	recipe = "mcl_mobitems:mutton",
@@ -635,12 +647,6 @@ minetest.register_craft({
 	output = "mcl_mobitems:cooked_porkchop",
 	recipe = "mcl_mobitems:porkchop",
 	cooktime = 10,
-})
-
-minetest.register_craft({
-	type = "fuel",
-	recipe = "mcl_mobitems:flaming_rod",
-	burntime = 120,
 })
 
 minetest.register_craft({

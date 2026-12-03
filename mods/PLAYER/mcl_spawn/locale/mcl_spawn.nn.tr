@@ -7,14 +7,14 @@ Trying to set invalid respawn position!=Prøvde å setje ein ugyldig startposisj
 Couldn't get level of your respawn anchor!=Kunne ikkje hente nivået til livsankeret ditt!
 Your spawn bed was missing or blocked, and you had no charged respawn anchor!=Senga di var borte eller blokkert, og du hadde ikkje noko lada livsanker!
 Can set or remove spawn point via command=Kan setje eller fjerne startpunkt via kommando
-Sets the spawn point for a player, works in all dimensions.=Set startpunktet for ein spelar, fungerer i alle dimensjonar.
+Sets the spawn point for a player.=Set startpunktet for ein spelar.
 [<player>] [<x> <y> <z>]=[<spelar>] [<x> <y> <z>]
 Invalid parameters (see /help spawnpoint)=Ugyldige parameter (sjå /help spawnpoint)
 You need the 'server' privilege in order to set spawn point for somebody else!=Du treng 'server'-privilegium for å kunne setje startpunkt for nokon andre!
 Invalid target player=Ugyldig målspelar
 Invalid respawn position=Ugyldig startposisjon
 
-Warning: The respawn point of @1 is set in the end. Use /clearspawn command to get out if the player is stuck.=Åtvaring: Startpunktet til @1 er sett i The End. Bruk kommandoen /clearspawn for å kome ut dersom spelaren sit fast.
+
 
 Set respawn point for @1 to @2=Sette startpunkt for @1 til @2
 Resets the spawn point for a player.=Nullstillar startpunktet for ein spelar.

@@ -799,6 +799,7 @@ mcl_potions.register_potion({
 mcl_potions.register_potion({
 	name = "ominous",
 	desc_prefix = S("Ominous"),
+	nocreative = true,
 	_tt = nil,
 	_longdesc = S("Attracts danger."),
 	image = table.concat({

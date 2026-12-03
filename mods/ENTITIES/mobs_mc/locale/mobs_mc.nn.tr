@@ -70,8 +70,8 @@ Zombie Villager=Vandaud bygding
 Witch=Heks
 ##[ elementals.lua ]##
 Fire Elemental=Eldvette
-##[ ender_dragon.lua ]##
-Ender Dragon=Enderdrake
+
+
 ##[ endermite.lua ]##
 Endermite=Endermidd
 ##[ villager_illusioner.lua ]##
@@ -119,8 +119,8 @@ Spider=Edderkopp
 Cave Spider=Hòledderkopp
 ##[ vex.lua ]##
 Vex=Plageånd
-##[ wither.lua ]##
-Wither=Forvitrar
+
+
 ##[ cod.lua ]##
 Cod=Torsk
 ##[ salmon.lua ]##

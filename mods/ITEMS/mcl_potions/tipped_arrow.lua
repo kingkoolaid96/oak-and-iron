@@ -19,7 +19,7 @@ local arrow_tt = core.registered_items["mcl_bows:arrow"]._tt_help or ""
 function mcl_potions.register_arrow(name, desc, color, def)
 	local longdesc = def._longdesc or ""
 	local tt = def._tt or ""
-	local groups = {ammo=1, ammo_bow=1, brewitem=1, _mcl_potion=1}
+	local groups = {ammo=1, ammo_bow=1, brewitem=1, _mcl_potion=1, not_in_creative_inventory=1}
 	if def.nocreative then groups.not_in_creative_inventory = 1 end
 	local arrow_item = minetest.get_current_modname()..":"..name.."_arrow"
 	core.register_craftitem(arrow_item, {
@@ -82,17 +82,6 @@ function mcl_potions.register_arrow(name, desc, color, def)
 		self._arrow_item = arrow_item
 	end
 	vl_projectile.register(arrow_item.."_entity", arrow_entity)
-
-	if core.get_modpath("mcl_bows") then
-		core.register_craft({
-			output = arrow_item.." 8",
-			recipe = {
-				{"mcl_bows:arrow","mcl_bows:arrow","mcl_bows:arrow"},
-				{"mcl_bows:arrow",minetest.get_current_modname()..":"..name.."_lingering","mcl_bows:arrow"},
-				{"mcl_bows:arrow","mcl_bows:arrow","mcl_bows:arrow"}
-			}
-		})
-	end
 
 	if core.get_modpath("doc_identifier") then
 		doc.sub.identifier.register_object("mcl_bows:arrow_entity", "craftitems", "mcl_bows:arrow")

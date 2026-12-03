@@ -153,7 +153,7 @@ function mcl_potions.register_lingering(name, descr, color, def)
 			longdesc = longdesc .. "\n" .. def._longdesc
 		end
 	end
-	local groups = {brewitem=1, bottle=1, ling_potion=1, _mcl_potion=1}
+	local groups = {brewitem=1, bottle=1, ling_potion=1, _mcl_potion=1, not_in_creative_inventory=1}
 	if def.nocreative then groups.not_in_creative_inventory = 1 end
 	minetest.register_craftitem(id, {
 		description = descr,

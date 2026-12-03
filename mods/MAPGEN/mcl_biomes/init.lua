@@ -6128,8 +6128,5 @@ if mg_name ~= "singlenode" then
 		register_classic_superflat_biome()
 	end
 
-	-- Non-overworld stuff is registered independently
-	register_dimension_biomes()
-	register_dimension_ores()
-	register_dimension_decorations()
+	-- No secondary dimension biomes, ores, or decorations are registered.
 end

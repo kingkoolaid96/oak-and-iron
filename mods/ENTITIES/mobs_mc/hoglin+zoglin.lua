@@ -124,24 +124,5 @@ baby_hoglin.child = 1
 
 mcl_mobs.register_mob("mobs_mc:baby_hoglin", baby_hoglin)
 
--- Regular spawning in the Nether
-mcl_mobs:spawn_setup({
-	name = "mobs_mc:hoglin",
-	dimension = "nether",
-	type_of_spawning = "ground",
-	biomes = {
-		"CrimsonForest"
-	},
-	min_light = 0,
-	max_light = minetest.LIGHT_MAX+1,
-	chance = 200,
-	interval = 30,
-	aoc = 3,
-	min_height = mcl_vars.mg_nether_min,
-	max_height = mcl_vars.mg_nether_max
-})
-
-mcl_mobs:non_spawn_specific("mobs_mc:hoglin","overworld",0,7)
-
--- spawn eggs
-mcl_mobs.register_egg("mobs_mc:hoglin", S("Hoglin"), "#85682e", "#2b2140", 0)
+-- Nether-exclusive mobs remain registered for saved-world compatibility,
+-- but are not spawned or made available through spawn eggs.

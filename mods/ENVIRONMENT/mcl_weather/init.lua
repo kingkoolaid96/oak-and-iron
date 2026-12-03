@@ -10,7 +10,6 @@ end
 dofile(modpath.."/weather_core.lua")
 dofile(modpath.."/snow.lua")
 dofile(modpath.."/rain.lua")
-dofile(modpath.."/nether_dust.lua")
 
 core.register_globalstep(function(dtime)
 	local weather = mcl_weather[mcl_weather.state]

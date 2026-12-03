@@ -42,18 +42,36 @@ local doll_size_overrides = {
 	["mobs_mc:rover"] = { x = 0.8, y = 0.8 },
 	["mobs_mc:iron_golem"] = { x = 0.9, y = 0.9 },
 	["mobs_mc:ghast"] = { x = 1.05, y = 1.05 },
-	["mobs_mc:wither"] = { x = 1.2, y = 1.2 },
-	["mobs_mc:enderdragon"] = { x = 0.16, y = 0.16 },
 	["mobs_mc:witch"] = { x = 0.95, y = 0.95 },
 }
 local spawn_count_overrides = {
-	["mobs_mc:enderdragon"] = 1,
-	["mobs_mc:wither"] = 1,
 	["mobs_mc:ghast"] = 1,
 	["mobs_mc:guardian_elder"] = 1,
 	["mobs_mc:guardian"] = 2,
 	["mobs_mc:iron_golem"] = 2,
 }
+
+-- Keep these entity IDs loadable for old worlds, but don't let a spawner
+-- create mobs whose acquisition was tied to the removed Nether content.
+local nether_exclusive_mobs = {
+	["mobs_mc:elemental_fire"] = true,
+	["mobs_mc:blaze"] = true,
+	["mobs_mc:ghast"] = true,
+	["mobs_mc:hoglin"] = true,
+	["mobs_mc:zoglin"] = true,
+	["mobs_mc:piglin"] = true,
+	["mobs_mc:piglin_brute"] = true,
+	["mobs_mc:zombified_piglin"] = true,
+	["mobs_mc:strider"] = true,
+	["mobs_mc:magma_cube_big"] = true,
+	["mobs_mc:magma_cube_small"] = true,
+	["mobs_mc:magma_cube_tiny"] = true,
+	["mobs_mc:witherskeleton"] = true,
+}
+
+local function is_nether_exclusive_mob(mob)
+	return nether_exclusive_mobs[mob] == true
+end
 
 local function set_doll_properties(doll, mob)
 	local mobinfo = minetest.registered_entities[mob]
@@ -155,6 +173,9 @@ local function spawn_mobs(pos, elapsed)
 
 	-- are we spawning a registered mob?
 	local mob = meta:get_string("Mob")
+	if is_nether_exclusive_mob(mob) then
+		return
+	end
 	if not mcl_mobs.spawning_mobs[mob] then
 		minetest.log("error", "[mcl_mobspawners] Mob Spawner: Mob doesn't exist: "..mob)
 		return
@@ -409,3 +430,19 @@ minetest.register_on_mods_loaded(function()
 		end
 	end
 end)
+
+if vl_unittests and vl_unittests.enabled then
+	vl_unittests.test("Nether-exclusive mobs cannot be spawned by mob spawners", function()
+		for _, name in ipairs({
+			"mobs_mc:elemental_fire", "mobs_mc:blaze", "mobs_mc:ghast", "mobs_mc:hoglin",
+			"mobs_mc:zoglin", "mobs_mc:piglin", "mobs_mc:piglin_brute",
+			"mobs_mc:zombified_piglin", "mobs_mc:strider",
+			"mobs_mc:magma_cube_big",
+			"mobs_mc:magma_cube_small", "mobs_mc:magma_cube_tiny",
+			"mobs_mc:witherskeleton",
+		}) do
+			vl_unittests.assert_equal(is_nether_exclusive_mob(name), true, name)
+		end
+		vl_unittests.assert_equal(is_nether_exclusive_mob("mobs_mc:pig"), false)
+	end)
+end

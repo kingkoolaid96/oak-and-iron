@@ -6,30 +6,10 @@ local C = minetest.colorize
 
 mcl_smithing_table = {}
 
--- Function to upgrade diamond tool/armor to netherite tool/armor
+-- Compatibility API retained as a no-op. Netherite smithing is disabled, but
+-- keep this function name so old callers do not fail at load time.
 ---@param itemstack ItemStack
 function mcl_smithing_table.upgrade_item_netherite(itemstack)
-	local def = itemstack:get_definition()
-
-	if not def or not def._mcl_upgradable then
-		return
-	end
-	local itemname = itemstack:get_name()
-	local upgrade_item = itemname:gsub("diamond", "netherite")
-
-	if def._mcl_upgrade_item and upgrade_item == itemname then
-		return
-	end
-
-	itemstack:set_name(upgrade_item)
-	mcl_armor.reload_trim_inv_image(itemstack)
-
-	-- Reload the ToolTips of the tool
-
-	tt.reload_itemstack_description(itemstack)
-
-	-- Only return itemstack if upgrade was successfull
-	return itemstack
 end
 
 local formspec = table.concat({
@@ -129,9 +109,7 @@ local function reset_upgraded_item(pos)
 	local template_present = inv:get_stack("template",1):get_name() ~= ""
 	local is_armor = upgrade_def._mcl_armor_element ~= nil
 
-	if inv:get_stack("mineral", 1):get_name() == "mcl_nether:netherite_ingot" and not template_present then
-		upgraded_item = mcl_smithing_table.upgrade_item_netherite(inv:get_stack("upgrade_item", 1))
-	elseif template_present and is_armor and mcl_smithing_table.is_smithing_mineral(inv:get_stack("mineral", 1):get_name()) then
+	if template_present and is_armor and mcl_smithing_table.is_smithing_mineral(inv:get_stack("mineral", 1):get_name()) then
 		upgraded_item = mcl_smithing_table.upgrade_trimmed(inv:get_stack("upgrade_item", 1),inv:get_stack("mineral", 1),inv:get_stack("template", 1))
 	end
 
@@ -229,9 +207,7 @@ minetest.register_node("mcl_smithing_table:table", {
 			-- ToDo: make epic sound
 			minetest.sound_play("mcl_smithing_table_upgrade", { pos = pos, max_hear_distance = 16 })
 	
-			if stack:get_name() == "mcl_farming:hoe_netherite" then
-				awards.unlock(player:get_player_name(), "mcl:seriousDedication")
-			elseif mcl_armor.is_trimmed(stack) then
+			if mcl_armor.is_trimmed(stack) then
 				local template_name = inv:get_stack("template", 1):get_name()
 				local playername = player:get_player_name()
 				awards.unlock(playername, "mcl:trim")
@@ -286,7 +262,21 @@ minetest.register_craft({
 	burntime = 15,
 })
 
--- this is the exact same as mcl_smithing_table.upgrade_item_netherite , in case something relies on the old function
+-- Legacy alias retained for saved-world/API compatibility; both APIs are no-ops.
 function mcl_smithing_table.upgrade_item(itemstack)
 	return mcl_smithing_table.upgrade_item_netherite(itemstack)
+end
+
+if vl_unittests and vl_unittests.enabled then
+	vl_unittests.test("Netherite smithing upgrade API is disabled", function()
+		local stack = {
+			name = "mcl_tools:pick_diamond",
+			get_name = function(self) return self.name end,
+			get_definition = function() return { _mcl_upgradable = true } end,
+			set_name = function(self, name) self.name = name end,
+		}
+		vl_unittests.assert_equal(mcl_smithing_table.upgrade_item_netherite(stack), nil)
+		vl_unittests.assert_equal(mcl_smithing_table.upgrade_item(stack), nil)
+		vl_unittests.assert_equal(stack:get_name(), "mcl_tools:pick_diamond")
+	end)
 end

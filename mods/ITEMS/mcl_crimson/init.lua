@@ -556,8 +556,29 @@ minetest.register_node("mcl_crimson:warped_hyphae_wood", {
 mcl_stairs.register_stair("warped_hyphae_wood", "mcl_crimson:warped_hyphae_wood", wood_stair_groups, false, S("Warped Stairs"))
 mcl_stairs.register_slab("warped_hyphae_wood", "mcl_crimson:warped_hyphae_wood", wood_slab_groups, false, S("Warped Slab"), nil, nil, nil, S("Double Warped Slab"))
 
+if vl_unittests and vl_unittests.enabled then
+	vl_unittests.test("crimson and warped stairs and slabs remain registered but unavailable", function()
+		for _, family in ipairs({"warped_hyphae_wood", "crimson_hyphae_wood"}) do
+			for _, name in ipairs({
+				"mcl_stairs:stair_" .. family,
+				"mcl_stairs:stair_" .. family .. "_inner",
+				"mcl_stairs:stair_" .. family .. "_outer",
+				"mcl_stairs:slab_" .. family,
+				"mcl_stairs:slab_" .. family .. "_top",
+				"mcl_stairs:slab_" .. family .. "_double",
+			}) do
+				local def = minetest.registered_nodes[name]
+				vl_unittests.assert_equal(def ~= nil, true, name)
+				vl_unittests.assert_equal(def.groups.not_in_creative_inventory, 1, name)
+				vl_unittests.assert_equal(def.drop, "", name)
+				vl_unittests.assert_equal(minetest.get_all_craft_recipes(name), nil, name)
+			end
+		end
+	end)
+end
+
 minetest.register_craft({
-	output = "mcl_crimson:warped_hyphae_wood 4",
+	output = "mcl_crimson:crimson_hyphae_wood 4",
 	recipe = {
 		{"mcl_crimson:warped_hyphae"},
 	},
@@ -818,6 +839,10 @@ minetest.register_craft({
 
 mcl_stairs.register_stair("crimson_hyphae_wood", "mcl_crimson:crimson_hyphae_wood", wood_stair_groups, false, S("Crimson Stairs"))
 mcl_stairs.register_slab("crimson_hyphae_wood", "mcl_crimson:crimson_hyphae_wood", wood_slab_groups, false, S("Crimson Slab"), nil, nil, nil, S("Double Crimson Slab"))
+
+for _, family in ipairs({"warped_hyphae_wood", "crimson_hyphae_wood"}) do
+	mcl_stairs.disable_legacy_dimension_stair_family(family)
+end
 
 core.override_item("mcl_nether:netherrack", {
 	_on_bone_meal = function(itemstack, placer, pointed_thing)

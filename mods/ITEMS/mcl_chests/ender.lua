@@ -118,14 +118,8 @@ core.register_allow_player_inventory_action(function(player, action, inv, info)
 	end
 end)
 
-core.register_craft({
-	output = "mcl_chests:ender_chest",
-	recipe = {
-		{"mcl_core:obsidian", "mcl_core:obsidian", "mcl_core:obsidian"},
-		{"mcl_core:obsidian", "mcl_end:ender_eye", "mcl_core:obsidian"},
-		{"mcl_core:obsidian", "mcl_core:obsidian", "mcl_core:obsidian"},
-	},
-})
+-- Existing Ender Chests remain registered for world compatibility, but their
+-- End-progression recipe is disabled with the End dimension.
 
 core.register_lbm({
 	label = "Upgrade old ender chest formspec",

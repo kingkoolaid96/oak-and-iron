@@ -64,16 +64,6 @@ mcl_mobs.register_mob("mobs_mc:witherskeleton", {
 			max = 2,
 			looting = "common",
 		},
-		{
-			name = "mcl_heads:wither_skeleton",
-			chance = 40, -- 2.5% chance
-			min = 1,
-			max = 1,
-			looting = "rare",
-			conditions = {
-				guarantee_if_killed_by = { "mobs_mc:stalker_overloaded" }
-			}
-		},
 	},
 	animation = {
 		stand_start = 0,
@@ -115,5 +105,6 @@ mcl_mobs.register_mob("mobs_mc:witherskeleton", {
 })
 
 -- spawn eggs
-mcl_mobs.register_egg("mobs_mc:witherskeleton", S("Wither Skeleton"), "#141414", "#474d4d", 0)
+-- Keep the entity registration for old maps; this Nether-exclusive mob is no
+-- longer available through a spawn egg.
 mcl_mobs:non_spawn_specific("mobs_mc:witherskeleton","overworld",0,7)

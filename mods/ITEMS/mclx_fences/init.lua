@@ -64,3 +64,36 @@ minetest.register_alias("mcl_supplemental:nether_brick_fence_gate_open", "mclx_f
 
 minetest.register_alias("mcl_supplemental:red_nether_brick_fence_gate", "mclx_fences:red_nether_brick_fence_gate")
 minetest.register_alias("mcl_supplemental:red_nether_brick_fence_gate_open", "mclx_fences:red_nether_brick_fence_gate_open")
+
+local legacy_nether_fences = {
+	"mclx_fences:red_nether_brick_fence",
+	"mclx_fences:red_nether_brick_fence_gate",
+	"mclx_fences:red_nether_brick_fence_gate_open",
+	"mclx_fences:nether_brick_fence_gate",
+	"mclx_fences:nether_brick_fence_gate_open",
+}
+for _, name in ipairs(legacy_nether_fences) do
+	local def = minetest.registered_nodes[name]
+	local groups = table.copy(def.groups or {})
+	groups.not_in_creative_inventory = 1
+	minetest.override_item(name, {groups = groups, drop = ""})
+	minetest.clear_craft({output = name})
+end
+
+if vl_unittests and vl_unittests.enabled then
+	vl_unittests.test("legacy Nether fences and gates remain registered but unavailable", function()
+		for _, name in ipairs({
+			"mclx_fences:red_nether_brick_fence",
+			"mclx_fences:red_nether_brick_fence_gate",
+			"mclx_fences:red_nether_brick_fence_gate_open",
+			"mclx_fences:nether_brick_fence_gate",
+			"mclx_fences:nether_brick_fence_gate_open",
+		}) do
+			local def = minetest.registered_nodes[name]
+			vl_unittests.assert_equal(def ~= nil, true, name)
+			vl_unittests.assert_equal(def.groups.not_in_creative_inventory, 1, name)
+			vl_unittests.assert_equal(def.drop, "", name)
+			vl_unittests.assert_equal(minetest.get_all_craft_recipes(name), nil, name)
+		end
+	end)
+end

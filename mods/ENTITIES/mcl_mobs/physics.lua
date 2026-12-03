@@ -952,10 +952,9 @@ function mob_class:falling(pos, moveresult)
 		end
 	end
 
-	if mcl_portals ~= nil then
-		if mcl_portals.nether_portal_cooloff(self.object) then
-			return false -- mob has teleported through Nether portal - it's 99% not falling
-		end
+	if mcl_portals and mcl_portals.nether_portal_cooloff
+		and mcl_portals.nether_portal_cooloff(self.object) then
+		return false -- mob has teleported through Nether portal - it's 99% not falling
 	end
 
 	local registered_node = minetest.registered_nodes[node_ok(pos).name]

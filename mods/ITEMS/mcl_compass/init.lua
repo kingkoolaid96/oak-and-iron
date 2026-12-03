@@ -286,15 +286,8 @@ minetest.register_craft({
 	}
 })
 
-minetest.register_craft({ --TODO: update once echo shards are a thing
-	output = "mcl_compass:" .. random_frame .. "_recovery",
-	recipe = {
-		{"","mcl_nether:netherite_ingot",""},
-		{"mcl_core:diamondblock","group:_mcl_compass","mcl_core:diamondblock"},
-		{"mcl_core:diamondblock","mcl_core:diamondblock","mcl_core:diamondblock"}
-
-	}
-})
+-- Legacy recovery compasses remain registered, but their Netherite recipe is
+-- intentionally unavailable without the Nether progression.
 
 minetest.register_alias("mcl_compass:compass", "mcl_compass:" .. stereotype_frame)
 
@@ -330,14 +323,8 @@ minetest.register_node("mcl_compass:lodestone",{
 	sounds = mcl_sounds.node_sound_stone_defaults()
 })
 
-minetest.register_craft({
-	output = "mcl_compass:lodestone",
-	recipe = {
-		{"mcl_core:stonebrickcarved","mcl_core:stonebrickcarved","mcl_core:stonebrickcarved"},
-		{"mcl_core:stonebrickcarved", "mcl_nether:netherite_ingot", "mcl_core:stonebrickcarved"},
-		{"mcl_core:stonebrickcarved", "mcl_core:stonebrickcarved", "mcl_core:stonebrickcarved"}
-	}
-})
+-- Lodestones remain readable in existing worlds but cannot be crafted from
+-- Netherite now that its dimension-exclusive acquisition path is removed.
 
 --set recovery meta
 minetest.register_on_dieplayer(function(player)

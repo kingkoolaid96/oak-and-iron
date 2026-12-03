@@ -362,3 +362,79 @@ mcl_stairs.register_slab("gold_polished", "mcl_core:goldblock_polished",
 	S("Slab of Polished Gold Block"),
 	nil, nil, nil,
 	S("Double Slab of Polished Gold"))
+
+local removed_dimension_stair_families = {}
+local removed_dimension_stair_family_set = {}
+local removed_dimension_stair_items = {}
+function mcl_stairs.disable_legacy_dimension_stair_family(family)
+	if not removed_dimension_stair_family_set[family] then
+		removed_dimension_stair_family_set[family] = true
+		table.insert(removed_dimension_stair_families, family)
+	end
+
+	for _, name in ipairs({
+		"mcl_stairs:stair_" .. family,
+		"mcl_stairs:stair_" .. family .. "_inner",
+		"mcl_stairs:stair_" .. family .. "_outer",
+		"mcl_stairs:slab_" .. family,
+		"mcl_stairs:slab_" .. family .. "_top",
+		"mcl_stairs:slab_" .. family .. "_double",
+	}) do
+		removed_dimension_stair_items[name] = true
+		local def = minetest.registered_items[name]
+		if def then
+			local groups = table.copy(def.groups or {})
+			groups.not_in_creative_inventory = 1
+			minetest.override_item(name, {groups = groups, drop = ""})
+			minetest.clear_craft({output = name})
+		end
+	end
+
+	for input, outputs in pairs(mcl_stonecutter.registered_recipes) do
+		if removed_dimension_stair_items[input] then
+			mcl_stonecutter.registered_recipes[input] = nil
+		else
+			for output in pairs(outputs) do
+				if removed_dimension_stair_items[output] then
+					outputs[output] = nil
+				end
+			end
+		end
+	end
+end
+
+for _, family in ipairs({
+	"nether_brick", "red_nether_brick", "quartzblock", "quartz_smooth",
+	"end_bricks", "purpur_block",
+}) do
+	mcl_stairs.disable_legacy_dimension_stair_family(family)
+end
+
+if vl_unittests and vl_unittests.enabled then
+	vl_unittests.test("End and Nether stairs and slabs remain registered but unavailable", function()
+		for _, family in ipairs(removed_dimension_stair_families) do
+			for _, name in ipairs({
+				"mcl_stairs:stair_" .. family,
+				"mcl_stairs:stair_" .. family .. "_inner",
+				"mcl_stairs:stair_" .. family .. "_outer",
+				"mcl_stairs:slab_" .. family,
+				"mcl_stairs:slab_" .. family .. "_top",
+				"mcl_stairs:slab_" .. family .. "_double",
+			}) do
+				local def = minetest.registered_nodes[name]
+				vl_unittests.assert_equal(def ~= nil, true, name)
+				vl_unittests.assert_equal(def.groups.not_in_creative_inventory, 1, name)
+				vl_unittests.assert_equal(def.drop, "", name)
+				vl_unittests.assert_equal(minetest.get_all_craft_recipes(name), nil, name)
+			end
+		end
+		vl_unittests.assert_equal(minetest.get_all_craft_recipes("mcl_end:purpur_pillar"), nil)
+		vl_unittests.assert_equal(minetest.get_all_craft_recipes("mcl_nether:quartz_chiseled"), nil)
+		for input, outputs in pairs(mcl_stonecutter.registered_recipes) do
+			vl_unittests.assert_equal(removed_dimension_stair_items[input] == true, false, input)
+			for output in pairs(outputs) do
+				vl_unittests.assert_equal(removed_dimension_stair_items[output] == true, false, output)
+			end
+		end
+	end)
+end

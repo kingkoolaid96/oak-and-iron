@@ -59,10 +59,9 @@ minetest.register_craft({
 	},
 })
 
-minetest.register_craft({
-	output = "mcl_potions:dragon_breath 3",
-	recipe = {
-		{"","mcl_end:chorus_flower",""},
-		{"mcl_potions:glass_bottle","mcl_potions:glass_bottle","mcl_potions:glass_bottle"},
-	}
-})
+
+if vl_unittests and vl_unittests.enabled then
+	vl_unittests.test("removed End resources cannot craft dragon breath", function()
+		vl_unittests.assert_equal(minetest.get_all_craft_recipes("mcl_potions:dragon_breath"), nil)
+	end)
+end

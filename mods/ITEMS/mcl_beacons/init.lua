@@ -13,8 +13,8 @@ Valid strings:
 ]]--
 
 mcl_beacons = {
-	blocks ={"mcl_core:diamondblock","mcl_core:ironblock","mcl_core:goldblock","mcl_core:emeraldblock","mcl_nether:netheriteblock"},
-	fuel = {"mcl_core:diamond","mcl_core:emerald","mcl_core:iron_ingot","mcl_core:gold_ingot","mcl_nether:netherite_ingot"}
+	blocks ={"mcl_core:diamondblock","mcl_core:ironblock","mcl_core:goldblock","mcl_core:emeraldblock"},
+	fuel = {"mcl_core:diamond","mcl_core:emerald","mcl_core:iron_ingot","mcl_core:gold_ingot"}
 }
 local beacon_blocklist = mcl_beacons.blocks
 local beacon_fuellist = mcl_beacons.fuel
@@ -145,7 +145,7 @@ local formspec_string=
 	"item_image[2.2,7;1,1;mcl_core:emerald]"..
 	"item_image[3.4,7;1,1;mcl_core:iron_ingot]"..
 	"item_image[4.6,7;1,1;mcl_core:gold_ingot]"..
-	"item_image[5.8,7;1,1;mcl_nether:netherite_ingot]"..
+
 
 	mcl_formspec.get_itemslot_bg(7.2,7,1,1)..
 	"list[context;input;7.2,7;1,1;]"..
@@ -443,11 +443,17 @@ minetest.register_lbm({
 	end
 })
 
-minetest.register_craft({
-	output = "mcl_beacons:beacon",
-	recipe = {
-		{"mcl_core:glass", "mcl_core:glass", "mcl_core:glass"},
-		{"mcl_core:glass", "mcl_mobitems:nether_star", "mcl_core:glass"},
-		{"mcl_core:obsidian", "mcl_core:obsidian", "mcl_core:obsidian"}
-	}
-})
+-- Beacon nodes and effects remain registered for old saves. No new beacon can
+-- be crafted because its sole survival recipe consumes the Wither-only star.
+
+if vl_unittests and vl_unittests.enabled then
+	vl_unittests.test("beacon no longer has a Wither-star crafting recipe", function()
+		vl_unittests.assert_equal(minetest.get_all_craft_recipes("mcl_beacons:beacon"), nil)
+		for _, item in ipairs(mcl_beacons.blocks) do
+			vl_unittests.assert_equal(item == "mcl_nether:netheriteblock", false)
+		end
+		for _, item in ipairs(mcl_beacons.fuel) do
+			vl_unittests.assert_equal(item == "mcl_nether:netherite_ingot", false)
+		end
+	end)
+end

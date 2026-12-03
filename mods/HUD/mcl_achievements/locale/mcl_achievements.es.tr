@@ -21,8 +21,6 @@ Isn't It Iron Pick=¿No es hierrónico?
 Craft an iron pickaxe using sticks and iron.=Crea un pico de hierro usando palos y hierro.
 DIAMONDS!=¡Diamantes!
 Pick up a diamond from the floor.=Recoge un diamante del suelo.
-Playing with Fire=
-Pick up a flaming rod from the floor.=
 Cow Tipper=Consiguiendo cuero
 
 Pick up leather from the floor.@nHint: Cows and some other animals have a chance to drop leather, when killed.=Recoja el cuero del suelo. @nSugerencia: Las vacas y algunos otros animales tienen la oportunidad de soltar el cuero cuando mueren.
@@ -31,16 +29,8 @@ Getting Wood=Obtén madera
 
 Pick up a wooden item from the ground.@nHint: Punch a tree trunk until it pops out as an item.=Recoge un elemento de madera del suelo. @nSugerencia: Golpee el tronco de un árbol hasta que salga como un elemento.
 
-Who's Cutting Onions?=¿Quién esta cortando cebollas?
-Pick up a crying obsidian from the floor.=Recoge una obsidiana llorosa del suelo
-Hidden in the Depths=Oculto en las profundidades
-Pick up an Ancient Debris from the floor.=Recoge un Escombro Ancestral del suelo
-The Next Generation=La nueva generación
 
-Hold the Dragon Egg.@nHint: Pick up the egg from the ground and have it in your inventory.=Consigue el huevo de dragón.@nSugerencia: Recoge el huevo del suelo, y colócalo en tu inventario.
 
-Sky's the Limit=El cielo es el límite
-Find the elytra and prepare to fly above and beyond!=¿Encuentra los élitros y prepárate para volar al infinito y más allá!
 Acquire Hardware=Obteniendo un lingote
 
 Take an iron ingot from a furnace's output slot.@nHint: To smelt an iron ingot, put a fuel (like coal) and iron ore into a furnace.=Obtén un lingote de hierro de un horno. @nSugerencia: Para fundir un lingote de hierro, coloque un combustible (como carbón) y mineral de hierro en un horno.
@@ -57,35 +47,21 @@ Sniper Duel=Duelo de arqueros
 
 Hit a skeleton, wither skeleton or stray by bow and arrow from a distance of at least 20 meters.=Golpear un esqueleto, Wither o desviarle con arco y flecha desde una distancia de al menos 20 metros.
 
-We Need to Go Deeper=
-Use obsidian and a fire starter to construct a Nether portal.=Usa obsidiana y un iniciador de fuego para construir un portal abisal.
-The End?=¿El End?
-Or the beginning?@nHint: Enter an end portal.=¿O el principio?@nSugerencia: Entra al portal del End
-The Nether=El Nether
-Bring summer clothes.@nHint: Enter the Nether.=Tráete ropa de verano.@nSugerencia: Entra al Nether
 Postmortal=Post mortem
 Use a Totem of Undying to cheat death.=Usa un tótem de inmortalidad para engañar a la muerte
 Sweet Dreams=Dulces sueños
 Sleep in a bed to change your respawn point.=Duerme en una cama para cambiar tu punto de reaparición.
-Not Quite "Nine" Lives=No "siete" vidas exactamente
-Charge a Respawn Anchor to the maximum.=Carga un nexo de reaparición al máximo.
 What A Deal!=¡Qué buen trato!
 Successfully trade with a Villager.=Comercia con un aldeano.
 Tactical Fishing=Pesca táctica
 Catch a fish... without a fishing rod!=Atrapa a un pez... ¡sin una caña de pescar!
 The Cutest Predator=El depredador más lindo
 Catch an Axolotl with a bucket!=Atrapa a un ajolote en un cubo
-Withering Heights=Dr. Witherstein
-Summon the wither from the dead.=Invoca al wither desde los muertos.
-Free the End=Libera el End
-Kill the ender dragon. Good Luck!=Mata al Enderdragón. Buena suerte!
 Fishy Business=Un asuno escamoso
 Catch a fish.@nHint: Catch a fish, salmon, clownfish, or pufferfish.=Atrapa un pez.@nSugerencia: Atrapa un pez, salmón, pez payaso, o pez globo.
 Country Lode, Take Me Home=Magnetita llévame a casita
 Use a compass on a Lodestone.=Usa una brújula sobre una magnetita
-Serious Dedication=Dedicación seria
 
-Use a Netherite Ingot to upgrade a hoe, and then completely reevaluate your life choices.=Usa un lingote de netherita para mejorar una azada, y luego revalúa lo que estás haciendo con tu vida.
 
 Local Brewery=Destilería local
 Brew a Potion.@nHint: Take a potion or glass bottle out of the brewing stand.=Prepara una poción.@nSugerencia: Saca una poción o botella de vidrio de la destiladora
@@ -95,8 +71,6 @@ Bring Home the Beacon=Hágase la luz
 Use a beacon.=Usa un faro.
 Beaconator=Faroneitor
 Use a fully powered beacon.=Utiliza un faro a máxima potencia.
-The End... Again...=El fin... de nuevo...
-Respawn the Ender Dragon.=Vuelve a invocar al Enderdragón.
 Bee Our Guest=Abelante, esta es tu casa
 
 Use a campfire to collect a bottle of honey from a beehive without aggrivating the bees inside.=Usa una fogata y una botella para obtener miel de una colmena sin enojar a las abejas.
@@ -131,8 +105,6 @@ Hot Stuff=¡La cosa está que arde!
 Put lava in a bucket.=Pon lava en un cubo.
 Ice Bucket Challenge=Mente fría
 Obtain an obsidian block.=Consigue un bloque de obsidiana.
-Fireball Redirection Service=
-Defeat a ghast with his own weapon.=
 Hero of the Village=Héroe de la aldea
 Successfully defend a village from a raid=Defiende una aldea de una invasión
 Voluntary Exile=Exilio voluntario

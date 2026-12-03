@@ -18,6 +18,59 @@ local checks = 128 * 128
 -- points checked, so the suitable biomes must be active at this y.
 local start_pos = minetest.setting_get_pos("static_spawnpoint") or {x = 0, y = 8, z = 0}
 
+if vl_unittests and vl_unittests.enabled then
+	vl_unittests.test("saved respawn-anchor spawn points are disabled", function()
+		for _, name in ipairs({
+			"mcl_beds:respawn_anchor",
+			"mcl_beds:respawn_anchor_charged_1",
+			"mcl_beds:respawn_anchor_charged_4",
+		}) do
+			vl_unittests.assert_equal(mcl_spawn.is_disabled_respawn_anchor(name), true, name)
+		end
+		vl_unittests.assert_equal(mcl_spawn.is_disabled_respawn_anchor("mcl_beds:bed_bottom"), false)
+	end)
+	vl_unittests.test("saved spawn points in removed dimensions use a safe fallback", function()
+		local old_dimension_spawn = {x = 0, y = mcl_vars.mg_overworld_min - 128, z = 0}
+		local shallow_void_spawn = {x = 0, y = mcl_vars.mg_overworld_min - 1, z = 0}
+		local overworld_spawn = {x = 0, y = mcl_vars.mg_overworld_min + 8, z = 0}
+		local safe = mcl_spawn.get_safe_void_spawn_pos(shallow_void_spawn, overworld_spawn)
+		vl_unittests.assert_equal(safe.x, overworld_spawn.x)
+		vl_unittests.assert_equal(safe.y, overworld_spawn.y)
+		vl_unittests.assert_equal(safe.z, overworld_spawn.z)
+
+		safe = mcl_spawn.get_safe_void_spawn_pos(old_dimension_spawn, old_dimension_spawn)
+		vl_unittests.assert_equal(safe.x, 0)
+		vl_unittests.assert_equal(safe.y, 0)
+		vl_unittests.assert_equal(safe.z, 0)
+	end)
+	vl_unittests.test("legacy command spawn in removed dimension is migrated on respawn", function()
+		local old_spawn = {x = 0, y = mcl_vars.mg_overworld_min - 128, z = 0}
+		local world_spawn = {x = 12, y = mcl_vars.mg_overworld_min + 8, z = 12}
+		local values = {
+			["mcl_spawn:spawnpoint"] = core.pos_to_string(old_spawn) .. ";false",
+		}
+		local meta = {
+			get_string = function(_, key) return values[key] or "" end,
+			set_string = function(_, key, value) values[key] = value end,
+		}
+		local player = {
+			is_player = function() return true end,
+			get_meta = function() return meta end,
+			get_player_name = function() return "migration-test" end,
+		}
+		local original_world_spawn = mcl_spawn.get_world_spawn_pos
+		mcl_spawn.get_world_spawn_pos = function() return world_spawn end
+		local ok, spawn, is_player_spawn = pcall(mcl_spawn.get_player_spawn_pos, player)
+		mcl_spawn.get_world_spawn_pos = original_world_spawn
+		vl_unittests.assert_equal(ok, true)
+		vl_unittests.assert_equal(spawn.x, world_spawn.x)
+		vl_unittests.assert_equal(spawn.y, world_spawn.y)
+		vl_unittests.assert_equal(spawn.z, world_spawn.z)
+		vl_unittests.assert_equal(is_player_spawn, false)
+		vl_unittests.assert_equal(values["mcl_spawn:spawnpoint"], "")
+	end)
+end
+
 -- Bed spawning offsets
 local node_search_list =
 	{
@@ -262,34 +315,58 @@ function mcl_spawn.set_spawn_pos(player, pos, message)
 	return mcl_spawn.set_player_spawn_pos(player, pos, true, message)
 end
 
+-- Respawn anchors are compatibility-only; old saved spawn references to them
+-- must be discarded rather than continuing to use the removed mechanic.
+function mcl_spawn.is_disabled_respawn_anchor(name)
+	return name == "mcl_beds:respawn_anchor"
+		or name:match("^mcl_beds:respawn_anchor_charged_[1-4]$") ~= nil
+end
+
+-- Keep persisted player/world spawns out of removed dimension layers.
+function mcl_spawn.get_safe_void_spawn_pos(player_spawn, world_spawn)
+	local function is_void(pos)
+		if not pos then
+			return false
+		end
+		local in_void = mcl_worlds.is_in_void(pos)
+		return in_void
+	end
+
+	local spawn = player_spawn
+	if not spawn or is_void(spawn) then
+		spawn = world_spawn
+	end
+	if not spawn or is_void(spawn) then
+		spawn = {x = 0, y = 0, z = 0}
+	end
+	return spawn
+end
+
 -- Returns a spawn position of player (for spawning).
 -- The second return value is true if returned spawn point is player-chosen,
 -- false otherwise.
 function mcl_spawn.get_player_spawn_pos(player)
 	local pos, on_bed = mcl_spawn.get_player_spawnpoint(player)
+	local world_spawn = mcl_spawn.get_safe_void_spawn_pos(nil, mcl_spawn.get_world_spawn_pos())
+	if pos and mcl_worlds.is_in_void(pos) then
+		-- Old saved points in removed dimensions cannot remain active.
+		mcl_spawn.set_player_spawn_pos(player, nil, false, false)
+		return world_spawn, false
+	end
 	if pos and on_bed then
 		-- Check if bed is still there
 		local node_bed = get_far_node(pos)
+		if mcl_spawn.is_disabled_respawn_anchor(node_bed.name) then
+			mcl_spawn.set_player_spawn_pos(player, nil, false, false)
+			return world_spawn, false
+		end
 		local bgroup = core.get_item_group(node_bed.name, "bed")
 		if bgroup ~= 1 and bgroup ~= 2 then
 			-- Bed is destroyed:
-			local checknode = core.get_node(pos)
-			if (string.match(checknode.name, "mcl_beds:respawn_anchor_charged_")) then
-				local charge_level = tonumber(string.sub(checknode.name, -1))
-				if not charge_level and return_spawn then
-					core.log("warning","could not get level of players respawn anchor, sending him back to spawn!")
-					mcl_spawn.set_player_spawn_pos(player, nil, false, false)
-					core.chat_send_player(player:get_player_name(), S("Couldn't get level of your respawn anchor!"))
-					return mcl_spawn.get_world_spawn_pos(), false
-				elseif charge_level ~= 1 then
-					core.set_node(pos, {name="mcl_beds:respawn_anchor_charged_".. charge_level-1})
-				else
-					core.set_node(pos, {name="mcl_beds:respawn_anchor"})
-				end
-			elseif return_spawn then
+			if return_spawn then
 				mcl_spawn.set_player_spawn_pos(player, nil, false, false)
 				core.chat_send_player(player:get_player_name(), S("Your spawn bed was missing or blocked, and you had no charged respawn anchor!"))
-				return mcl_spawn.get_world_spawn_pos(), false
+				return world_spawn, false
 			end
 		end
 
@@ -316,7 +393,7 @@ function mcl_spawn.get_player_spawn_pos(player)
 		-- The spawn point is set via command, ignore obstructions
 		return pos, true
 	end
-	return mcl_spawn.get_world_spawn_pos(), false
+	return world_spawn, false
 end
 
 function mcl_spawn.spawn(player)
@@ -340,7 +417,7 @@ core.register_privilege("setspawn", {
 })
 
 core.register_chatcommand("spawnpoint", {
-	description = S("Sets the spawn point for a player, works in all dimensions."),
+	description = S("Sets the spawn point for a player."),
 	params = S("[<player>] [<x> <y> <z>]"),
 	privs = {setspawn = true},
 	func = function(name, param)
@@ -389,14 +466,6 @@ core.register_chatcommand("spawnpoint", {
 
 		if mcl_worlds.is_in_void(pos) then
 			return false, S("Invalid respawn position")
-		end
-
-		-- Warn command executor if the respawn point is set in the end
-		if mcl_worlds.pos_to_dimension(pos) == "end" then
-			local oldpos = mcl_spawn.get_player_spawnpoint(target)
-			if not (oldpos and mcl_worlds.pos_to_dimension(oldpos) == "end") then
-				core.chat_send_player(name, S("Warning: The respawn point of @1 is set in the end. Use /clearspawn command to get out if the player is stuck.", target_name))
-			end
 		end
 
 		mcl_spawn.set_player_spawn_pos(target, pos, false, true)

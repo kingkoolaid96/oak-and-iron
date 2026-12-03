@@ -97,6 +97,9 @@ function mcl_farming:register_hoe(material, def)
 	assert(def.dig_group, "Hoe definition requires dig_group to be set")
 
 	local groups = { tool = 1, hoe = 1, enchantability = def.enchantability }
+	if def.not_in_creative_inventory then
+		groups.not_in_creative_inventory = 1
+	end
 	if def.gives_fireproof then
 		groups.fire_immune = 1
 	end
@@ -209,8 +212,7 @@ local crafts = {
 		repair_material = "mcl_core:diamond",
 		dig_group = { speed = 8, level = 5, uses = 1562 },
 		damage_groups = { fleshy = 3 },
-		upgradable = true,
-		upgrade_item = "mcl_farming:hoe_netherite",
+
 		full_punch_interval = 0.25
 	},
 	netherite = {
@@ -219,8 +221,8 @@ local crafts = {
 		place_uses = 2031,
 		punch_uses = 2031,
 		enchantability = 15,
-		crafting_material = "mcl_nether:netherite_ingot",
-		repair_material = "mcl_nether:netherite_ingot",
+		repair_material = "group:disabled_netherite_repair",
+		not_in_creative_inventory = true,
 		craftable = false,
 		dig_group = { speed = 8, level = 5, uses = 2031 },
 		damage_groups = { fleshy = 4 },
@@ -235,3 +237,14 @@ mcl_farming:register_hoe("iron", crafts.iron)
 mcl_farming:register_hoe("gold", crafts.gold)
 mcl_farming:register_hoe("diamond", crafts.diamond)
 mcl_farming:register_hoe("netherite", crafts.netherite)
+
+if vl_unittests and vl_unittests.enabled then
+	vl_unittests.test("Netherite hoe is compatibility-only", function()
+		local name = "mcl_farming:hoe_netherite"
+		local def = core.registered_items[name]
+		vl_unittests.assert_equal(def ~= nil, true)
+		vl_unittests.assert_equal(def.groups.not_in_creative_inventory, 1)
+		vl_unittests.assert_equal(def._repair_material, "group:disabled_netherite_repair")
+		vl_unittests.assert_equal(core.get_all_craft_recipes(name), nil)
+	end)
+end

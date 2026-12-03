@@ -49,22 +49,10 @@ Dragon Egg=Ovo do Dragão
 A dragon egg is a decorative item which can be placed.=Um ovo do dragão é um item decorativo que pode ser colocado.
 ##[ eye_of_ender.lua ]##
 Eye of Ender=Olho do Fim
-Guides the way to the mysterious End dimension=Guia o caminho para a misteriosa dimenção do Fim
 
-This item is used to locate End portal shrines in the Overworld and to activate End portals.=Este item é usado para localizar os santuários do Portal do Fim no Mundo Superior (mundo inicial) e para ativar os portais do Fim.
 
-NOTE: The End dimension is currently incomplete and might change in future versions.=NOTA: A dimenção do Fim está atualmente incompleta e pode ser alterada em versões futuras.
 
-Use the attack key to release the eye of ender. It will rise and fly in the horizontal direction of the closest end portal shrine. If you're very close, the eye of ender will take the direct path to the End portal shrine instead. After a few seconds, it stops. It may drop as an item, but there's a 20% chance it shatters.=Use a tecla de ataque para liberar o Olho do Fim. Ele subirá e voará na direção horizontal do santuário do Portal do Fim mais próximo. Se você estiver muito próximo, o Olho do Fim seguirá o caminho direto para o santuário do Portal do Fim. Depois de alguns segundos, ele para. Pode cair como um item, mas há 20% de chance de quebrar.
 
-To activate an End portal, eyes of ender need to be placed into each block of an intact End portal frame.=Para ativar um Portal do Fim, olhos do fim precisam ser colocados em cada quadrado vazio de um bloco do Portal do Fim.
 
 ##[ end_crystal.lua ]##
 End Crystal=Cristal do Fim
-Ignited by a punch or a hit with an arrow=Ignicionado por um soco ou atingido por uma flecha
-Explosion radius: @1=Raio de Explosão: @1
-
-End Crystals are explosive devices. They can be placed on Obsidian or Bedrock. Ignite them by a punch or a hit with an arrow. End Crystals can also be used the spawn the Ender Dragon by placing one at each side of the End Exit Portal.=Cristais do Fim são dispositivos explosivos. Eles podem ser colocados na obsidiana ou na rocha. Acenda eles por um soco ou atinjindo com uma flecha. Os cristais do fim também podem ser usados para o resurgimento do Dragão Final, colocando um em cada lado do portal de saída do Fim.
-
-Place the End Crystal on Obsidian or Bedrock, then punch it or hit it with an arrow to cause an huge and probably deadly explosion. To Spawn the Ender Dragon, place one at each side of the End Exit Portal.=Ponha o Cristal do Fim na obsidiana ou na rocha, depois dê um soco ou atinja com uma flecha para causar uma explosão enorme e provavelmente mortal. Para gerar o Dragão Final, coloque um em cada lado do portal de saída do Fim.
-

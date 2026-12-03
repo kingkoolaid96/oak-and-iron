@@ -179,26 +179,10 @@ mcl_info.register_debug_field("Coords", {
 mcl_info.register_debug_field("Location", {
 	level = 1,
 	func = function(pl, pos)
-		local report_y = 0
-		-- overworld
-		if (pos.y >= mcl_vars.mg_overworld_min) and (pos.y <= mcl_vars.mg_overworld_max) then
+		if mcl_worlds.pos_to_dimension(pos) == "overworld" then
 			return format("Overworld: x:%.1f y:%.1f z:%.1f", pos.x, pos.y, pos.z)
 		end
 
-		-- nether
-		if (pos.y >= mcl_vars.mg_nether_min) and (pos.y <= mcl_vars.mg_nether_max) then
-			report_y = pos.y - mcl_vars.mg_nether_min
-			return format("Nether: x:%.1f y:%.1f z:%.1f", pos.x, report_y, pos.z)
-		end
-
-		-- end
-		if (pos.y >= mcl_vars.mg_end_min) and (pos.y <= mcl_vars.mg_end_max) then
-			report_y = pos.y - mcl_vars.mg_end_min
-			return format("End: x:%.1f y:%.1f z:%.1f", pos.x, report_y, pos.z)
-		end
-
-		-- outside of scoped bounds.
 		return format("Void: x:%.1f y:%.1f z:%.1f", pos.x, pos.y, pos.z)
-
 	end
 })

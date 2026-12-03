@@ -49,22 +49,10 @@ Dragon Egg=Drakeegg
 A dragon egg is a decorative item which can be placed.=Eit drakeegg er ein dekorativ gjenstand som kan plasserast.
 ##[ eye_of_ender.lua ]##
 Eye of Ender=Enderauga
-Guides the way to the mysterious End dimension=Synar veg til den mystiske Endedimensjonen
 
-This item is used to locate End portal shrines in the Overworld and to activate End portals.=Denne gjenstanden nyttast til å finne heilagdomar med endeportalar i oververda, og til å aktivere endeportalar.
 
-NOTE: The End dimension is currently incomplete and might change in future versions.=MERK: Endedimensjonen er for augeblikket ufullstendig og kan endrast i framtidige versjonar.
 
-Use the attack key to release the eye of ender. It will rise and fly in the horizontal direction of the closest end portal shrine. If you're very close, the eye of ender will take the direct path to the End portal shrine instead. After a few seconds, it stops. It may drop as an item, but there's a 20% chance it shatters.=Bruk angrepstasten for å frigjere enderauget. Det vil stige og flyga i horisontal retning mot den næraste heilagdomen. Dersom du er veldig nær, vil enderauget ta den direkte vegen til endeportal-heilagdomen i staden. Etter nokre sekund stoppar det. Det kan falle som ein gjenstand, men det er 20 % sjanse for at det knusast.
 
-To activate an End portal, eyes of ender need to be placed into each block of an intact End portal frame.=For å aktivera ein endeportal, må endeaugo plasserast i kvar blokk av ei intakt endeportalramme.
 
 ##[ end_crystal.lua ]##
 End Crystal=Endekrystall
-Ignited by a punch or a hit with an arrow=Kveikjast ved direkte slag eller treff med ei pil
-Explosion radius: @1=Eksplosjonsradius: @1
-
-End Crystals are explosive devices. They can be placed on Obsidian or Bedrock. Ignite them by a punch or a hit with an arrow. End Crystals can also be used the spawn the Ender Dragon by placing one at each side of the End Exit Portal.=Endekrystallar er eksplosive einingar. Dei kan plasserast på obsidian eller berggrunn. Kveikja dei med eit slag eller eit treff med ei pil. Endekrystallar kan òg nyttast for å mane fram Endedraken ved å plassere ein på kvar side av utgangsportalen til Enden.
-
-Place the End Crystal on Obsidian or Bedrock, then punch it or hit it with an arrow to cause an huge and probably deadly explosion. To Spawn the Ender Dragon, place one at each side of the End Exit Portal.=Plasser endekrystallen på obsidian eller berggrunn, og slå eller skyt han med ei pil for å valda ein enorm og truleg dødeleg eksplosjon. For å mana Endedraken, plasser éin på kvar side av utgangsportalen til Enden.
-

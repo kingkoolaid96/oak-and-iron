@@ -10,7 +10,6 @@ local DEBUG = false
 local modname = core.get_current_modname()
 local modpath = core.get_modpath(modname)
 local S = core.get_translator(modname)
-local has_mcl_portals = core.get_modpath("mcl_portals")
 local gamerule_doFireTick = true
 vl_tuning.setting("gamerule:doFireTick", "bool", {
 	description = S("Whether fire should spread and naturally extinguish"), default = true,
@@ -199,13 +198,8 @@ core.register_node("mcl_fire:fire", {
 		local bpos = {x=pos.x, y=pos.y-1, z=pos.z}
 		local under = get_node(bpos).name
 
-		local dim = mcl_worlds.pos_to_dimension(bpos)
-		if under == "mcl_nether:magma" or under == "mcl_nether:netherrack" or (under == "mcl_core:bedrock" and dim == "end") then
+		if under == "mcl_nether:magma" or under == "mcl_nether:netherrack" then
 			swap_node(pos, {name = "mcl_fire:eternal_fire"})
-		end
-
-		if has_mcl_portals then
-			mcl_portals.light_nether_portal(pos)
 		end
 
 		mcl_particles.spawn_smoke(pos, "fire", smoke_pdef)
@@ -248,11 +242,8 @@ core.register_node("mcl_fire:eternal_fire", {
 	on_punch = function(pos)
 		core.sound_play("fire_extinguish_flame", {pos = pos, gain = 0.15, max_hear_distance = 16}, true)
 	end,
-	-- Start burning timer and light Nether portal (if possible)
+	-- Start burning timer
 	on_construct = function(pos)
-		if has_mcl_portals then --Calling directly core.get_modpath consumes 4x more compute time
-			mcl_portals.light_nether_portal(pos)
-		end
 		mcl_particles.spawn_smoke(pos, "fire", smoke_pdef)
 	end,
 	on_destruct = function(pos)

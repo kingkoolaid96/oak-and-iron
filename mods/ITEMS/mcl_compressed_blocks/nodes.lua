@@ -113,7 +113,7 @@ minetest.register_node("mcl_compressed_blocks:octuple_compressed_cobblestone", {
 		max_items = 2,
 		items = {
 			{items = {"mcl_core:diamond 9"}},
-			{items = {"mcl_nether:netherite_scrap 18"}},
+
 		},
 	},
 

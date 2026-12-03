@@ -52,13 +52,7 @@ mcl_mobs.register_mob("mobs_mc:elemental_fire", {
 	damage = 6,
 	reach = 2,
 	pathfinding = 1,
-	drops = {
-		{name = "mcl_mobitems:flaming_rod",
-		chance = 1,
-		min = 0,
-		max = 1,
-		looting = "common",},
-	},
+	drops = {},
 	animation = {
 		stand_speed = 25,
 		stand_start = 0,
@@ -159,19 +153,8 @@ mcl_mobs.register_mob("mobs_mc:elemental_fire", {
 mcl_mobs.register_conversion("mobs_mc:blaze", "mobs_mc:elemental_fire")
 core.register_alias("mobs_mc:blaze", "mobs_mc:elemental_fire")
 
-mcl_mobs:spawn_setup({
-	name = "mobs_mc:elemental_fire",
-	dimension = "nether",
-	type_of_spawning = "ground",
-	biomes = {"Nether"},
-	min_light = 0,
-	max_light = minetest.LIGHT_MAX + 1,
-	chance = 1000,
-	interval = 30,
-	aoc = 3,
-	min_height = mcl_vars.mg_nether_min,
-	max_height = mcl_vars.mg_nether_max
-})
+-- Keep the legacy entity registration for compatibility, but do not add a
+-- natural spawn setup or spawn egg for this Nether-exclusive mob.
 
 -- Elemental's fireball
 mcl_mobs.register_arrow("mobs_mc:small_fireball", {
@@ -224,5 +207,3 @@ mcl_mobs.register_arrow("mobs_mc:small_fireball", {
 })
 
 mcl_mobs:non_spawn_specific("mobs_mc:elemental_fire", "overworld", 0, 11)
--- spawn eggs.
-mcl_mobs.register_egg("mobs_mc:elemental_fire", S("Fire Elemental"), "#f6b201", "#fff87e", 0)

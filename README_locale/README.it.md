@@ -124,8 +124,6 @@ Le seguenti funzionalità principali sono disponibili:
 * La maggior parte dei blocchi dell'overworld
 * Acqua e lava
 * Meteo
-* 28 biomi + 5 biomi del Nether
-* Il Nether, un ardente sotterraneo in un'altra dimensione
 * Circuiti di Redstone (parziale)
 * Carrelli da miniera (parziale)
 * Effetti di stato (parziale)
@@ -152,7 +150,6 @@ Le seguenti funzionalità principali sono disponibili:
 * Libri scrivibili
 * Comandi
 * Villaggi
-* The End
 * E tanto altro!
 
 Le seguenti funzionalità sono incomplete:
@@ -171,12 +168,8 @@ Funzionalità bonus (non incluse in Minecraft):
 * Nuovi blocchi e oggetti:
     * Strumento informativo, ti mostra l'aiuto per ciò che colpisci
     * Più lastre e scale
-    * Cancello di Mattoni del Nether
-    * Staccionata di Mattoni Rossi del Nether
-    * Cancello di Mattoni Rossi del Nether
 * Strutture di rimpiazzo - queste piccole varianti dell strutture di Minecraft servono come rimpiazzo finchè faremo funzionare strutture più grandi:
     * Cabina dei boschi (Ville)
-    * Avamposto del Nether (Fortezza)
 
 Technical differences from Minecraft:
 Differenze tecniche da Minecraft:

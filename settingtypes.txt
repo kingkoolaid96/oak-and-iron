@@ -29,9 +29,6 @@ mcl_weather_thunder_particles (Thunderstorm rain particles) int 900 0
 # Amount of snow particles. You can reduce this to get better FPS (default: 100)
 mcl_weather_snow_particles (Snow particles) int 100 0
 
-# Amount of nether dust particles. You can reduce this to get better FPS (default: 150)
-mcl_weather_dust_particles (Nether dust particles) int 150 0
-
 # If enabled, breaking blocks will cause them to drop as item.
 # Note that blocks never have drops when in Creative Mode.
 mcl_doTileDrops (Blocks have drops) bool true
@@ -209,24 +206,6 @@ mcl_mob_cap_axolotl (Mob cap axolotl) int 5 0 1024
 #Maximum amount of ambient mobs that will spawn near a player (default:15)
 mcl_mob_cap_ambient (Mob cap ambient mobs) int 15 0 1024
 
-#Maximum amount of wither bosses on the loaded mapchunks in the overworld that allows spawning withers in the overworld (default:3)
-wither_cap_overworld (Wither cap overworld) int 3 0 2048
-
-#Maximum amount of wither bosses on the loaded mapchunks in the nether that allows spawning withers in the nether (default:10)
-wither_cap_nether (Wither cap nether) int 10 0 2048
-
-#Maximum amount of wither bosses on the loaded mapchunks in the end that allows spawning withers in the end (default:5)
-wither_cap_end (Wither cap end) int 5 0 2048
-
-#Should wither follow the player who spawned him around
-wither_follow_spawner (Wither following his spawner) bool false
-
-#Should wither strafe while in combat
-wither_strafes (Wither strafes) bool true
-
-#Wither anti-troll measures (escaping when stuck in a block, despawning when spawner goes offline, teleporting after the spawner). When this is OFF, wither_follow_spawner has no effect.
-wither_anti_troll_measures (Wither anti-troll measures) bool false
-
 #Display mob icons in inventory instead of mc-like spawn eggs
 mcl_old_spawn_icons (Old spawn icons instead of eggs) bool false
 
@@ -244,8 +223,6 @@ mcl_mobs_modern_lighting (Use MC 1.18+ light rules for spawning) bool true
 # These only take effect if mcl_mobs_modern_lighting is enabled
 # Light levels greater than these block mobs spawning
 # See https://minecraft.fandom.com/wiki/Light#Internal_light_level
-mcl_mobs_nether_threshold (Artificial light threshold to stop spawns in the Nether) int 11 0 14
-mcl_mobs_end_threshold (Artificial light threshold to stop spawns in the End) int 0 0 14
 mcl_mobs_overworld_threshold (Artificial light threshold to stop monster spawns in the Overworld) int 0 0 14
 mcl_mobs_overworld_sky_threshold (Skylight threshold to stop monster spawns in the Overworld) int 7 0 14
 mcl_mobs_overworld_passive_threshold  (Combined light threshold to stop animal and npc spawns in the Overworld) int 7 0 14
@@ -352,8 +329,6 @@ fix_doubleplants (Mcimport double plant fixes) bool true
 # Allow players to create Minecraft-like maps.
 enable_real_maps (Enable Real Maps) bool true
 
-# Make maps in the Nether show not only the bedrock.
-vl_maps_allow_nether (Make maps in the Nether useful) bool true
 
 # Allow maps to overlap 50% per level
 vl_maps_allow_overlap (Allow overlapping maps by 50%) bool true

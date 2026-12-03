@@ -137,7 +137,8 @@ minetest.register_node("mcl_end:chorus_flower", {
 	node_box = chorus_flower_box,
 	selection_box = { type = "regular" },
 	sounds = mcl_sounds.node_sound_wood_defaults(),
-	groups = {handy=1,axey=1, deco_block = 1, dig_by_piston = 1, destroy_by_lava_flow = 1,chorus_plant = 1},
+	groups = {handy=1,axey=1, deco_block = 1, dig_by_piston = 1, destroy_by_lava_flow = 1,chorus_plant = 1, not_in_creative_inventory=1},
+	drop = "",
 
 	node_placement_prediction = "",
 	on_place = function(itemstack, placer, pointed_thing)
@@ -226,7 +227,7 @@ minetest.register_node("mcl_end:chorus_flower_dead", {
 	node_box = chorus_flower_box,
 	selection_box = { type = "regular" },
 	sounds = mcl_sounds.node_sound_wood_defaults(),
-	drop = "mcl_end:chorus_flower",
+	drop = "",
 	groups = {handy=1,axey=1, deco_block = 1, dig_by_piston = 1, destroy_by_lava_flow = 1,chorus_plant = 1, not_in_creative_inventory=1},
 	after_dig_node = mcl_end.check_detach_chorus_plant,
 	on_blast = mcl_end.check_blast_chorus_plant,
@@ -262,12 +263,8 @@ minetest.register_node("mcl_end:chorus_plant", {
 	connect_sides = { "top", "bottom", "front", "back", "left", "right" },
 	connects_to = {"group:chorus_plant", "mcl_end:end_stone"},
 	sounds = mcl_sounds.node_sound_wood_defaults(),
-	drop = {
-		items = {
-			{ items = { "mcl_end:chorus_fruit"}, rarity = 2 },
-		}
-	},
-	groups = {handy=1,axey=1, deco_block = 1, dig_by_piston = 1, destroy_by_lava_flow = 1, chorus_plant = 1 },
+	drop = "",
+	groups = {handy=1,axey=1, deco_block = 1, dig_by_piston = 1, destroy_by_lava_flow = 1, chorus_plant = 1, not_in_creative_inventory=1 },
 
 	node_placement_prediction = "",
 	on_place = function(itemstack, placer, pointed_thing)
@@ -454,18 +451,8 @@ function mcl_end.grow_chorus_plant_step(pos, node, pr)
 	return new_flower_buds
 end
 
---- ABM ---
-local seed = minetest.get_mapgen_setting("seed")
-local pr = PseudoRandom(seed)
-minetest.register_abm({
-	label = "Chorus plant growth",
-	nodenames = { "mcl_end:chorus_flower" },
-	interval = 35.0,
-	chance = 4.0,
-	action = function(pos, node, active_object_count, active_object_count_wider)
-		mcl_end.grow_chorus_plant_step(pos, node, pr)
-	end,
-})
+-- Chorus plants remain registered for old-world map readability, but are no
+-- longer growable or harvestable in the End-disabled game.
 
 --- Chorus fruit ---
 
@@ -566,13 +553,11 @@ end
 
 minetest.register_craftitem("mcl_end:chorus_fruit", {
 	description = S("Chorus Fruit"),
-	_tt_help = S("Randomly teleports you when eaten"),
-	_doc_items_longdesc = S("A chorus fruit is an edible fruit from the chorus plant which is home to the End. Eating it teleports you to the top of a random solid block nearby, provided you won't end up inside a liquid, solid or harmful blocks. Teleportation might fail if there are very few or no places to teleport to."),
+	_tt_help = S("Legacy item retained for existing worlds; it can no longer be eaten."),
+	_doc_items_longdesc = S("Chorus fruit is retained for compatibility with existing worlds. It can no longer be eaten or teleport the player."),
 	wield_image = "mcl_end_chorus_fruit.png",
 	inventory_image = "mcl_end_chorus_fruit.png",
-	on_place = eat_chorus_fruit,
-	on_secondary_use = eat_chorus_fruit,
-	groups = { food = 2, transport = 1, eatable = 4, can_eat_when_full = 1 },
+	groups = { not_in_creative_inventory = 1 },
 	_mcl_saturation = 2.4,
 	stack_max = 64,
 	touch_interaction = "short_dig_long_place"
@@ -583,15 +568,10 @@ minetest.register_craftitem("mcl_end:chorus_fruit_popped", {
 	_doc_items_longdesc = doc.sub.items.temp.craftitem,
 	wield_image = "mcl_end_chorus_fruit_popped.png",
 	inventory_image = "mcl_end_chorus_fruit_popped.png",
-	groups = { craftitem = 1 },
+	groups = { craftitem = 1, not_in_creative_inventory = 1 },
 	stack_max = 64,
 })
 
---- Crafting ---
-minetest.register_craft({
-	type = "cooking",
-	output = "mcl_end:chorus_fruit_popped",
-	recipe = "mcl_end:chorus_fruit",
-	cooktime = 10,
-})
+-- Popped chorus fruit remains registered only for old inventory/map compatibility;
+-- its cooking recipe is disabled with chorus fruit acquisition.
 

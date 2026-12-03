@@ -308,6 +308,17 @@ mcl_fences.register_fence(
 	{"group:fence_nether_brick"},
 	mcl_sounds.node_sound_stone_defaults())
 
+if vl_unittests and vl_unittests.enabled then
+	vl_unittests.test("Nether brick fences remain registered but unavailable", function()
+		local name = "mcl_fences:nether_brick_fence"
+		local def = minetest.registered_nodes[name]
+		vl_unittests.assert_equal(def ~= nil, true, name)
+		vl_unittests.assert_equal(def.groups.not_in_creative_inventory, 1, name)
+		vl_unittests.assert_equal(def.drop, "", name)
+		vl_unittests.assert_equal(minetest.get_all_craft_recipes(name), nil, name)
+	end)
+end
+
 minetest.register_craft({
 	output = "mcl_fences:nether_brick_fence 6",
 	recipe = {
@@ -315,6 +326,18 @@ minetest.register_craft({
 		{"mcl_nether:nether_brick", "mcl_nether:netherbrick", "mcl_nether:nether_brick"},
 	}
 })
+
+-- Keep the legacy fence ID available to load existing worlds, but prevent new
+-- acquisition, drops, or creative access.
+local nether_fence_name = "mcl_fences:nether_brick_fence"
+local nether_fence_def = minetest.registered_nodes[nether_fence_name]
+local nether_fence_groups = table.copy(nether_fence_def.groups or {})
+nether_fence_groups.not_in_creative_inventory = 1
+minetest.override_item(nether_fence_name, {
+	groups = nether_fence_groups,
+	drop = "",
+})
+minetest.clear_craft({output = nether_fence_name})
 
 minetest.register_craft({
 	type = "fuel",

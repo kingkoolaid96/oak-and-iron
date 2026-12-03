@@ -104,8 +104,6 @@ Os seguintes recursos principais estão disponíveis:
 * A maioria dos blocos do mundo normal
 * Água e lava
 * Clima
-* 28 biomas + 5 biomas do Nether
-* O Nether, um mundo subterrâneo ardente em outra dimensão
 * Circuitos de redstone (parcial)
 * Carrinhos de mina (parcial)
 * Efeitos de status (parcial)
@@ -151,12 +149,8 @@ Recursos bônus (não incluídos no Minecraft):
 * Novos blocos e itens:
 	* Ferramenta de Informações, mostra informações sobre o que você encontra
 	* Mais lajes e escadas
-	* Portão de Tijolos do Nether
-	* Cerca de Tijolos do Nether Vermelhos
-	* Portão de Tijolos do Nether Vermelhos
 * Estruturas de Substituição - Essas pequenas variações de estruturas do Minecraft servem como substitutas até que tenhamos estruturas maiores funcionando:
 	* Cabana na Floresta (Vila)
-	* Posto Avançado do Nether (Fortaleza)
 
 Diferenças técnicas em relação ao Minecraft:
 * Limite de altura de aproximadamente 31.000 blocos (muito maior que no Minecraft)

@@ -49,22 +49,10 @@ Dragon Egg=Zmajevo jajce
 A dragon egg is a decorative item which can be placed.=Zmajevo jajce je okrasni predmet, ki ga je mogoče postaviti.
 ##[ eye_of_ender.lua ]##
 Eye of Ender=Endersko oko
-Guides the way to the mysterious End dimension=Kaže pot do skrivnostne dimenzije End
 
-This item is used to locate End portal shrines in the Overworld and to activate End portals.=Ta predmet se uporablja za iskanje svetišč z enderskim portalom na Površju in za aktiviranje enderskih portalov.
 
-NOTE: The End dimension is currently incomplete and might change in future versions.=OPOMBA: Dimenzija End je trenutno nepopolna in se lahko v prihodnjih različicah spremeni.
 
-Use the attack key to release the eye of ender. It will rise and fly in the horizontal direction of the closest end portal shrine. If you're very close, the eye of ender will take the direct path to the End portal shrine instead. After a few seconds, it stops. It may drop as an item, but there's a 20% chance it shatters.=Uporabite tipko za napad, da izpustite endersko oko. Dvignilo se bo in letelo v vodoravni smeri najbližjega svetišča z enderskim portalom. Če ste zelo blizu, bo endersko oko ubralo neposredno pot do svetišča z enderskim portalom. Po nekaj sekundah se ustavi. Lahko pade kot predmet, vendar obstaja 20 % možnost, da se razbije.
 
-To activate an End portal, eyes of ender need to be placed into each block of an intact End portal frame.=Za aktiviranje enderskega portala je treba enderska očesa postaviti v vsak blok nepoškodovanega okvirja enderskega portala.
 
 ##[ end_crystal.lua ]##
 End Crystal=Enderski kristal
-Ignited by a punch or a hit with an arrow=Prižge se z udarcem ali zadetkom puščice
-Explosion radius: @1=Polmer eksplozije: @1
-
-End Crystals are explosive devices. They can be placed on Obsidian or Bedrock. Ignite them by a punch or a hit with an arrow. End Crystals can also be used the spawn the Ender Dragon by placing one at each side of the End Exit Portal.=Enderski kristali so eksplozivne naprave. Postavite jih lahko na obsidian ali temeljno skalo. Prižgite jih z udarcem ali zadetkom puščice. Enderske kristale lahko uporabite tudi za priklic enderskega zmaja, tako da postavite enega na vsako stran izhodnega portala iz Enda.
-
-Place the End Crystal on Obsidian or Bedrock, then punch it or hit it with an arrow to cause an huge and probably deadly explosion. To Spawn the Ender Dragon, place one at each side of the End Exit Portal.=Postavite enderski kristal na obsidian ali temeljno skalo, nato ga udarite ali zadenite s puščico, da povzročite ogromno in verjetno smrtonosno eksplozijo. Za priklic enderskega zmaja postavite enega na vsako stran izhodnega portala iz Enda.
-

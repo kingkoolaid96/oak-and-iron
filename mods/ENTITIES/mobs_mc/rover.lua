@@ -747,40 +747,8 @@ mcl_mobs:spawn_setup({
 	max_height = mcl_vars.mg_overworld_max
 })
 
--- Nether spawn (rare)
-mcl_mobs:spawn_setup({
-	name = "mobs_mc:rover",
-	dimension = "nether",
-	type_of_spawning = "ground",
-	biomes = {
-		"Nether",
-		"SoulsandValley",
-	},
-	min_light = 0,
-	max_light = 11,
-	chance = 100,
-	interval = 30,
-	aoc = 4,
-	min_height = mcl_vars.mg_nether_min,
-	max_height = mcl_vars.mg_nether_max
-})
-
--- Warped Forest spawn (common)
-mcl_mobs:spawn_setup({
-	name = "mobs_mc:rover",
-	dimension = "nether",
-	type_of_spawning = "ground",
-	biomes = {
-		"WarpedForest"
-	},
-	min_light = 0,
-	max_light = 11,
-	chance = 100,
-	interval = 30,
-	aoc = 4,
-	min_height = mcl_vars.mg_nether_min,
-	max_height = mcl_vars.mg_nether_max
-})
+-- No natural Nether spawn setup: legacy rover/enderman entity remains
+-- registered for saved worlds and the retained Overworld spawn behavior.
 
 -- spawn eggs
 mcl_mobs.register_egg("mobs_mc:rover", S("Rover"), "#252525", "#151515", 0)

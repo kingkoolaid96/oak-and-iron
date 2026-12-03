@@ -220,40 +220,5 @@ baby_strider.child = true
 
 mcl_mobs.register_mob("mobs_mc:baby_strider", baby_strider)
 
--- Regular spawning in the Nether
-
-mcl_mobs:spawn_setup({
-	name = "mobs_mc:strider",
-	type_of_spawning = "lava",
-	dimension = "nether",
-	biomes = {
-		"Nether",
-		"BasaltDelta",
-		"WarpedForest",
-		"CrimsonForest",
-		"SoulsandValley"
-	},
-	min_height = mcl_vars.mg_nether_min,
-	max_height = mcl_vars.mg_nether_max,
-	chance = 200,
-})
-
-mcl_mobs:spawn_setup({
-	name = "mobs_mc:baby_strider",
-	type_of_spawning = "lava",
-	dimension = "nether",
-	biomes = {
-		"Nether",
-		"BasaltDelta",
-		"WarpedForest",
-		"CrimsonForest",
-		"SoulsandValley"
-	},
-	min_height = mcl_vars.mg_nether_min,
-	max_height = mcl_vars.mg_nether_max,
-	chance = 20,
-})
-
--- spawn eggs
-mcl_mobs.register_egg("mobs_mc:strider", S("Strider"), "#000000", "#FF0000", 0)
-mcl_mobs:non_spawn_specific("mobs_mc:strider","overworld",0,minetest.LIGHT_MAX+1)
+-- Nether-exclusive striders remain registered for saved-world compatibility,
+-- but are not spawned or made available through spawn eggs.
