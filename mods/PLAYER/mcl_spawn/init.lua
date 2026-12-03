@@ -19,17 +19,7 @@ local checks = 128 * 128
 local start_pos = minetest.setting_get_pos("static_spawnpoint") or {x = 0, y = 8, z = 0}
 
 if vl_unittests and vl_unittests.enabled then
-	vl_unittests.test("saved respawn-anchor spawn points are disabled", function()
-		for _, name in ipairs({
-			"mcl_beds:respawn_anchor",
-			"mcl_beds:respawn_anchor_charged_1",
-			"mcl_beds:respawn_anchor_charged_4",
-		}) do
-			vl_unittests.assert_equal(mcl_spawn.is_disabled_respawn_anchor(name), true, name)
-		end
-		vl_unittests.assert_equal(mcl_spawn.is_disabled_respawn_anchor("mcl_beds:bed_bottom"), false)
-	end)
-	vl_unittests.test("saved spawn points in removed dimensions use a safe fallback", function()
+	vl_unittests.test("invalid spawn points use a safe fallback", function()
 		local old_dimension_spawn = {x = 0, y = mcl_vars.mg_overworld_min - 128, z = 0}
 		local shallow_void_spawn = {x = 0, y = mcl_vars.mg_overworld_min - 1, z = 0}
 		local overworld_spawn = {x = 0, y = mcl_vars.mg_overworld_min + 8, z = 0}
@@ -116,99 +106,6 @@ if vl_unittests and vl_unittests.enabled then
 		core.get_node, core.get_node_or_nil = old_get_node, old_get_node_or_nil
 		core.is_protected = old_protected
 		if not ok then error(err) end
-	end)
-	vl_unittests.test("legacy command spawn in removed dimension is migrated on respawn", function()
-		local old_spawn = {x = 0, y = mcl_vars.mg_overworld_min - 128, z = 0}
-		local world_spawn = {x = 12, y = mcl_vars.mg_overworld_min + 8, z = 12}
-		local values = {
-			["mcl_spawn:spawnpoint"] = core.pos_to_string(old_spawn) .. ";false",
-		}
-		local meta = {
-			get_string = function(_, key) return values[key] or "" end,
-			set_string = function(_, key, value) values[key] = value end,
-		}
-		local actual_spawn
-		local player = {
-			is_player = function() return true end,
-			get_meta = function() return meta end,
-			get_player_name = function() return "migration-test" end,
-			set_pos = function(_, pos) actual_spawn = pos end,
-		}
-		local original_world_spawn = mcl_spawn.get_world_spawn_pos
-		mcl_spawn.get_world_spawn_pos = function() return world_spawn end
-		local ok, custom_spawn = pcall(mcl_spawn.spawn, player)
-		mcl_spawn.get_world_spawn_pos = original_world_spawn
-		vl_unittests.assert_equal(ok, true)
-		vl_unittests.assert_equal(custom_spawn, true)
-		vl_unittests.assert_equal(actual_spawn.x, world_spawn.x)
-		vl_unittests.assert_equal(actual_spawn.y, world_spawn.y)
-		vl_unittests.assert_equal(actual_spawn.z, world_spawn.z)
-		vl_unittests.assert_equal(values["mcl_spawn:spawnpoint"], "")
-	end)
-	vl_unittests.test("stale bed spawn metadata in removed dimension is cleared on respawn", function()
-		local old_spawn = {x = 4, y = mcl_vars.mg_overworld_min - 128, z = 4}
-		local world_spawn = {x = 12, y = mcl_vars.mg_overworld_min + 8, z = 12}
-		local values = {
-			["mcl_spawn:spawnpoint"] = core.pos_to_string(old_spawn) .. ";true",
-			["mcl_beds:spawn"] = core.pos_to_string(old_spawn),
-		}
-		local meta = {
-			get_string = function(_, key) return values[key] or "" end,
-			set_string = function(_, key, value) values[key] = value end,
-		}
-		local actual_spawn
-		local player = {
-			is_player = function() return true end,
-			get_meta = function() return meta end,
-			get_player_name = function() return "migration-test" end,
-			set_pos = function(_, pos) actual_spawn = pos end,
-		}
-		local original_world_spawn = mcl_spawn.get_world_spawn_pos
-		local original_get_meta = core.get_meta
-		mcl_spawn.get_world_spawn_pos = function() return world_spawn end
-		core.get_meta = function() return {get_string = function() return "" end} end
-		local ok = pcall(mcl_spawn.spawn, player)
-		mcl_spawn.get_world_spawn_pos = original_world_spawn
-		core.get_meta = original_get_meta
-		vl_unittests.assert_equal(ok, true)
-		vl_unittests.assert_equal(actual_spawn.x, world_spawn.x)
-		vl_unittests.assert_equal(actual_spawn.y, world_spawn.y)
-		vl_unittests.assert_equal(actual_spawn.z, world_spawn.z)
-		vl_unittests.assert_equal(values["mcl_spawn:spawnpoint"], "")
-		vl_unittests.assert_equal(values["mcl_beds:spawn"], "")
-	end)
-	vl_unittests.test("saved respawn-anchor spawn metadata is cleared on respawn", function()
-		local anchor_pos = {x = 4, y = mcl_vars.mg_overworld_min + 8, z = 4}
-		local world_spawn = {x = 12, y = mcl_vars.mg_overworld_min + 8, z = 12}
-		local values = {
-			["mcl_spawn:spawnpoint"] = core.pos_to_string(anchor_pos) .. ";true",
-		}
-		local meta = {
-			get_string = function(_, key) return values[key] or "" end,
-			set_string = function(_, key, value) values[key] = value end,
-		}
-		local actual_spawn
-		local player = {
-			is_player = function() return true end,
-			get_meta = function() return meta end,
-			get_player_name = function() return "migration-test" end,
-			set_pos = function(_, pos) actual_spawn = pos end,
-		}
-		local original_world_spawn = mcl_spawn.get_world_spawn_pos
-		local original_get_node = core.get_node
-		local original_get_meta = core.get_meta
-		mcl_spawn.get_world_spawn_pos = function() return world_spawn end
-		core.get_node = function() return {name = "mcl_beds:respawn_anchor_charged_4"} end
-		core.get_meta = function() return {get_string = function() return "" end} end
-		local ok = pcall(mcl_spawn.spawn, player)
-		mcl_spawn.get_world_spawn_pos = original_world_spawn
-		core.get_node = original_get_node
-		core.get_meta = original_get_meta
-		vl_unittests.assert_equal(ok, true)
-		vl_unittests.assert_equal(actual_spawn.x, world_spawn.x)
-		vl_unittests.assert_equal(actual_spawn.y, world_spawn.y)
-		vl_unittests.assert_equal(actual_spawn.z, world_spawn.z)
-		vl_unittests.assert_equal(values["mcl_spawn:spawnpoint"], "")
 	end)
 end
 
@@ -333,7 +230,7 @@ end
 -- Returns a spawn position of player.
 -- If player is nil or not a player, nil is returned.
 -- The second return value is true if returned spawn point is set from a bed
--- or a respawn anchor, false otherwise.
+-- false otherwise.
 function mcl_spawn.get_player_spawnpoint(player)
 	local pos, on_bed = nil, false
 	if player and player:is_player() then
@@ -341,10 +238,7 @@ function mcl_spawn.get_player_spawnpoint(player)
 		if params[1] and params[2] then
 			pos = core.string_to_pos(params[1])
 			on_bed = params[2] == "true"
-		elseif player:get_meta():get_string("mcl_beds:spawn") ~= "" then
-			-- For compatibility with old worlds
-			pos = core.string_to_pos(player:get_meta():get_string("mcl_beds:spawn"))
-			on_bed = true
+
 		end
 	end
 	return pos, on_bed
@@ -366,7 +260,7 @@ end
 
 -- Sets the player's spawn position to pos.
 -- Set pos to nil to clear the spawn position.
--- Set on_bed to true if the spawn position is set from a bed or a respawn anchor,
+-- Set on_bed to true if the spawn position is set from a bed,
 -- otherwise set to false.
 -- If message is set to true, informs the player with a chat message when the spawn
 -- position changed, otherwise set to false.
@@ -377,7 +271,6 @@ function mcl_spawn.set_player_spawn_pos(player, pos, on_bed, message)
 	local reset_old_bed = old_on_bed
 	if pos == nil then
 		meta:set_string("mcl_spawn:spawnpoint", "")
-		meta:set_string("mcl_beds:spawn", "") -- For compatibility
 
 		if oldpos then
 			spawn_changed = true
@@ -387,7 +280,6 @@ function mcl_spawn.set_player_spawn_pos(player, pos, on_bed, message)
 		end
 	elseif not mcl_worlds.is_in_void(pos) then
 		meta:set_string("mcl_spawn:spawnpoint", core.pos_to_string(pos) .. ";" .. tostring(on_bed))
-		meta:set_string("mcl_beds:spawn", "") -- For compatibility
 
 		if on_bed then
 			-- Set player ownership on bed
@@ -460,13 +352,6 @@ function mcl_spawn.set_spawn_pos(player, pos, message)
 	return mcl_spawn.set_player_spawn_pos(player, pos, true, message)
 end
 
--- Respawn anchors are compatibility-only; old saved spawn references to them
--- must be discarded rather than continuing to use the removed mechanic.
-function mcl_spawn.is_disabled_respawn_anchor(name)
-	return name == "mcl_beds:respawn_anchor"
-		or name:match("^mcl_beds:respawn_anchor_charged_[1-4]$") ~= nil
-end
-
 -- Find a real Overworld surface, not an arbitrary coordinate. Only use
 -- terrain that has been loaded and checked for headroom, liquids and damage.
 function mcl_spawn.is_safe_surface_spawn(pos, player_name)
@@ -510,7 +395,7 @@ function mcl_spawn.find_safe_surface_spawn(candidates, player_name)
 	return nil
 end
 
--- Keep persisted player/world spawns out of removed dimension layers.
+-- Reject invalid player/world spawn coordinates below the playable world.
 function mcl_spawn.get_safe_void_spawn_pos(player_spawn, world_spawn)
 	local function is_void(pos)
 		if not pos then
@@ -537,17 +422,13 @@ function mcl_spawn.get_player_spawn_pos(player)
 	local pos, on_bed = mcl_spawn.get_player_spawnpoint(player)
 	local world_spawn = mcl_spawn.get_safe_void_spawn_pos(nil, mcl_spawn.get_world_spawn_pos())
 	if pos and mcl_worlds.is_in_void(pos) then
-		-- Old saved points in removed dimensions cannot remain active.
+		-- Invalid spawn coordinates cannot remain active.
 		mcl_spawn.set_player_spawn_pos(player, nil, false, false)
 		return world_spawn, false
 	end
 	if pos and on_bed then
 		-- Check if bed is still there
 		local node_bed = get_far_node(pos)
-		if mcl_spawn.is_disabled_respawn_anchor(node_bed.name) then
-			mcl_spawn.set_player_spawn_pos(player, nil, false, false)
-			return world_spawn, false
-		end
 		local bgroup = core.get_item_group(node_bed.name, "bed")
 		if bgroup ~= 1 and bgroup ~= 2 then
 			-- Bed is destroyed:
@@ -588,7 +469,7 @@ function mcl_spawn.spawn(player)
 	local pos, is_psp = mcl_spawn.get_player_spawn_pos(player)
 	if not pos then
 		-- Let the engine handle its normal spawn search; never set a nil or
-		-- fabricated position. The void recovery callback handles old saves.
+		-- fabricated position.
 		return false
 	end
 	local custom_spawn = true

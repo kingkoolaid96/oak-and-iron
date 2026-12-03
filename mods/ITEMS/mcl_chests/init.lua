@@ -12,8 +12,6 @@ local tiles = {-- extensions will be added later
 	chest_normal_double = {"mcl_chests_normal_double"},
 	chest_trapped_small = {"mcl_chests_trapped"},
 	chest_trapped_double = {"mcl_chests_trapped_double"},
-	chest_ender_small = {"mcl_chests_ender"},
-	ender_chest_texture = {"mcl_chests_ender"},
 }
 
 local tiles_postfix = ".png"
@@ -37,8 +35,6 @@ mcl_chests.tiles = tiles
 local modpath = core.get_modpath("mcl_chests")
 dofile(modpath .. "/api.lua")
 dofile(modpath .. "/chests.lua")
-dofile(modpath .. "/ender.lua")
-dofile(modpath .. "/shulkers.lua")
 --dofile(modpath .. "/example.lua")
 
 
@@ -69,8 +65,6 @@ core.register_lbm({
 		"mcl_chests:chest",
 		"mcl_chests:trapped_chest",
 		"mcl_chests:trapped_chest_on",
-		"mcl_chests:ender_chest",
-		"group:old_shulker_box_node"
 	},
 	run_at_every_load = true,
 	action = function(pos, node)
@@ -81,9 +75,7 @@ core.register_lbm({
 		if node_name == "mcl_chests:trapped_chest_on" then
 			core.log("action", "[mcl_chests] Disabled active trapped chest on load: " .. core.pos_to_string(pos))
 			mcl_chests.chest_update_after_close(pos)
-		elseif node_name == "mcl_chests:ender_chest" then
-			local meta = core.get_meta(pos)
-			meta:set_string("formspec", mcl_chests.formspec_ender_chest)
+
 		end
 	end
 })
