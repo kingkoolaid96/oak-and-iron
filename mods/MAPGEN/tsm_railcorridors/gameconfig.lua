@@ -31,7 +31,7 @@ tsm_railcorridors.on_start = function()
 end
 tsm_railcorridors.on_finish = function()
 	for _,pos in pairs(rails_to_update) do
-		update_rail_connections(pos, {legacy = true, ignore_neighbor_connections = true})
+		update_rail_connections(pos, {ignore_neighbor_connections = true})
 	end
 end
 

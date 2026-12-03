@@ -112,3 +112,11 @@ t.test_final("registered creature drops do not reference removed content", funct
 	table.sort(failures)
 	assert(#failures == 0, "Removed creature drops:\n" .. table.concat(failures, "\n"))
 end)
+
+t.test_final("only current railway nodes are registered", function()
+	for _, name in ipairs({"rail", "golden_rail", "golden_rail_on", "activator_rail", "activator_rail_on", "detector_rail", "detector_rail_on"}) do
+		assert(not core.registered_nodes["mcl_minecarts:" .. name], name .. ": old rail registered")
+	end
+	assert(core.registered_nodes["mcl_minecarts:rail_v2"])
+	assert(core.registered_nodes["mcl_minecarts:activator_rail_v2_on"])
+end)
