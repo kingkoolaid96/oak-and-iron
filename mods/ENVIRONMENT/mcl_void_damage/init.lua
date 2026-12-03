@@ -48,6 +48,7 @@ local function recover_player(player)
 			-- No verified location; keep the player safe, and let an admin
 			-- set a valid spawn or teleport them rather than lose inventory.
 			minetest.log("error", "[mcl_void_damage] No safe Overworld spawn for " .. name)
+			state.retry_at = minetest.get_gametime() + 30
 			return
 		end
 		minetest.emerge_area(vector.offset(candidate, -1, -5, -1),
@@ -108,11 +109,8 @@ minetest.register_on_mods_loaded(function()
 			end
 			self._void_timer = 0
 
-			local in_void, void_deadly = is_in_void(pos)
-			local name = player:get_player_name()
-			if not in_void then recovering[name] = nil end
-			if void_deadly and not recovering[name] then
-				--local ent = obj:get_luaentity()
+			local _, void_deadly = is_in_void(pos)
+			if void_deadly then
 				obj:remove()
 				return
 			end
@@ -143,8 +141,19 @@ minetest.register_globalstep(function(dtime)
 		for p=1, #players do
 			local player = players[p]
 			local pos = player:get_pos()
-			local _, void_deadly = is_in_void(pos)
-			if void_deadly then
+			local in_void, void_deadly = is_in_void(pos)
+			local name = player:get_player_name()
+			local state = recovering[name]
+			if not in_void then
+				recovering[name] = nil
+			elseif state then
+				-- An exhausted search is retried at a bounded rate. This
+				-- also lets a corrected world spawn take effect.
+				if state.retry_at and minetest.get_gametime() >= state.retry_at then
+					recovering[name] = nil
+					recover_player(player)
+				end
+			elseif void_deadly then
 				local immortal_val = player:get_armor_groups().immortal
 				local is_immortal = false
 				if immortal_val and immortal_val > 0 then
