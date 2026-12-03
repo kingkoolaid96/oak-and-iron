@@ -1320,8 +1320,7 @@ local function gather_descs()
 			local forced = false
 			if def._doc_items_create_entry == true and def then forced = true end
 			name = get_entry_name(id)
-			if not (mcl_vars and mcl_vars.is_legacy_dimension_item(id))
-				and (not (((def.description == nil or def.description == "") and def._doc_items_entry_name == nil) or (def._doc_items_create_entry == false) or (suppressed[id] == true)) or forced) then
+			if not (((def.description == nil or def.description == "") and def._doc_items_entry_name == nil) or (def._doc_items_create_entry == false) or (suppressed[id] == true)) or forced then
 				if def._doc_items_longdesc then
 					ld = def._doc_items_longdesc
 				end
