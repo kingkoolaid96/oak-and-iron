@@ -89,44 +89,6 @@ mcl_armor.register_set({
 
 })
 
-mcl_armor.register_set({
-	name = "netherite",
-	descriptions = {
-		head = S("Netherite Helmet"),
-		torso = S("Netherite Chestplate"),
-		legs = S("Netherite Leggings"),
-		feet = S("Netherite Boots"),
-	},
-	durability = 555,
-	enchantability = 10,
-	points = {
-		head = 3,
-		torso = 8,
-		legs = 6,
-		feet = 3,
-	},
-	groups = { fire_immune=1, not_in_creative_inventory=1 },
-	toughness = 2,
-
-	sound_equip = "mcl_armor_equip_diamond",
-	sound_unequip = "mcl_armor_unequip_diamond",
-})
-
-if vl_unittests and vl_unittests.enabled then
-	vl_unittests.test("Netherite armor is compatibility-only", function()
-		for _, name in ipairs({
-			"mcl_armor:helmet_netherite", "mcl_armor:chestplate_netherite",
-			"mcl_armor:leggings_netherite", "mcl_armor:boots_netherite",
-		}) do
-			local def = minetest.registered_items[name]
-			vl_unittests.assert_equal(def ~= nil, true, name)
-			vl_unittests.assert_equal(def.groups.not_in_creative_inventory, 1, name)
-			vl_unittests.assert_equal(def._repair_material, nil, name)
-			vl_unittests.assert_equal(minetest.get_all_craft_recipes(name), nil, name)
-		end
-	end)
-end
-
 mcl_armor.register_protection_enchantment({
 	id = "projectile_protection",
 	name = S("Projectile Protection"),

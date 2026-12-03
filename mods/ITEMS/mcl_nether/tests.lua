@@ -30,19 +30,18 @@ t.test("Nether-exclusive progression resources have no crafting recipes", functi
 	end
 end)
 
-t.test("Nether-exclusive Overworld items are hidden and uncraftable", function()
-	local restricted_items = {
-		"mcl_mobitems:warped_fungus_on_a_stick",
-		"mcl_lanterns:soul_lantern_floor",
-		"mcl_lanterns:soul_lantern_ceiling",
-	}
-	for _, name in ipairs(restricted_items) do
-		local def = minetest.registered_items[name]
-		t.assert_equal(def.groups.not_in_creative_inventory, 1, name)
-		if minetest.registered_nodes[name] then
-			t.assert_equal(def.drop, "", name)
-		end
-		t.assert_equal(minetest.get_all_craft_recipes(name), nil, name)
+t.test_final("removed derived tools and mob loot are absent", function()
+	for _, name in ipairs({
+		"mcl_mobitems:warped_fungus_on_a_stick", "mcl_mobitems:flaming_rod",
+		"mcl_mobitems:flaming_powder", "mcl_mobitems:magma_cream",
+		"mcl_mobitems:ghast_tear", "mcl_mobitems:nether_star", "mcl_mobitems:shulker_shell",
+		"mcl_tools:pick_netherite", "mcl_tools:shovel_netherite", "mcl_tools:axe_netherite",
+		"mcl_tools:sword_netherite", "mcl_farming:hoe_netherite", "mcl_armor:helmet_netherite",
+		"mcl_armor:chestplate_netherite", "mcl_armor:leggings_netherite", "mcl_armor:boots_netherite",
+		"mcl_flowers:wither_rose", "mcl_flowerpots:flower_pot_wither_rose",
+		"mcl_heads:wither_skeleton",
+	}) do
+		assert(not core.registered_items[name], name)
 	end
 end)
 

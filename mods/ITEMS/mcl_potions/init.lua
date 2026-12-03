@@ -5,7 +5,6 @@ local S = core.get_translator(modname)
 mcl_potions = {}
 
 -- duration effects of redstone are a factor of 8/3
--- duration effects of glowstone are a time factor of 1/2
 -- splash potion duration effects are reduced by a factor of 3/4
 
 mcl_potions.POTENT_FACTOR = 2
@@ -27,17 +26,8 @@ dofile(modpath .. "/functions.lua")
 dofile(modpath .. "/commands.lua")
 dofile(modpath .. "/splash.lua")
 dofile(modpath .. "/lingering.lua")
-dofile(modpath .. "/tipped_arrow.lua")
 dofile(modpath .. "/potions.lua")
 local potions = mcl_potions.registered_potions
-
-core.register_craftitem("mcl_potions:dragon_breath", {
-	description = S("Dragon's Breath"),
-	_longdesc = S("This item is used in brewing and can be combined with splash potions to create lingering potions."),
-	inventory_image = "mcl_potions_dragon_breath.png",
-	groups = { brewitem = 1, bottle = 1, not_in_creative_inventory = 1 },
-	stack_max = 64,
-})
 
 core.register_craftitem("mcl_potions:fermented_spider_eye", {
 	description = S("Fermented Spider Eye"),
@@ -656,26 +646,13 @@ if vl_unittests and vl_unittests.enabled then
 		end
 		vl_unittests.assert_equal(meta_mod_table["mcl_nether:glowstone_dust"], nil)
 	end)
-	vl_unittests.test("End-exclusive dragon breath remains registered but inert", function()
-		local def = core.registered_items["mcl_potions:dragon_breath"]
-		vl_unittests.assert_equal(def ~= nil, true)
-		vl_unittests.assert_equal(def.groups.not_in_creative_inventory, 1)
-		vl_unittests.assert_equal(mod_table["mcl_potions:dragon_breath"], nil)
-		local ominous = core.registered_items["mcl_potions:ominous"]
-		vl_unittests.assert_equal(ominous ~= nil, true)
-		vl_unittests.assert_equal(ominous.groups.not_in_creative_inventory, 1)
-		for _, name in ipairs({"mcl_potions:healing_lingering", "mcl_potions:healing_arrow"}) do
-			local legacy_item = core.registered_items[name]
-			vl_unittests.assert_equal(legacy_item ~= nil, true, name)
-			vl_unittests.assert_equal(legacy_item.groups.not_in_creative_inventory, 1, name)
-			vl_unittests.assert_equal(core.get_all_craft_recipes(name), nil, name)
+	vl_unittests.test_final("removed potion variants are absent", function()
+		for _, name in ipairs({"dragon_breath", "ominous", "withering", "healing_lingering", "healing_arrow", "compat_potion", "compat_arrow"}) do
+			assert(not core.registered_items["mcl_potions:" .. name], name)
 		end
 	end)
 end
 
--- Legacy wither roses no longer apply a global periodic effect.
-
 mcl_wip.register_wip_item("mcl_potions:night_vision")
 mcl_wip.register_wip_item("mcl_potions:night_vision_splash")
-mcl_wip.register_wip_item("mcl_potions:night_vision_lingering")
-mcl_wip.register_wip_item("mcl_potions:night_vision_arrow")
+

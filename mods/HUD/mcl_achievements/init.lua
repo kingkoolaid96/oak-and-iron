@@ -281,23 +281,6 @@ awards.register_achievement("mcl:enchanter", {
 	group = "Overworld",
 })
 
---Triggered in mcl_beacons
-awards.register_achievement("mcl:beacon", {
-	title = S("Bring Home the Beacon"),
-	description = S("Use a beacon."),
-	icon = "beacon_achievement_icon.png",
-	type = "Advancement",
-	group = "Adventure",
-})
-
-awards.register_achievement("mcl:maxed_beacon", {
-	title = S("Beaconator"),
-	description = S("Use a fully powered beacon."),
-	icon = "beacon_achievement_icon.png",
-	type = "Goal",
-	group = "Adventure",
-})
-
 -- Triggered in mcl_beehives
 awards.register_achievement("mcl:bee_our_guest", {
 	title = S("Bee Our Guest"),

@@ -51,28 +51,6 @@ local spawn_count_overrides = {
 	["mobs_mc:iron_golem"] = 2,
 }
 
--- Keep these entity IDs loadable for old worlds, but don't let a spawner
--- create mobs whose acquisition was tied to the removed Nether content.
-local nether_exclusive_mobs = {
-	["mobs_mc:elemental_fire"] = true,
-	["mobs_mc:blaze"] = true,
-	["mobs_mc:ghast"] = true,
-	["mobs_mc:hoglin"] = true,
-	["mobs_mc:zoglin"] = true,
-	["mobs_mc:piglin"] = true,
-	["mobs_mc:piglin_brute"] = true,
-	["mobs_mc:zombified_piglin"] = true,
-	["mobs_mc:strider"] = true,
-	["mobs_mc:magma_cube_big"] = true,
-	["mobs_mc:magma_cube_small"] = true,
-	["mobs_mc:magma_cube_tiny"] = true,
-	["mobs_mc:witherskeleton"] = true,
-}
-
-local function is_nether_exclusive_mob(mob)
-	return nether_exclusive_mobs[mob] == true
-end
-
 local function set_doll_properties(doll, mob)
 	local mobinfo = minetest.registered_entities[mob]
 	if not mobinfo then return end
@@ -173,10 +151,7 @@ local function spawn_mobs(pos, elapsed)
 
 	-- are we spawning a registered mob?
 	local mob = meta:get_string("Mob")
-	if is_nether_exclusive_mob(mob) then
-		return
-	end
-	if not mcl_mobs.spawning_mobs[mob] then
+	if not minetest.registered_entities[mob] or not mcl_mobs.spawning_mobs[mob] then
 		minetest.log("error", "[mcl_mobspawners] Mob Spawner: Mob doesn't exist: "..mob)
 		return
 	end
@@ -430,19 +405,3 @@ minetest.register_on_mods_loaded(function()
 		end
 	end
 end)
-
-if vl_unittests and vl_unittests.enabled then
-	vl_unittests.test("Nether-exclusive mobs cannot be spawned by mob spawners", function()
-		for _, name in ipairs({
-			"mobs_mc:elemental_fire", "mobs_mc:blaze", "mobs_mc:ghast", "mobs_mc:hoglin",
-			"mobs_mc:zoglin", "mobs_mc:piglin", "mobs_mc:piglin_brute",
-			"mobs_mc:zombified_piglin", "mobs_mc:strider",
-			"mobs_mc:magma_cube_big",
-			"mobs_mc:magma_cube_small", "mobs_mc:magma_cube_tiny",
-			"mobs_mc:witherskeleton",
-		}) do
-			vl_unittests.assert_equal(is_nether_exclusive_mob(name), true, name)
-		end
-		vl_unittests.assert_equal(is_nether_exclusive_mob("mobs_mc:pig"), false)
-	end)
-end
