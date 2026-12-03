@@ -20,7 +20,6 @@ mcl_potions.DURATION_PLUS = mcl_potions.DURATION * mcl_potions.PLUS_FACTOR -- TO
 mcl_potions.DURATION_2 = mcl_potions.DURATION / mcl_potions.II_FACTOR -- TODO remove at some point
 
 mcl_potions.SPLASH_FACTOR = 0.75
-mcl_potions.LINGERING_FACTOR = 0.25
 
 dofile(modpath .. "/functions.lua")
 dofile(modpath .. "/commands.lua")
