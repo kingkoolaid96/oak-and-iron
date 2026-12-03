@@ -622,15 +622,6 @@ minetest.register_globalstep(function(dtime)
 			return
 		end
 
-		local boots = player:get_inventory():get_stack("armor", 5)
-		local soul_speed = mcl_enchanting.get_enchantment(boots, "soul_speed")
-
-		-- Apply Soul Speed on any registered soul block.
-		if get_item_group(node_stand, "soul_block") ~= 0 and soul_speed > 0 then
-			playerphysics.add_physics_factor(player, "speed", "mcl_playerplus:soul_speed", soul_speed * 0.105 + 1.3)
-		else
-			playerphysics.remove_physics_factor(player, "speed", "mcl_playerplus:soul_speed")
-		end
 		if get_item_group(node_feet, "liquid") ~= 0 and mcl_enchanting.get_enchantment(player:get_inventory():get_stack("armor", 5), "depth_strider") then
 			local boots = player:get_inventory():get_stack("armor", 5)
 			local depth_strider = mcl_enchanting.get_enchantment(boots, "depth_strider")

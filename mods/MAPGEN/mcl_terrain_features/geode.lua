@@ -20,7 +20,6 @@ local function makegeode(pos,def,pr)
 	local p2 = vector.offset(pos,size,size,size)
 	minetest.emerge_area(p1, p2, function(blockpos, action, calls_remaining, param)
 		if calls_remaining ~= 0 then return end
-		local calcite = {}
 		local nn = minetest.find_nodes_in_area(p1,p2,{"group:material_stone","group:dirt","mcl_core:gravel"})
 
 		if not nn or #nn < 2 then

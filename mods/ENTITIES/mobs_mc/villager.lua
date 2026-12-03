@@ -186,17 +186,6 @@ local professions = {
 			{
 			--FIXME: supposed to be tripwire hook{ { "tripwirehook", 8, 8 }, E1 },
 			{ { "mcl_core:emerald", 8, 22 } , { "mcl_bows:crossbow_enchanted", 1, 1 } },
-			{ { "mcl_core:emerald", 2, 2, "mcl_bows:arrow", 5, 5 }, { "mcl_potions:healing_arrow", 5, 5 } },
-			{ { "mcl_core:emerald", 2, 2, "mcl_bows:arrow", 5, 5 }, { "mcl_potions:harming_arrow", 5, 5 } },
-			{ { "mcl_core:emerald", 2, 2, "mcl_bows:arrow", 5, 5 }, { "mcl_potions:night_vision_arrow", 5, 5 } },
-			{ { "mcl_core:emerald", 2, 2, "mcl_bows:arrow", 5, 5 }, { "mcl_potions:swiftness_arrow", 5, 5 } },
-			{ { "mcl_core:emerald", 2, 2, "mcl_bows:arrow", 5, 5 }, { "mcl_potions:slowness_arrow", 5, 5 } },
-			{ { "mcl_core:emerald", 2, 2, "mcl_bows:arrow", 5, 5 }, { "mcl_potions:leaping_arrow", 5, 5 } },
-			{ { "mcl_core:emerald", 2, 2, "mcl_bows:arrow", 5, 5 }, { "mcl_potions:poison_arrow", 5, 5 } },
-			{ { "mcl_core:emerald", 2, 2, "mcl_bows:arrow", 5, 5 }, { "mcl_potions:regeneration_arrow", 5, 5 } },
-			{ { "mcl_core:emerald", 2, 2, "mcl_bows:arrow", 5, 5 }, { "mcl_potions:invisibility_arrow", 5, 5 } },
-			{ { "mcl_core:emerald", 2, 2, "mcl_bows:arrow", 5, 5 }, { "mcl_potions:water_breathing_arrow", 5, 5 } },
-			{ { "mcl_core:emerald", 2, 2, "mcl_bows:arrow", 5, 5 }, { "mcl_potions:fire_resistance_arrow", 5, 5 } },
 			},
 		}
 	},
@@ -667,13 +656,21 @@ if vl_unittests and vl_unittests.enabled then
 			or name:match("^mcl_crimson:") ~= nil or name:match("_netherite$") ~= nil
 			or name:match("_lingering$") ~= nil or name:match("_arrow$") ~= nil)
 	end
-	vl_unittests.test("villagers no longer trade removed dimension items", function()
-		for _, profession in pairs(professions) do
-			for _, tier in ipairs(profession.trades or {}) do
-				for _, trade in ipairs(tier) do
-					for _, side in ipairs(trade) do
-						vl_unittests.assert_equal(is_removed_trade_item(side[1]), false)
+	vl_unittests.test_final("villager trades reference registered, retained items", function()
+		local function check_item(name, profession, tier, index)
+			local context = profession .. " tier " .. tier .. " trade " .. index
+			assert(type(name) == "string" and name ~= "", context .. ": invalid item")
+			assert(not is_removed_trade_item(name), context .. ": removed item " .. name)
+			assert(core.registered_items[ItemStack(name):get_name()], context .. ": unregistered item " .. name)
+		end
+		for profession_name, profession in pairs(professions) do
+			for tier_index, tier in ipairs(profession.trades or {}) do
+				for trade_index, trade in ipairs(tier) do
+					check_item(trade[1][1], profession_name, tier_index, trade_index)
+					if trade[1][4] then
+						check_item(trade[1][4], profession_name, tier_index, trade_index)
 					end
+					check_item(trade[2][1], profession_name, tier_index, trade_index)
 				end
 			end
 		end
@@ -1547,7 +1544,7 @@ local function init_trades(self, inv)
 			local offered_stack = ItemStack({name = offered_item, count = offered_count})
 			if mcl_enchanting.is_enchanted(offered_item) then
 				if mcl_enchanting.is_book(offered_item) then
-					offered_stack = mcl_enchanting.enchant_uniform_randomly(offered_stack, {"soul_speed", "swift_sneak"})
+					offered_stack = mcl_enchanting.enchant_uniform_randomly(offered_stack, {"swift_sneak"})
 				else
 					mcl_enchanting.enchant_randomly(offered_stack, math.random(5, 19), false, false, true)
 					mcl_enchanting.unload_enchantments(offered_stack)

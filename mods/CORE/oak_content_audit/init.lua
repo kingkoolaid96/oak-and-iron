@@ -193,3 +193,44 @@ t.test_final("only current railway nodes are registered", function()
 	assert(core.registered_nodes["mcl_minecarts:rail_v2"])
 	assert(core.registered_nodes["mcl_minecarts:activator_rail_v2_on"])
 end)
+
+-- Validate concrete item references independently of the retired-content
+-- denylist. Empty recipe cells and group selectors are not concrete items.
+local function missing_item(spec)
+	if type(spec) ~= "string" then return false end
+	local name = spec:match("^(%S+)") or ""
+	if name == "" or name:sub(1, 6) == "group:" then return false end
+	return not core.registered_items[ItemStack(spec):get_name()]
+end
+
+t.test_final("registered recipes reference existing concrete items", function()
+	local failures = {}
+	for name in pairs(core.registered_items) do
+		if name ~= "" then
+			for _, recipe in ipairs(core.get_all_craft_recipes(name) or {}) do
+				for _, ingredient in pairs(recipe.items or {}) do
+					if missing_item(ingredient) then
+						failures[#failures + 1] = name .. " requires " .. ingredient
+					end
+				end
+			end
+		end
+	end
+	table.sort(failures)
+	assert(#failures == 0, "Unregistered recipe ingredients:\n" .. table.concat(failures, "\n"))
+end)
+
+t.test_final("registered creature drops reference existing items", function()
+	local failures = {}
+	for name, def in pairs(core.registered_entities) do
+		if type(def.drops) == "table" then
+			for _, drop in ipairs(def.drops) do
+				if type(drop) == "table" and missing_item(drop.name) then
+					failures[#failures + 1] = name .. " drops " .. drop.name
+				end
+			end
+		end
+	end
+	table.sort(failures)
+	assert(#failures == 0, "Unregistered creature drops:\n" .. table.concat(failures, "\n"))
+end)

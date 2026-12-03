@@ -140,3 +140,20 @@ def test_retained_gameplay_has_no_unreachable_dimension_branches():
         source = (REPO / relative).read_text()
         for identifier in identifiers:
             assert identifier not in source, f"{relative} retains {identifier}"
+
+
+def test_removed_dimension_trades_enchantment_and_dead_references():
+    villager = (REPO / "mods/ENTITIES/mobs_mc/villager.lua").read_text()
+    enchanting = (REPO / "mods/ITEMS/mcl_enchanting/enchantments.lua").read_text()
+    playerplus = (REPO / "mods/PLAYER/mcl_playerplus/init.lua").read_text()
+    mvps = (REPO / "mods/ITEMS/REDSTONE/mesecons_mvps/init.lua").read_text()
+    geode = (REPO / "mods/MAPGEN/mcl_terrain_features/geode.lua").read_text()
+    import re
+
+    assert not re.search(r'"mcl_potions:[a-z_]+_arrow"', villager)
+    assert '"mcl_bows:arrow"' in villager
+    for source in (villager, enchanting, playerplus):
+        assert "soul_speed" not in source
+    assert '"swift_sneak"' in villager
+    assert "mcl_chests:ender_chest" not in mvps
+    assert "local calcite = {}" not in geode
