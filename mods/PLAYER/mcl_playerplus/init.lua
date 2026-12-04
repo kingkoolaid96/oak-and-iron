@@ -803,14 +803,15 @@ minetest.register_on_leaveplayer(function(player)
 	managed_crosshair[name] = nil
 end)
 
--- Don't change HP if the player falls in the water or through End Portal:
+-- Don't change HP if the player falls into water, cobwebs or vines.
 mcl_damage.register_modifier(function(obj, damage, reason)
 	if reason.type == "fall" then
 		local pos = obj:get_pos()
 		local node = minetest.get_node(pos)
 		local velocity = obj:get_velocity() or {x=0,y=-10,z=0}
 		local v_axis_max = math.max(math.abs(velocity.x), math.abs(velocity.y), math.abs(velocity.z))
-		local step = {x = velocity.x / v_axis_max, y = velocity.y / v_axis_max, z = velocity.z / v_axis_max}
+		-- A stopped player can still receive a fall event. Check the current node once.
+		local step = v_axis_max > 0 and vector.divide(velocity, v_axis_max) or vector.zero()
 		for i = 1, math.ceil(v_axis_max/5)+1 do -- trace at least 1/5 of the way per second
 			if not node or node.name == "ignore" then
 				minetest.get_voxel_manip():read_from_map(pos, pos)

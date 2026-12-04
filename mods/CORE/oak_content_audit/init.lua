@@ -137,9 +137,11 @@ t.test_final("removed content alias targets and ordinary items are classified co
 	end
 end)
 
-t.test_final("legacy stairs aliases are absent", function()
+t.test_final("legacy stairs and armor aliases are absent", function()
 	for alias in pairs(core.registered_aliases) do
-		assert(alias:sub(1, 7) ~= "stairs:", alias .. " is a legacy stairs alias")
+		assert(not alias:match("^stairs:"), alias .. " is a legacy stairs alias")
+		assert(not alias:match("^3d_armor:"), alias .. " is a legacy armor alias")
+		assert(not alias:match("^3d_armor_stand:"), alias .. " is a legacy armor stand alias")
 	end
 end)
 
@@ -312,4 +314,38 @@ t.test_final("sheep child eating animation has the correct frame range", functio
 	assert(sheep and sheep.child_animations, "sheep child animations are registered")
 	assert(sheep.child_animations.eat_start == 121, "child eating animation starts at frame 121")
 	assert(sheep.child_animations.eat_end == 161, "child eating animation ends at frame 161")
+end)
+
+t.test_final("bone overrides apply scale-only changes and clear absolute components", function()
+	local function component(vec, absolute)
+		return {vec = vec, absolute = absolute}
+	end
+	local function identity_override()
+		return {
+			position = component(vector.zero(), false),
+			rotation = component(vector.zero(), false),
+			scale = component(vector.new(1, 1, 1), false),
+		}
+	end
+	local current, writes = identity_override(), 0
+	local obj = {
+		get_bone_override = function() return current end,
+		set_bone_override = function(_, _, value)
+			writes = writes + 1
+			current = identity_override()
+			for key, field in pairs(value) do current[key] = field end
+		end,
+	}
+	mcl_util.set_bone_position(obj, "test")
+	assert(writes == 0, "unchanged relative identity should not be rewritten")
+	local scale = vector.new(-1, 1, 1)
+	mcl_util.set_bone_position(obj, "test", nil, nil, scale)
+	assert(writes == 1 and current.scale.vec.x == -1, "scale-only override was ignored")
+	mcl_util.set_bone_position(obj, "test", nil, nil, scale)
+	assert(writes == 1, "unchanged override was rewritten")
+	mcl_util.set_bone_position(obj, "test", vector.zero(), vector.zero(), vector.new(1, 1, 1))
+	assert(writes == 2 and current.position.absolute and current.rotation.absolute and current.scale.absolute)
+	mcl_util.set_bone_position(obj, "test")
+	assert(writes == 3 and not current.position.absolute and not current.rotation.absolute and not current.scale.absolute,
+		"absolute identity override was not cleared")
 end)

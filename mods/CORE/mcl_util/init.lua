@@ -544,19 +544,20 @@ function mcl_util.set_properties(obj, props)
 	end
 end
 
-local vector_distance, vector_zero = vector.distance, vector.zero
+-- Missing components reset to relative identity. Absolute identity is
+-- distinct from no override, and scale changes must be applied independently.
+local function bone_component_matches(component, requested, identity, epsilon)
+	if not component then return requested == nil end
+	if (component.absolute == true) ~= (requested ~= nil) then return false end
+	return vector.distance(component.vec, requested or identity) < epsilon
+end
 
--- Update bones, but only when changed
 function mcl_util.set_bone_position(obj, bone, pos, rot, scale)
 	local ov = obj:get_bone_override(bone)
-	local current_pos, current_rot = ov.position.vec, ov.rotation.vec
-
-	-- Only apply when the values aren't the same:
-	-- Compare the distance between new and old vectors against an epsilon.
-	local pos_equal = vector_distance(current_pos, pos or vector_zero()) < 1
-	-- The epsilon is 0.1 as the new API uses radians and more precision is necessary.
-	local rot_equal = vector_distance(current_rot, rot or vector_zero()) < 0.1
-	if not pos_equal or not rot_equal then
+	local pos_equal = bone_component_matches(ov.position, pos, vector.zero(), 1)
+	local rot_equal = bone_component_matches(ov.rotation, rot, vector.zero(), 0.1)
+	local scale_equal = bone_component_matches(ov.scale, scale, vector.new(1, 1, 1), 0.0001)
+	if not pos_equal or not rot_equal or not scale_equal then
 		obj:set_bone_override(bone, {
 			position = pos and {vec = pos, absolute = true, interpolation = 0.1} or nil,
 			rotation = rot and {vec = rot, absolute = true, interpolation = 0.1} or nil,

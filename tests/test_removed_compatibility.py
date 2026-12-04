@@ -298,3 +298,19 @@ def test_cartography_contains_no_retired_dimension_nodes():
         if line.strip() and not line.lstrip().startswith("#")
     ]
     assert not [name for name in names if retired.search(name)]
+
+def test_legacy_armor_alias_file_and_loader_are_removed():
+    armor = REPO / "mods/ITEMS/mcl_armor"
+    assert not (armor / "alias.lua").exists()
+    assert '"/alias.lua"' not in (armor / "init.lua").read_text()
+
+
+def test_mapgen_ore_flag_is_independent_of_decoration_flag():
+    source = (REPO / "mods/MAPGEN/mcl_mapgen_core/api.lua").read_text()
+    assert re.search(r"elseif\s+ore\s+then\s+ore_used\s*=\s*true", source)
+    assert not re.search(r"elseif\s+deco\s+then\s+ore_used\s*=\s*true", source)
+
+
+def test_fall_trace_handles_zero_velocity():
+    source = (REPO / "mods/PLAYER/mcl_playerplus/init.lua").read_text()
+    assert "v_axis_max > 0 and vector.divide(velocity, v_axis_max) or vector.zero()" in source
