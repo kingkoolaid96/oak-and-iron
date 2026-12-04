@@ -360,3 +360,30 @@ t.test_final("retired gliding is absent and ordinary fireworks remain registered
 	assert(not rocket.on_use, "obsolete rocket flight handler remains")
 	assert(core.registered_entities["vl_fireworks:rocket"], "firework projectile is missing")
 end)
+
+-- Check the registered pools themselves, not merely a random selection of loot.
+t.test_final("registered structure loot references existing items and containers", function()
+	local failures = {}
+	local checked = 0
+	for name, def in pairs(mcl_structures.registered_structures) do
+		for container, pools in pairs(def.loot or {}) do
+			if is_removed_content(container) or not core.registered_nodes[ItemStack(container):get_name()] then
+				failures[#failures + 1] = name .. ": missing loot container " .. container
+			end
+			for _, pool in ipairs(pools) do
+				for _, entry in ipairs(pool.items or {}) do
+					local item = entry.itemstring or (entry.itemstack and entry.itemstack:get_name())
+					if item then
+						checked = checked + 1
+						if is_removed_content(item) or missing_item(item) then
+							failures[#failures + 1] = name .. ": invalid loot item " .. item
+						end
+					end
+				end
+			end
+		end
+	end
+	assert(checked > 0, "structure loot audit did not inspect any items")
+	table.sort(failures)
+	assert(#failures == 0, "Invalid structure loot:\n" .. table.concat(failures, "\n"))
+end)
