@@ -64,7 +64,6 @@ local function should_drop_music_disc(cmi_cause)
 end
 
 ---
----@param self
 ---@param clicker core.Player
 local function stalker_on_rightclick(self, clicker)
 	-- Force-ignite stalker with flint and steel.
@@ -155,7 +154,7 @@ local stalker = {
 	mesh = "vl_stalker.b3d",
 	-- 	head_swivel = "Head_Control",
 	head_eye_height = 1.2,
-	head_bone_position = vector.new(0, 2.35, 0), -- for minetest <= 5.8
+	head_bone_position = vector.new(0, 2.35, 0),
 	curiosity = 2,
 	textures = { { get_texture({}), "mobs_mc_empty.png" } },
 	visual_size = { x = 2, y = 2 },

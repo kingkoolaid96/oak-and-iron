@@ -464,53 +464,6 @@ function mcl_core.generate_dark_oak_tree(pos)
 	minetest.place_schematic(vector_offset(pos, -3, -1, -4), modpath.."/schematics/mcl_core_dark_oak.mts", "random", nil, false)
 end
 
--- Helper function for jungle tree, from Minetest Game 0.4.15
-local function add_trunk_and_leaves(data, a, pos, tree_cid, leaves_cid, height, size, iters)
-	local x, y, z = pos.x, pos.y, pos.z
-	local c_air = minetest.CONTENT_AIR
-	local c_ignore = minetest.CONTENT_IGNORE
-
-	-- Trunk
-	data[a:index(x, y, z)] = tree_cid -- Force-place lowest trunk node to replace sapling
-	for yy = y + 1, y + height - 1 do
-		local vi = a:index(x, yy, z)
-		local node_id = data[vi]
-		if node_id == c_air or node_id == c_ignore or node_id == leaves_cid then
-			data[vi] = tree_cid
-		end
-	end
-
-	-- Force leaves near the trunk
-	for z_dist = -1, 1 do
-		for y_dist = -size, 1 do
-			local vi = a:index(x - 1, y + height + y_dist, z + z_dist)
-			for x_dist = -1, 1 do
-				if data[vi] == c_air or data[vi] == c_ignore then
-					data[vi] = leaves_cid
-				end
-				vi = vi + 1
-			end
-		end
-	end
-
-	-- Randomly add leaves in 2x2x2 clusters.
-	for i = 1, iters do
-		local clust_x = x + random(-size, size - 1)
-		local clust_y = y + height + random(-size, 0)
-		local clust_z = z + random(-size, size - 1)
-
-		for xi = 0, 1 do
-			for yi = 0, 1 do
-				for zi = 0, 1 do
-					local vi = a:index(clust_x + xi, clust_y + yi, clust_z + zi)
-					if data[vi] == c_air or data[vi] == c_ignore then
-						data[vi] = leaves_cid
-					end
-				end
-			end
-		end
-	end
-end
 
 function mcl_core.generate_jungle_tree(pos)
 	minetest.place_schematic(vector_offset(pos, -2, -1, -2), modpath.."/schematics/mcl_core_jungle_tree.mts", "random", nil, false)

@@ -35,7 +35,7 @@ mcl_mobs.register_mob("mobs_mc:illusioner", {
 	}, },
 	head_swivel = "head.control",
 	head_eye_height = 1.5,
-	head_bone_position = vector.new( 0, 2.2, 0 ), -- for minetest <= 5.8
+	head_bone_position = vector.new( 0, 2.2, 0 ),
 	curiosity = 10,
 	sounds = {
 		-- TODO: more sounds

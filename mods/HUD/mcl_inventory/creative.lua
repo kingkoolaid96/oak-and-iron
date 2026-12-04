@@ -825,12 +825,8 @@ minetest.register_on_joinplayer(function(player)
 	end
 end)
 
----@param player mt.PlayerObjectRef
+---@param playername string
 local function is_touch_enabled(playername)
-	-- Luanti < 5.7.0 support
-	if not minetest.get_player_window_information then
-		return false
-	end
 	local window = minetest.get_player_window_information(playername)
 	-- Always return a boolean (not nil) to avoid false-negatives when
 	-- comparing to a boolean later.

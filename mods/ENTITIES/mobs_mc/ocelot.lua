@@ -39,7 +39,7 @@ local ocelot = {
 	xp_max = 3,
 	head_swivel = "head.control",
 	head_eye_height = 0.4,
-	head_bone_position = vector.new( 0, 6.44, -0.42 ), -- for minetest <= 5.8
+	head_bone_position = vector.new( 0, 6.44, -0.42 ),
 	head_yaw="z",
 	curiosity = 4,
 	visual = "mesh",

@@ -173,7 +173,7 @@ function mob_class:remove_texture_mod(mod)
 			table.insert(remove, i)
 		end
 	end
-	for i=#remove, 1 do
+	for i=#remove, 1, -1 do
 		table.remove(self.texture_mods, remove[i])
 	end
 	self.object:set_texture_mod(full_mod)
@@ -356,14 +356,9 @@ function mob_class:check_head_swivel(dtime)
 
 	who_are_you_looking_at(self, dtime)
 
-	local newr, oldp, oldr = vector.zero(), nil, nil
-	if self.object.get_bone_override then -- minetest >= 5.9
-		local ov = self.object:get_bone_override(self.head_swivel)
-		oldp, oldr = ov.position.vec, ov.rotation.vec
-	else -- minetest < 5.9
-		oldp, oldr = self.object:get_bone_position(self.head_swivel)
-		oldr = vector.apply(oldr, math.rad) -- old API uses radians
-	end
+	local newr = vector.zero()
+	local ov = self.object:get_bone_override(self.head_swivel)
+	local oldr = ov.rotation.vec
 
 	local locked_object = self._locked_object
 	if locked_object and (locked_object:is_player() or locked_object:get_luaentity()) and locked_object:get_hp() > 0 then
@@ -416,16 +411,11 @@ function mob_class:check_head_swivel(dtime)
 	-- 0.02 is about 1.14 degrees tolerance, to update less often
 	if math.abs(oldr.x-newr.x) + math.abs(oldr.y-newr.y) + math.abs(oldr.z-newr.z) < 0.02 then return end
 
-	if self.object.get_bone_override then -- minetest >= 5.9
-		self.object:set_bone_override(self.head_swivel, {
-			position = { vec = self.head_bone_position, absolute = true },
-			rotation = { vec = newr, absolute = true, interpolation = 0.1 },
-			scale = self.head_scale and { vec = self.head_scale, absolute = true, interpolation = 0.1 } or nil,
-		})
-	else -- minetest < 5.9
-		-- old API uses degrees not radians and absolute positions
-		self.object:set_bone_position(self.head_swivel, self.head_bone_position, vector.apply(newr, math.deg))
-	end
+	self.object:set_bone_override(self.head_swivel, {
+		position = { vec = self.head_bone_position, absolute = true },
+		rotation = { vec = newr, absolute = true, interpolation = 0.1 },
+		scale = self.head_scale and { vec = self.head_scale, absolute = true, interpolation = 0.1 } or nil,
+	})
 end
 
 minetest.register_on_leaveplayer(function(player)

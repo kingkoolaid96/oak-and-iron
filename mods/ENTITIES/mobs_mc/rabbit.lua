@@ -17,7 +17,7 @@ local rabbit = {
 	xp_max = 3,
 	head_swivel = "head.control",
 	head_eye_height = 0.35,
-	head_bone_position = vector.new( 0, 2, -.3 ), -- for minetest <= 5.8
+	head_bone_position = vector.new( 0, 2, -.3 ),
 	curiosity = 20,
 	head_yaw="z",
 	visual = "mesh",

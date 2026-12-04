@@ -660,15 +660,10 @@ function mcl_mobs.spawn(pos, id, opts)
 
 	-- Initialize head bone
 	if def.head_swivel and def.head_bone_position then
-		---@diagnostic disable-next-line: unnecessary-if
-		if obj.get_bone_override then -- minetest >= 5.9
-			obj:set_bone_override(def.head_swivel, {
-				position = {vec = def.head_bone_position, absolute = true},
-				rotation = {vec = vector.zero(), absolute = true}
-			})
-		else -- minetest < 5.9
-			obj:set_bone_position(def.head_swivel, def.head_bone_position, vector.zero())
-		end
+		obj:set_bone_override(def.head_swivel, {
+			position = {vec = def.head_bone_position, absolute = true},
+			rotation = {vec = vector.zero(), absolute = true}
+		})
 	end
 	return obj
 end

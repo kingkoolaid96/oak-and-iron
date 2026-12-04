@@ -27,18 +27,13 @@ local skeleton = {
 	group_attack = true,
 	head_swivel = "Head_Control",
 	head_eye_height = 1.6,
-	head_bone_position = vector.new( 0, 2.38, 0 ), -- for minetest <= 5.8
+	head_bone_position = vector.new( 0, 2.38, 0 ),
 	curiosity = 6,
 	visual = "mesh",
 	mesh = "mobs_mc_skeleton.b3d",
 	shooter_avoid_enemy = true,
 	strafes = true,
-	textures = { {
-		"mcl_bows_bow_0.png", -- bow
-		"mobs_mc_skeleton.png", -- skeleton
-	} },
 	makes_footstep_sound = true,
-	walk_velocity = 1,
 	textures = {
 		{
 			"mobs_mc_empty.png", -- armor

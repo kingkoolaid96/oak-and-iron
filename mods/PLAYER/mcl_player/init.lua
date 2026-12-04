@@ -242,7 +242,7 @@ minetest.register_globalstep(function(dtime)
 			-- ask if player is sprinting
 			local is_sprinting = mcl_sprint.is_sprinting(name)
 
-			local velocity = player:get_velocity() or player:get_player_velocity()
+			local velocity = player:get_velocity()
 
 			-- Apply animations based on what the player is doing
 			if player:get_hp() == 0 then

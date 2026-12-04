@@ -548,34 +548,20 @@ local vector_distance, vector_zero = vector.distance, vector.zero
 
 -- Update bones, but only when changed
 function mcl_util.set_bone_position(obj, bone, pos, rot, scale)
-	local current_pos, current_rot
-	if obj.set_bone_override then -- Luanti >= 5.9
-		do
-			local ov = obj:get_bone_override(bone)
-			current_pos, current_rot = ov.position.vec, ov.rotation.vec
-		end
+	local ov = obj:get_bone_override(bone)
+	local current_pos, current_rot = ov.position.vec, ov.rotation.vec
 
-		-- Only apply when the values aren't the same:
-		-- Compare the distance between new and old vectors against an epsilon.
-		local pos_equal = vector_distance(current_pos, pos or vector_zero()) < 1
-		-- The epsilon is 0.1 as the new API uses radians and more precision is neccesary.
-		local rot_equal = vector_distance(current_rot, rot or vector_zero()) < 0.1
-		if not pos_equal or not rot_equal then
-			obj:set_bone_override(bone, {
-				position = pos and {vec = pos, absolute = true, interpolation = 0.1} or nil,
-				rotation = rot and {vec = rot, absolute = true, interpolation = 0.1} or nil,
-				scale = scale and {vec = scale, absolute = true, interpolation = 0.1} or nil,
-			})
-		end
-	else -- Luanti <= 5.8
-		rot = rot and rot:apply(math.deg)
-		current_pos, current_rot = obj:get_bone_position(bone)
-
-		local pos_equal = vector_distance(current_pos, pos or current_pos) < 1
-		local rot_equal = vector_distance(current_rot, rot or current_rot) < 1
-		if not pos_equal or not rot_equal then
-			obj:set_bone_position(bone, pos or current_pos, rot or current_rot)
-		end
+	-- Only apply when the values aren't the same:
+	-- Compare the distance between new and old vectors against an epsilon.
+	local pos_equal = vector_distance(current_pos, pos or vector_zero()) < 1
+	-- The epsilon is 0.1 as the new API uses radians and more precision is necessary.
+	local rot_equal = vector_distance(current_rot, rot or vector_zero()) < 0.1
+	if not pos_equal or not rot_equal then
+		obj:set_bone_override(bone, {
+			position = pos and {vec = pos, absolute = true, interpolation = 0.1} or nil,
+			rotation = rot and {vec = rot, absolute = true, interpolation = 0.1} or nil,
+			scale = scale and {vec = scale, absolute = true, interpolation = 0.1} or nil,
+		})
 	end
 end
 
@@ -690,21 +676,7 @@ function mcl_util.to_bool(val)
 	return true
 end
 
-if not vector.in_area then
-	-- backport from minetest 5.8, can be removed when the minimum version is 5.8
-	vector.in_area = function(pos, min, max)
-		return (pos.x >= min.x) and (pos.x <= max.x) and
-		       (pos.y >= min.y) and (pos.y <= max.y) and
-		       (pos.z >= min.z) and (pos.z <= max.z)
-	end
-end
-if not core.bulk_swap_node then
-	function core.bulk_swap_node(positions, node)
-		for _,pos in ipairs(positions) do
-			core.swap_node(pos, node)
-		end
-	end
-end
+
 
 -- Traces along a line of nodes vertically to find the next possition that isn't an allowed node
 ---@param pos The position to start tracing from

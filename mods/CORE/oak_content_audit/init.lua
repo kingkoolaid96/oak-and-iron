@@ -289,3 +289,27 @@ t.test_final("packaged schematics contain only registered nodes", function()
 	table.sort(failures)
 	assert(#failures == 0, "Invalid schematic nodes:\n" .. table.concat(failures, "\n"))
 end)
+
+t.test_final("mobs can remove multiple matching texture modifiers", function()
+	local applied_mod
+	local mob = {
+		texture_mods = {"prefix", "remove", "middle", "remove", "suffix"},
+		object = {
+			set_texture_mod = function(_, value)
+				applied_mod = value
+			end,
+		},
+	}
+	mcl_mobs.mob_class.remove_texture_mod(mob, "remove")
+	assert(table.concat(mob.texture_mods, ",") == "prefix,middle,suffix",
+		"matching texture modifiers remain in the mob state")
+	assert(applied_mod == "prefixmiddlesuffix",
+		"the object texture modifier string should exclude removed entries")
+end)
+
+t.test_final("sheep child eating animation has the correct frame range", function()
+	local sheep = mcl_mobs.registered_mobs["mobs_mc:sheep"]
+	assert(sheep and sheep.child_animations, "sheep child animations are registered")
+	assert(sheep.child_animations.eat_start == 121, "child eating animation starts at frame 121")
+	assert(sheep.child_animations.eat_end == 161, "child eating animation ends at frame 161")
+end)

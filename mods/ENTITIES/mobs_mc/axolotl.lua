@@ -16,7 +16,7 @@ local axolotl = {
 
 	head_swivel = "head.control",
 	head_eye_height = 0.5,
-	head_bone_position = vector.new( 0, -1, 0 ), -- for minetest <= 5.8
+	head_bone_position = vector.new( 0, -1, 0 ),
 	curiosity = 10,
 	head_yaw="z",
 	head_scale = vector.new(-1,-1,1),

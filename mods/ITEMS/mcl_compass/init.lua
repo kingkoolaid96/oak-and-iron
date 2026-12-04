@@ -46,7 +46,7 @@ local string_find = string.find
 local string_to_pos = minetest.string_to_pos
 local get_connected_players = minetest.get_connected_players
 local get_item_group = minetest.get_item_group
-local setting_get_pos = minetest.setting_get_pos
+
 local compass_works = mcl_worlds.compass_works
 local y_to_layer = mcl_worlds.y_to_layer
 
@@ -101,7 +101,7 @@ local function get_compass_frame(pos, dir, itemstack)
 	if not string_find(itemstack:get_name(), "_lodestone") then -- normal compass
 		-- Compasses only work in the overworld
 		if compass_works(pos) then
-			local spawn_pos = setting_get_pos("static_spawnpoint")
+			local spawn_pos = core.settings:get_pos("static_spawnpoint")
 				or vec_new(0, 0, 0)
 			return get_compass_angle(pos, spawn_pos, dir)
 		else

@@ -16,7 +16,7 @@ local alt_max = 200
 local checks = 128 * 128
 -- Starting point for biome checks. This also sets the y co-ordinate for all
 -- points checked, so the suitable biomes must be active at this y.
-local start_pos = minetest.setting_get_pos("static_spawnpoint") or {x = 0, y = 8, z = 0}
+local start_pos = core.settings:get_pos("static_spawnpoint") or {x = 0, y = 8, z = 0}
 
 if vl_unittests and vl_unittests.enabled then
 	vl_unittests.test("invalid spawn points use a safe fallback", function()
@@ -188,7 +188,7 @@ function mcl_spawn.get_world_spawn_pos()
 	local pos
 
 	-- Static spawn position
-	pos = core.setting_get_pos("static_spawnpoint")
+	pos = core.settings:get_pos("static_spawnpoint")
 	if pos then return pos end
 
 	-- World spawn position

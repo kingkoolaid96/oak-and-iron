@@ -51,7 +51,7 @@ local function xp_step(self, dtime)
 			local pos = self.object:get_pos()
 			local pos2 = collector:get_pos()
 
-			local player_velocity = collector:get_velocity() or collector:get_player_velocity()
+			local player_velocity = collector:get_velocity()
 
 			pos2.y = pos2.y + 0.8
 

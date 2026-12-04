@@ -193,7 +193,7 @@ function mcl_hunger.eat_effects(user, itemname, pos, hunger_change, item_def, pi
 			-- Special item definition field: _food_particles
 			-- If false, force item to not spawn any food particles when eaten
 			if def._food_particles ~= false and texture and texture ~= "" then
-				local v = user:get_velocity() or user:get_player_velocity()
+				local v = user:get_velocity()
 				for i = 0, math.min(math.max(8, hunger_change*2), 25) do
 					core.add_particle({
 						pos = { x = pos.x, y = pos.y, z = pos.z },
