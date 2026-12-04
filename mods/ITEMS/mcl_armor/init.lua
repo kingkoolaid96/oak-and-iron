@@ -59,7 +59,7 @@ mcl_armor = {
 	player_view_range_factors = {},
 	trims = {
 		core_textures   = {},
-		blacklisted     = {["mcl_armor:elytra"]=true, ["mcl_armor:elytra_enchanted"]=true},
+		blacklisted     = {},
 		overlays        = {"sentry","dune","coast","wild","tide","ward","vex","rib","snout","eye","spire","silence","wayfinder"},
 		translations    = {
 			sentry = S("Sentry"),

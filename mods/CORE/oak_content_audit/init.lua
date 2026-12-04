@@ -6,6 +6,7 @@ if not t.enabled then return end
 -- This is deliberately not loaded by gameplay code or used to filter rewards.
 local removed_prefixes = {"mcl_nether:", "mcl_end:", "mcl_portals:", "mcl_blackstone:", "mcl_crimson:"}
 local removed_exact = {
+	["mcl_armor:elytra"] = true, ["mcl_armor:elytra_enchanted"] = true,
 	["mcl_mobitems:shulker_shell"] = true, ["mcl_throwing:ender_pearl"] = true,
 	["mcl_potions:dragon_breath"] = true, ["mcl_potions:ominous"] = true,
 	["mcl_potions:withering"] = true, ["mcl_potions:compat_potion"] = true,
@@ -348,4 +349,14 @@ t.test_final("bone overrides apply scale-only changes and clear absolute compone
 	mcl_util.set_bone_position(obj, "test")
 	assert(writes == 3 and not current.position.absolute and not current.rotation.absolute and not current.scale.absolute,
 		"absolute identity override was not cleared")
+end)
+
+t.test_final("retired gliding is absent and ordinary fireworks remain registered", function()
+	assert(not core.registered_items["mcl_armor:elytra"])
+	assert(not core.registered_items["mcl_armor:elytra_enchanted"])
+	assert(mcl_playerplus.elytra == nil, "obsolete gliding state is still exported")
+	local rocket = core.registered_items["vl_fireworks:rocket"]
+	assert(rocket and rocket.on_place and rocket._on_dispense, "ordinary fireworks must still work")
+	assert(not rocket.on_use, "obsolete rocket flight handler remains")
+	assert(core.registered_entities["vl_fireworks:rocket"], "firework projectile is missing")
 end)

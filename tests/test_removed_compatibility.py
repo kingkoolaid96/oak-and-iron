@@ -314,3 +314,17 @@ def test_mapgen_ore_flag_is_independent_of_decoration_flag():
 def test_fall_trace_handles_zero_velocity():
     source = (REPO / "mods/PLAYER/mcl_playerplus/init.lua").read_text()
     assert "v_axis_max > 0 and vector.divide(velocity, v_axis_max) or vector.zero()" in source
+
+def test_retired_gliding_has_no_active_lua_references():
+    matches = []
+    for path in (REPO / "mods").rglob("*.lua"):
+        relative = path.relative_to(REPO)
+        if relative.parts[:3] == ("mods", "CORE", "oak_content_audit"):
+            continue
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if line.lstrip().startswith("--"):
+                continue
+            if re.search(r"\belytra\b|elytra_|_elytra\b|ely_rocket", line, re.I):
+                matches.append(f"{relative}:{number}: {line.strip()}")
+    assert not matches, "Retired gliding references remain:\n" + "\n".join(matches)
+    assert "mcl_elytra_" not in (REPO / "settingtypes.txt").read_text()
