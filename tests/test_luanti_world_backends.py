@@ -94,14 +94,32 @@ def _log_text(log):
     return log.read_text(encoding="utf-8", errors="replace")
 
 
+def _server_command(luanti_bin, world, config, port):
+    # Dedicated binaries already run in server mode and reject --server.
+    name = Path(luanti_bin).stem.lower()
+    mode = [] if name in {"luantiserver", "minetestserver"} else ["--server"]
+    return [
+        str(luanti_bin), *mode, "--gameid", "oak_and_iron",
+        "--world", str(world), "--config", str(config), "--port", str(port),
+    ]
+
+
+def test_server_command_supports_dedicated_and_combined_binaries():
+    for name in ("luantiserver", "minetestserver", "luantiserver.exe", "minetestserver.exe",
+                 "luanti", "minetest", "luanti.exe", "minetest.exe"):
+        binary = Path("bin") / name
+        expected = [] if binary.stem in {"luantiserver", "minetestserver"} else ["--server"]
+        assert _server_command(binary, Path("world"), Path("config"), 30001) == [
+            str(binary), *expected, "--gameid", "oak_and_iron",
+            "--world", "world", "--config", "config", "--port", "30001",
+        ]
+
+
 def _run_server(engine_home, luanti_bin, world, config, log, marker="listening on"):
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
-    command = [
-        str(luanti_bin), "--server", "--gameid", "oak_and_iron",
-        "--world", str(world), "--config", str(config), "--port", str(port),
-    ]
+    command = _server_command(luanti_bin, world, config, port)
     with log.open("w", encoding="utf-8") as output:
         process = subprocess.Popen(
             command, cwd=engine_home, stdout=output, stderr=subprocess.STDOUT,

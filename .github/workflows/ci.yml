@@ -34,7 +34,7 @@ jobs:
           PY
       - name: Repository static regressions
         run: |
-          /usr/bin/python3 -m pytest -q -rs tests/test_compass_compatibility.py tests/test_removed_compatibility.py
+          /usr/bin/python3 -m pytest -q -rs tests/test_compass_compatibility.py tests/test_removed_compatibility.py tests/test_luanti_world_backends.py -k 'not test_fresh_world_configures_sqlite_for_all_storage_backends'
           python3 tools/check_rebrand.py
       - name: Lua syntax
         run: |
@@ -65,7 +65,7 @@ jobs:
           cmake --build "$RUNNER_TEMP/luanti/build" --parallel 2
           mkdir -p "$RUNNER_TEMP/luanti/games" "$RUNNER_TEMP/oak-evidence"
           ln -s "$GITHUB_WORKSPACE" "$RUNNER_TEMP/luanti/games/oak_and_iron"
-          for bin in luantiserver luanti minetestserver; do
+          for bin in luantiserver minetestserver; do
             if test -x "$RUNNER_TEMP/luanti/bin/$bin"; then
               echo "OAK_IRON_LUANTI_BIN=$RUNNER_TEMP/luanti/bin/$bin" >> "$GITHUB_ENV"
               break
@@ -79,7 +79,7 @@ jobs:
         run: |
           cd "$OAK_IRON_LUANTI_HOME"
           printf 'vl_unittests_enabled = true\nbind_address = 127.0.0.1\nserver_announce = false\n' > "$RUNNER_TEMP/oak-unit.conf"
-          timeout 180 "$OAK_IRON_LUANTI_BIN" --server --gameid oak_and_iron \
+          timeout 180 "$OAK_IRON_LUANTI_BIN" --gameid oak_and_iron \
             --world "$RUNNER_TEMP/oak-unit-world" --config "$RUNNER_TEMP/oak-unit.conf" \
             --logfile "$RUNNER_TEMP/oak-evidence/engine.log" 2>&1 | tee "$RUNNER_TEMP/oak-evidence/engine-console.log"
           python3 - <<'PY'
