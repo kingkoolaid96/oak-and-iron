@@ -115,6 +115,7 @@ assert(#contentdb.download_queue == 0)
         with tempfile.TemporaryDirectory() as tmp:
             builtin = Path(tmp) / "builtin"
             package.copy_menu_overlay(builtin)
+            self.assertFalse((builtin / "README.md").exists())
             records = package.verify_staged_menu(builtin)
             self.assertEqual(set(records), set(package.MENU_BASE_HASHES))
             relative = "mainmenu/tab_about.lua"

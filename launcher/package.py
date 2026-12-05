@@ -37,7 +37,9 @@ MENU_BASE_HASHES = {
 
 def copy_menu_overlay(builtin):
     """Overlay our Luanti 5.18 menu onto a staged, package-relative engine."""
-    shutil.copytree(HERE / "menu_overlay", builtin, dirs_exist_ok=True)
+    overlay = HERE / "menu_overlay"
+    shutil.copytree(overlay, builtin, dirs_exist_ok=True,
+                    ignore=lambda path, names: {"README.md"} if Path(path) == overlay else set())
 
 
 def verify_staged_menu(builtin):
@@ -48,6 +50,8 @@ def verify_staged_menu(builtin):
         if not source.is_file():
             continue
         relative = source.relative_to(overlay).as_posix()
+        if relative == "README.md":
+            continue  # Overlay documentation is not an engine builtin.
         if relative not in MENU_BASE_HASHES:
             raise ValueError("Overlay lacks pinned upstream builtin hash: " + relative)
         staged = builtin / relative
