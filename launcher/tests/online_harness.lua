@@ -2,6 +2,13 @@ fgettext = function(s) return s end
 DIR_DELIM = "/"
 local disk, snapshots, settings, starts = {}, {}, {name="Alex", remote_port="30000"}, 0
 local written_snapshots = {}
+-- Model JSON serialization as a value copy, not a shared live Lua table.
+local function clone(value)
+  if type(value) ~= "table" then return value end
+  local result = {}
+  for key, item in pairs(value) do result[key] = clone(item) end
+  return result
+end
 local original_open = io.open
 io.open = function(path, mode)
   if path == "/user/oak-iron-servers.json" then
@@ -18,8 +25,8 @@ core = {
   },
   get_user_path = function() return "/user" end,
   formspec_escape = function(s) return tostring(s or ""):gsub("([\\%[%];,])", "\\%1") end,
-  write_json = function(t) snapshots[#snapshots+1] = t; written_snapshots[#written_snapshots+1] = t; return "json" .. #snapshots end,
-  parse_json = function(s) if s == "bad" then error("corrupt") end; return snapshots[tonumber((s or ""):match("^json(%d+)$"))] end,
+  write_json = function(t) snapshots[#snapshots+1] = clone(t); written_snapshots[#written_snapshots+1] = clone(t); return "json" .. #snapshots end,
+  parse_json = function(s) if s == "bad" then error("corrupt") end; return clone(snapshots[tonumber((s or ""):match("^json(%d+)$"))]) end,
   safe_file_write = function(path, value) disk[path] = value; return true end,
   explode_textlist_event = function(s) local t,i = s:match("^(%u+):(%d+)$"); return {type=t,index=tonumber(i)} end,
   start = function() starts = starts + 1 end,
@@ -73,11 +80,15 @@ act({server_name="Draft", server_address="new.local", server_port="31337"})
 assert(form():find("server_name;;Draft]",1,true) and form():find("server_address;;new.local]",1,true), "edit draft survives non-save events")
 act({online_save=true, server_name="Friends", server_address="host.local", server_port="30001"})
 assert(form():find("Friends",1,true) and not form():find("Home",1,true), "edit persisted")
+tab = load_tab(); d = {}
+assert(form():find("Friends",1,true) and not form():find("Home",1,true), "edited entry survives module reload")
 act({online_servers="CHG:1"})
 act({online_join=true, te_name="Alex", te_pwd="secret"})
 assert(starts == 1 and gamedata.address == "host.local" and gamedata.port == 30001 and gamedata.playername == "Alex" and gamedata.password == "secret" and gamedata.mode == "join" and gamedata.selected_world == 0, "join selected server")
 act({online_remove=true})
 assert(not form():find("Friends",1,true), "remove persisted")
+tab = load_tab(); d = {}
+assert(not form():find("Friends",1,true), "removed entry stays removed after module reload")
 act({online_connect=true, te_address="example.net", te_port="30000", te_name="Bob", te_pwd="pw"})
 assert(starts == 2 and gamedata.address == "example.net" and gamedata.playername == "Bob" and gamedata.password == "pw", "direct connect supplies credentials")
 core.settings.get_bool = function() return true end

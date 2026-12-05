@@ -1,3 +1,5 @@
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -74,6 +76,36 @@ class LauncherTests(unittest.TestCase):
         self.assertEqual(result, 0)
         self.assertEqual(self.config.read_text(encoding="utf-8"), "name = Player\nmenu_last_game = oak_and_iron\n")
         run.assert_called_once_with([str(self.exe), "--config", str(self.config), "--gameid", main.GAME_ID], cwd=self.engine)
+
+    def test_native_launcher_imports_and_starts_without_tkinter(self):
+        # Simulate a Python installation without Tk, even when this runner has it.
+        script = """
+import builtins
+import sys
+from pathlib import Path
+from unittest.mock import patch
+real_import = builtins.__import__
+def without_tk(name, *args, **kwargs):
+    if name == "tkinter" or name.startswith("tkinter."):
+        raise ModuleNotFoundError("simulated missing tkinter")
+    return real_import(name, *args, **kwargs)
+builtins.__import__ = without_tk
+import main
+assert main.tk is None
+with patch.object(main, "native_menu_command", return_value=["luanti"]), \\
+     patch.object(main, "ensure_config"), patch.object(main.subprocess, "run") as run:
+    run.return_value.returncode = 0
+    assert main.start_native_menu() == 0
+    run.assert_called_once_with(["luanti"], cwd=main.ENGINE)
+with patch.object(main, "ROOT", Path(sys.argv[1])):
+    main.report_startup_error(ValueError("test failure"))
+    assert (main.ROOT / "launcher-error.txt").read_text().strip() == "test failure"
+"""
+        result = subprocess.run(
+            [sys.executable, "-c", script, self.tmp.name],
+            cwd=Path(main.__file__).parent, capture_output=True, text=True, timeout=30,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_commands(self):
         with patch.object(main,"executable",return_value=self.exe):

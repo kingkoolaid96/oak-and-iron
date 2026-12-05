@@ -40,6 +40,30 @@ def copy_menu_overlay(builtin):
     shutil.copytree(HERE / "menu_overlay", builtin, dirs_exist_ok=True)
 
 
+def verify_staged_menu(builtin):
+    """Record the intended stock-to-Oak builtin changes and verify staged files."""
+    overlay = HERE / "menu_overlay"
+    records = {}
+    for source in sorted(overlay.rglob("*")):
+        if not source.is_file():
+            continue
+        relative = source.relative_to(overlay).as_posix()
+        if relative not in MENU_BASE_HASHES:
+            raise ValueError("Overlay lacks pinned upstream builtin hash: " + relative)
+        staged = builtin / relative
+        expected = digest(source)
+        if not staged.is_file() or digest(staged) != expected:
+            raise ValueError("Staged menu overlay differs from source: " + relative)
+        records[relative] = {
+            "upstream_sha256": MENU_BASE_HASHES[relative],
+            "oak_and_iron_sha256": expected,
+        }
+    missing = set(MENU_BASE_HASHES) - set(records)
+    if missing:
+        raise ValueError("Pinned builtin overlay missing: " + ", ".join(sorted(missing)))
+    return records
+
+
 def copy_game(target):
     # Copy tracked game files only, not local saves, secrets, build artifacts or .git.
     files = subprocess.check_output(["git","-C",str(GAME),"ls-files","-z"]).split(b"\0")
@@ -125,6 +149,7 @@ def build(engine, source, out, engine_version, additional_sources=()):
         bundled=staging/"engine"
         shutil.copytree(engine,bundled,ignore=shutil.ignore_patterns("worlds","worldmods","clientmods","screenshots","cache","debug.txt"))
         copy_menu_overlay(bundled/"builtin")
+        menu_overlays=verify_staged_menu(bundled/"builtin")
         games=bundled/"games"
         if games.exists():
             shutil.rmtree(games)
@@ -147,7 +172,7 @@ def build(engine, source, out, engine_version, additional_sources=()):
         subprocess.run(["git","-C",str(GAME),"archive","--format=zip","--output="+str(notices/"oak-and-iron-source.zip"),"HEAD"],check=True)
         shutil.copy2(HERE/"README.md",staging/"README.md")
         commit=subprocess.check_output(["git","-C",str(GAME),"rev-parse","HEAD"],text=True).strip()
-        (staging/"build-info.json").write_text(json.dumps({"engine_version":engine_version,"engine_source_sha256":digest(source),"additional_sources":additional_source_records,"game_commit":commit},indent=2)+"\n",encoding="utf-8")
+        (staging/"build-info.json").write_text(json.dumps({"engine_version":engine_version,"engine_source_sha256":digest(source),"additional_sources":additional_source_records,"game_commit":commit,"menu_overlays":menu_overlays},indent=2)+"\n",encoding="utf-8")
         # Do not ship test-created logs or configuration.
         for name in ("debug.txt","minetest.conf"):
             (bundled/name).unlink(missing_ok=True)

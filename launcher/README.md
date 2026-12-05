@@ -8,7 +8,7 @@ Extract the entire distribution to a writable directory. On Windows run OakAndIr
 
 ## Build a release
 
-Build on each target OS (64-bit Windows and x86-64 Linux initially). Use Python 3.10 or later with working Tkinter, Git, and a virtual environment. Install PyInstaller 6.16.0 in the environment. On Linux install the distribution's python3-tk and native build/runtime dependencies if needed.
+Build on each target OS (64-bit Windows and x86-64 Linux initially). Use a Python interpreter supported by the pinned PyInstaller release, Git, and a virtual environment. Python 3.14.9 was used successfully for earlier launcher tests; do not use Python 3.15 for packaging unless the pinned PyInstaller release supports it. Tkinter is optional for the native launcher and its non-GUI tests; install it if testing the legacy UI or GUI error dialog. Install PyInstaller 6.16.0 in the environment. On Linux install the distribution's python3-tk and native build/runtime dependencies if needed.
 
 1. Clone this repository, checkout the desired commit and ensure tracked changes are clean.
 2. Use the Luanti 5.18.0 engine release for this launcher menu overlay. The adapted menu files are based on that version's built-in Lua APIs. Check the engine version against the inherited game requirements and run the smoke tests below. Do not use an unpinned latest binary.
@@ -48,7 +48,10 @@ Use a new directory for each version. Stop all game/server processes, back up th
 
 ## Release smoke tests (both platforms)
 
-- Clean machine without Luanti/Python: launch package, create world, exit, reopen and verify world persistence.
+- Run full launcher unittest discovery with a supported Python interpreter and LuaJIT (or a compatible Lua interpreter); record passes, skips and errors separately. No import errors or skipped required release tests are acceptable.
+- Clean machine without Luanti/Python: launch package, create a new world using the native GUI, enter it without any manual server initialization, exit normally, reopen and verify world persistence. Preserve the original logs if the first attempt fails; a recovered world does not satisfy this test.
+- Add a saved server, restart the launcher, edit the saved server, restart again, remove it, and restart once more. Verify the endpoint and absence of stored passwords. Inspect the actual Content and Settings tabs, not only the Lua harness.
+- Compare any engine builtin SHA mismatch warnings against the upstream and Oak & Iron overlay hashes in build-info.json. Verify the packaged files still match the recorded Oak & Iron SHA-256 values. Investigate warnings outside the intended overlay list; do not globally disable integrity warnings.
 - Join a compatible test server with and without password; test wrong password and unreachable server.
 - Start dedicated server, connect, stop gracefully and verify persistence.
 - Verify game discovery and that the native engine menu opens with Oak & Iron available; check engine errors and in-game exit.
