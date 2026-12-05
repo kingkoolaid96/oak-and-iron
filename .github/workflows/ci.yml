@@ -1,0 +1,121 @@
+name: Oak & Iron CI
+
+on:
+  push:
+    branches: ['**']
+    tags: ['experimental-*', 'v*', '[0-9]*']
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y luajit python3-pytest python3-tk
+      - name: Launcher regression suite (no skips)
+        run: |
+          python3 - <<'PY'
+          import sys
+          import unittest
+          suite = unittest.defaultTestLoader.discover("launcher", pattern="test_*.py")
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          sys.exit(not (result.wasSuccessful() and result.testsRun > 0 and not result.skipped))
+          PY
+      - name: Repository static regressions
+        run: |
+          /usr/bin/python3 -m pytest -q -rs tests/test_compass_compatibility.py tests/test_removed_compatibility.py
+          python3 tools/check_rebrand.py
+      - name: Lua syntax
+        run: |
+          find mods launcher/menu_overlay -type f -name '*.lua' -print0 |
+            xargs -0 -r -n1 sh -c 'luajit -b "$1" /dev/null || exit 255' sh
+
+  engine-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install headless engine build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake ninja-build git pkg-config \
+            libcurl4-openssl-dev libgmp-dev libjsoncpp-dev libluajit-5.1-dev \
+            libsqlite3-dev libzstd-dev zlib1g-dev libssl-dev python3-pytest
+      - name: Build pinned Luanti server
+        run: |
+          git clone --depth 1 --branch 5.18.0 https://github.com/luanti-org/luanti.git "$RUNNER_TEMP/luanti"
+          test "$(git -C "$RUNNER_TEMP/luanti" rev-parse HEAD)" = e8f12bf1b93245cfc479ea21787beb1ec472cce9
+          git -C "$RUNNER_TEMP/luanti" submodule update --init --recursive
+          cmake -S "$RUNNER_TEMP/luanti" -B "$RUNNER_TEMP/luanti/build" -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release -DRUN_IN_PLACE=TRUE -DBUILD_CLIENT=FALSE -DBUILD_SERVER=TRUE \
+            -DENABLE_GETTEXT=FALSE -DENABLE_CURSES=FALSE
+          cmake --build "$RUNNER_TEMP/luanti/build" --parallel 2
+          mkdir -p "$RUNNER_TEMP/luanti/games" "$RUNNER_TEMP/oak-evidence"
+          ln -s "$GITHUB_WORKSPACE" "$RUNNER_TEMP/luanti/games/oak_and_iron"
+          for bin in luantiserver luanti minetestserver; do
+            if test -x "$RUNNER_TEMP/luanti/bin/$bin"; then
+              echo "OAK_IRON_LUANTI_BIN=$RUNNER_TEMP/luanti/bin/$bin" >> "$GITHUB_ENV"
+              break
+            fi
+          done
+          grep -q '^OAK_IRON_LUANTI_BIN=' "$GITHUB_ENV"
+          echo "OAK_IRON_LUANTI_HOME=$RUNNER_TEMP/luanti" >> "$GITHUB_ENV"
+          echo "OAK_IRON_TEST_TMPDIR=$RUNNER_TEMP" >> "$GITHUB_ENV"
+      - name: Engine gameplay unit tests
+        shell: bash
+        run: |
+          cd "$OAK_IRON_LUANTI_HOME"
+          printf 'vl_unittests_enabled = true\nbind_address = 127.0.0.1\nserver_announce = false\n' > "$RUNNER_TEMP/oak-unit.conf"
+          timeout 180 "$OAK_IRON_LUANTI_BIN" --server --gameid oak_and_iron \
+            --world "$RUNNER_TEMP/oak-unit-world" --config "$RUNNER_TEMP/oak-unit.conf" \
+            --logfile "$RUNNER_TEMP/oak-evidence/engine.log" 2>&1 | tee "$RUNNER_TEMP/oak-evidence/engine-console.log"
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          log = Path(os.environ["RUNNER_TEMP"]) / "oak-evidence" / "engine-console.log"
+          records = []
+          for line in log.read_text(errors="replace").splitlines():
+              if "[vl_unittests] " in line:
+                  records.append(json.loads(line.split("[vl_unittests] ", 1)[1]))
+          summaries = [r for r in records if r.get("event") == "summary"]
+          tests = [r for r in records if r.get("event") == "test"]
+          assert len(summaries) == 1, summaries
+          summary = summaries[0]
+          assert summary["total"] == summary["passed"] == len(tests) >= 40, summary
+          assert summary["failed"] == 0 and all(r["status"] == "pass" for r in tests), summary
+          print(summary)
+          PY
+      - name: World storage integration regression
+        shell: bash
+        run: |
+          /usr/bin/python3 -m pytest -v -rs tests/test_luanti_world_backends.py \
+            --junitxml="$RUNNER_TEMP/oak-evidence/storage.xml" 2>&1 | tee "$RUNNER_TEMP/oak-evidence/storage.log"
+          python3 - <<'PY'
+          import os
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          root = ET.parse(Path(os.environ["RUNNER_TEMP"]) / "oak-evidence" / "storage.xml")
+          cases = root.findall(".//testcase")
+          assert cases and all(c.find("skipped") is None and c.find("failure") is None and c.find("error") is None for c in cases)
+          PY
+      - name: Preserve engine evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: headless-engine-evidence
+          path: ${{ runner.temp }}/oak-evidence
+          if-no-files-found: warn
