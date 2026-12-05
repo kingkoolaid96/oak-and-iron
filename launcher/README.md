@@ -1,10 +1,10 @@
 # Oak & Iron standalone launcher
 
-Development preview; not a released binary. GPL-3.0-or-later. The Luanti engine remains independently licensed and replaceable; VoxeLibre's original licenses and credits remain in the game folder.
+Experimental standalone distributions are available on [GitHub Releases](https://github.com/kingkoolaid96/oak-and-iron/releases). They are unsupported previews, not stable releases. GPL-3.0-or-later. The Luanti engine remains independently licensed and replaceable; VoxeLibre's original licenses and credits remain in the game folder.
 
 ## Player experience
 
-Extract the entire distribution to a writable directory. On Windows run OakAndIron.exe; on Linux extract the tar.gz and run ./OakAndIron. No separate Luanti or Python installation is needed. Linux still requires compatible system graphics/audio libraries. The launcher uses Oak & Iron's adapted Luanti menu: create and select worlds, host or join a server, manage mods and texture packs, and adjust settings. Oak & Iron is the fixed game; the menu does not offer other games. In multiplayer, connect directly or add, edit, remove and join your saved server entries. Servers in that list are user-designated, not automatically verified as Oak & Iron.
+Extract the entire distribution to a writable directory. On Linux verify the matching SHA-256 file with `sha256sum -c <checksum-file>`, extract the tar.gz, then run `./OakAndIron` inside the extracted folder. On Windows run OakAndIron.exe when a validated Windows package becomes available. No separate Luanti or Python installation is needed. Linux still requires compatible system graphics/audio libraries. The launcher uses Oak & Iron's adapted Luanti menu: create and select worlds, host or join a server, manage mods and texture packs, and adjust settings. Oak & Iron is the fixed game; the menu does not offer other games. In multiplayer, connect directly or add, edit, remove and join your saved server entries. Servers in that list are user-designated, not automatically verified as Oak & Iron.
 
 ## Build a release
 
@@ -14,15 +14,15 @@ Build on each target OS (64-bit Windows and x86-64 Linux initially). Use a Pytho
 2. Use the Luanti 5.18.0 engine release for this launcher menu overlay. The adapted menu files are based on that version's built-in Lua APIs. Check the engine version against the inherited game requirements and run the smoke tests below. Do not use an unpinned latest binary.
 3. On Windows, extract the official portable Windows ZIP for the chosen release. On Linux, build Luanti at that exact tag with the dependencies and instructions in the corresponding upstream source (https://github.com/luanti-org/luanti); set CMake RUN_IN_PLACE=TRUE and BUILD_CLIENT=TRUE. Stage the compiled run-in-place distribution with its bin, builtin, client resources, textures, fonts, locale files and required libraries/licenses. Do not supply a system-installed executable alone. Use a pristine, writable engine folder; the packager rejects several common user-data locations and checks game discovery.
 4. Obtain the exact corresponding engine source archive including any patches and required third-party sources. Retain the engine's license notices. For public releases also document the actual build configuration, toolchain, dependency versions and source/license obligations for bundled libraries, Python, Tcl/Tk and PyInstaller. Do not publish until these have been verified.
-5. Run from the game repository root:
+5. Complete the [release evidence and provenance checklist](https://github.com/kingkoolaid96/oak-and-iron/blob/work/remove-high-fantasy-dimensions/docs/RELEASE_EVIDENCE.md) in the source checkout, prepare the reviewed provenance JSON, and run from the game repository root:
 
 ```sh
 python -m pip install PyInstaller==6.16.0
 python -m unittest discover -s launcher -p 'test_*.py'
-python launcher/package.py --engine /path/to/portable-engine --engine-source /path/to/exact-source.tar.gz --engine-version EXACT_VERSION --out /path/to/dist/OakAndIron
+python launcher/package.py --engine /path/to/portable-engine --engine-source /path/to/exact-source.tar.gz --engine-version 5.18.0 --release --provenance /path/to/provenance.json --out /path/to/dist/OakAndIron
 ```
 
-On Windows use the same command with Windows paths and the exact engine source archive. On Linux the output is a tar.gz (preserving execute permissions); on Windows it is a ZIP. The script refuses an existing output, checks that the engine discovers oak_and_iron, freezes the Python launcher, includes source archives and writes build-info.json. It prints the archive SHA-256. Source archive correspondence and dependency redistribution obligations are release-maintainer responsibilities, not automatically verified by this script.
+On Windows use the same command with Windows paths and the exact engine source archive. On Linux the output is a tar.gz (preserving execute permissions); on Windows it is a ZIP. The script refuses an existing output, checks that the engine discovers oak_and_iron, freezes the Python launcher, includes source archives and writes build-info.json. It prints the archive SHA-256. Use `--additional-source` for each required additional source archive. The public-build flag validates the presence of provenance fields, not their truth or licensing compliance. Source archive correspondence and dependency redistribution obligations remain release-maintainer responsibilities. Local-only builds may omit `--release` and provenance; never publish those as reviewed public artifacts.
 
 ## Dedicated server
 
