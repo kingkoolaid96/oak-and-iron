@@ -285,53 +285,6 @@ minetest.register_craftitem("mcl_mobitems:earthen_ash",{
 	stack_max = 64,
 })
 
-minetest.register_craftitem("mcl_mobitems:flaming_rod", {
-	description = S("Flaming Rod"),
-	_doc_items_longdesc = S("This is a crafting component dropped from dead fire elementals."),
-	wield_image = "vl_mobitems_flaming_rod.png",
-	inventory_image = "vl_mobitems_flaming_rod.png",
-	groups = { craftitem = 1 },
-	stack_max = 64,
-})
-core.register_alias("mcl_mobitems:blaze_rod", "mcl_mobitems:flaming_rod")
-
-minetest.register_craftitem("mcl_mobitems:flaming_powder", {
-	description = S("Flaming Powder"),
-	_doc_items_longdesc = S("This item is mainly used for crafting."),
-	wield_image = "vl_mobitems_flaming_powder.png",
-	inventory_image = "vl_mobitems_flaming_powder.png",
-	groups = { craftitem = 1, brewitem = 1 },
-	stack_max = 64,
-})
-core.register_alias("mcl_mobitems:blaze_powder", "mcl_mobitems:flaming_powder")
-
-minetest.register_craftitem("mcl_mobitems:magma_cream", {
-	description = S("Magma Cream"),
-	_doc_items_longdesc = S("Magma cream is a crafting component."),
-	wield_image = "mcl_mobitems_magma_cream.png",
-	inventory_image = "mcl_mobitems_magma_cream.png",
-	groups = { craftitem = 1, brewitem = 1 },
-	stack_max = 64,
-})
-
-minetest.register_craftitem("mcl_mobitems:ghast_tear", {
-	description = S("Ghast Tear"),
-	_doc_items_longdesc = S("Place this item in an item frame as decoration."),
-	wield_image = "mcl_mobitems_ghast_tear.png",
-	inventory_image = "mcl_mobitems_ghast_tear.png",
-	groups = { brewitem = 1 },
-	stack_max = 64,
-})
-
-minetest.register_craftitem("mcl_mobitems:nether_star", {
-	description = S("Nether Star"),
-	_doc_items_longdesc = S("A nether star is dropped when the Wither dies. Place it in an item frame to show the world how hardcore you are! Or just as decoration."),
-	wield_image = "mcl_mobitems_nether_star.png",
-	inventory_image = "mcl_mobitems_nether_star.png",
-	groups = { craftitem = 1 },
-	stack_max = 64,
-})
-
 minetest.register_craftitem("mcl_mobitems:leather", {
 	description = S("Leather"),
 	_doc_items_longdesc = S("Leather is a versatile crafting component."),
@@ -393,13 +346,6 @@ minetest.register_craftitem("mcl_mobitems:rabbit_stew", {
 	touch_interaction = "short_dig_long_place"
 })
 
-minetest.register_craftitem("mcl_mobitems:shulker_shell", {
-	description = S("Shulker Shell"),
-	_doc_items_longdesc = S("Shulker shells are used in crafting. They are dropped from dead shulkers."),
-	inventory_image = "mcl_mobitems_shulker_shell.png",
-	groups = { craftitem = 1 },
-})
-
 minetest.register_craftitem("mcl_mobitems:slimeball", {
 	description = S("Slimeball"),
 	_doc_items_longdesc = S("Slimeballs are used in crafting. They are dropped from slimes."),
@@ -422,17 +368,6 @@ minetest.register_tool("mcl_mobitems:carrot_on_a_stick", {
 	_doc_items_usagehelp = S("Place it on a saddled pig to mount it. You can now ride the pig like a horse. Pigs will also walk towards you when you just wield the carrot on a stick."),
 	wield_image = "mcl_mobitems_carrot_on_a_stick.png^[transformFY^[transformR90",
 	inventory_image = "mcl_mobitems_carrot_on_a_stick.png",
-	groups = { transport = 1 },
-	_mcl_toollike_wield = true,
-})
-
-minetest.register_tool("mcl_mobitems:warped_fungus_on_a_stick", {
-	description = S("Warped fungus on a Stick"),
-	_tt_help = S("Lets you ride a strider"),
-	_doc_items_longdesc = S("A warped fungus on a stick can be used on saddled striders to ride them."),
-	_doc_items_usagehelp = S("Place it on a saddled strider to mount it. You can now ride the strider like a horse. Striders will also walk towards you when you just wield the fungus on a stick."),
-	wield_image = "mcl_mobitems_warped_fungus_on_a_stick.png^[transformFY^[transformR90",
-	inventory_image = "mcl_mobitems_warped_fungus_on_a_stick.png",
 	groups = { transport = 1 },
 	_mcl_toollike_wield = true,
 })
@@ -542,11 +477,6 @@ core.register_craft({
 })
 
 minetest.register_craft({
-	output = "mcl_mobitems:flaming_powder 2",
-	recipe = {{"mcl_mobitems:flaming_rod"}},
-})
-
-minetest.register_craft({
 	output = "mcl_mobitems:rabbit_stew",
 	recipe = {
 		{ "", "mcl_mobitems:cooked_rabbit", "", },
@@ -578,28 +508,6 @@ minetest.register_craft({
 		{ "", "mcl_fishing:fishing_rod", },
 		{ "mcl_farming:carrot_item", "" },
 	},
-})
-
-minetest.register_craft({
-	output = "mcl_mobitems:warped_fungus_on_a_stick",
-	recipe = {
-		{ "mcl_fishing:fishing_rod", "", },
-		{ "", "mcl_crimson:warped_fungus" },
-	},
-})
-
-minetest.register_craft({
-	output = "mcl_mobitems:warped_fungus_on_a_stick",
-	recipe = {
-		{ "","mcl_fishing:fishing_rod", },
-		{ "mcl_crimson:warped_fungus", "" },
-	},
-})
-
-minetest.register_craft({
-	type = "shapeless",
-	output = "mcl_mobitems:magma_cream",
-	recipe = {"mcl_mobitems:flaming_powder", "mcl_mobitems:slimeball"},
 })
 
 minetest.register_craft({
@@ -635,12 +543,6 @@ minetest.register_craft({
 	output = "mcl_mobitems:cooked_porkchop",
 	recipe = "mcl_mobitems:porkchop",
 	cooktime = 10,
-})
-
-minetest.register_craft({
-	type = "fuel",
-	recipe = "mcl_mobitems:flaming_rod",
-	burntime = 120,
 })
 
 minetest.register_craft({

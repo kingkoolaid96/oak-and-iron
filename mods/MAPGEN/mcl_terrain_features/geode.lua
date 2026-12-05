@@ -20,7 +20,6 @@ local function makegeode(pos,def,pr)
 	local p2 = vector.offset(pos,size,size,size)
 	minetest.emerge_area(p1, p2, function(blockpos, action, calls_remaining, param)
 		if calls_remaining ~= 0 then return end
-		local calcite = {}
 		local nn = minetest.find_nodes_in_area(p1,p2,{"group:material_stone","group:dirt","mcl_core:gravel"})
 
 		if not nn or #nn < 2 then
@@ -45,7 +44,6 @@ local function makegeode(pos,def,pr)
 				if an.name ~= "mcl_amethyst:amethyst_block" then
 					if minetest.get_item_group(an.name,"material_stone") > 0 then
 						set_node_no_bedrock(pp,{name="mcl_amethyst:calcite"})
-						table.insert(calcite,pp)
 						if pr:next(1,5) == 1 then
 							set_node_no_bedrock(v,{name="mcl_amethyst:budding_amethyst_block"})
 						end
@@ -56,12 +54,6 @@ local function makegeode(pos,def,pr)
 				end
 			end
 			if all_amethyst then set_node_no_bedrock(v,{name="air"}) end
-		end
-
-		for _,v in pairs(calcite) do
-			for _,vv in pairs(minetest.find_nodes_in_area(vector.offset(v,-1,-1,-1),vector.offset(v,1,1,1),{"group:material_stone"})) do
-				set_node_no_bedrock(vv,{name="mcl_blackstone:basalt_smooth"})
-			end
 		end
 
 		for k,v in pairs(minetest.find_nodes_in_area_under_air(p1,p2,{"mcl_amethyst:amethyst_block","mcl_amethyst:budding_amethyst_block"})) do

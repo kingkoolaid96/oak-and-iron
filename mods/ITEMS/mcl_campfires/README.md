@@ -1,6 +1,6 @@
 mcl_campfires
 ===============
-Adds the campfire and its soul variant.
+Adds the campfire.
 
 License of code
 ---------------

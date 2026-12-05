@@ -196,7 +196,6 @@ mcl_mobs.register_mob("mobs_mc:witch", {
 	max_drops = 3,
 	drops = {
 		{name = "mcl_potions:glass_bottle", chance = 8, min = 0, max = 2, looting = "common",},
-		{name = "mcl_nether:glowstone_dust", chance = 8, min = 0, max = 2, looting = "common",},
 		{name = "mcl_mobitems:gunpowder", chance = 8, min = 0, max = 2, looting = "common",},
 		{name = "mesecons:redstone", chance = 8, min = 0, max = 2, looting = "common",},
 		{name = "mcl_mobitems:spider_eye", chance = 8, min = 0, max = 2, looting = "common",},

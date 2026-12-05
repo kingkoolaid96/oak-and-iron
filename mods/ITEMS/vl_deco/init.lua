@@ -20,14 +20,7 @@ core.register_node("vl_deco:star", {
 	_mcl_blast_resistance = 0.3,
 })
 
-core.register_craft({
-	output = "vl_deco:star 3",
-	recipe = {
-		{ "mcl_nether:glowstone", "mcl_nether:glowstone", "mcl_nether:glowstone" },
-		{ "mcl_nether:glowstone", "mcl_mobitems:nether_star", "mcl_nether:glowstone" },
-		{ "mcl_nether:glowstone", "mcl_nether:glowstone", "mcl_nether:glowstone" }
-	}
-})
+-- Nether Star block crafting is disabled because its ingredient is Wither-only.
 
 -- Scarab
 	

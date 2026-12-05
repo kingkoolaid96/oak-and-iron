@@ -111,6 +111,22 @@ assert(#contentdb.download_queue == 0)
                 package.build(root / 'engine', root / 'source', root / 'output', '5.17.0')
             self.assertFalse((root / 'output').exists())
 
+    def test_staged_menu_manifest_checks_all_overlay_files_and_detects_tampering(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            builtin = Path(tmp) / "builtin"
+            package.copy_menu_overlay(builtin)
+            self.assertFalse((builtin / "README.md").exists())
+            records = package.verify_staged_menu(builtin)
+            self.assertEqual(set(records), set(package.MENU_BASE_HASHES))
+            relative = "mainmenu/tab_about.lua"
+            self.assertEqual(records[relative]["upstream_sha256"],
+                             package.MENU_BASE_HASHES[relative])
+            self.assertEqual(records[relative]["oak_and_iron_sha256"],
+                             package.digest(builtin / relative))
+            (builtin / relative).write_text("unexpected modification", encoding="utf8")
+            with self.assertRaisesRegex(ValueError, "differs from source"):
+                package.verify_staged_menu(builtin)
+
     def test_overlay_is_copied_into_builtin_without_mutating_input(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

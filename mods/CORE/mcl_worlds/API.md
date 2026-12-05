@@ -1,83 +1,62 @@
 # mcl_worlds
-This mod provides utility functions about positions and dimensions.
 
-## mcl_worlds.is_in_void(pos)
-This function returns:
+This mod provides utility functions for positions and the remaining Overworld layer. The Nether and End layers are no longer active dimensions; coordinates below the Overworld are treated as void.
 
-* true, true: if pos is in deep void (deadly)
-* true, false: if the pos is in void (non-deadly)
-* false, false: otherwise
+## `mcl_worlds.is_in_void(pos)`
 
-Params:
+Returns whether a position is void and whether that void is deadly:
 
-* pos: position
+- `true, true`: deep void (deadly)
+- `true, false`: non-deadly void safety margin
+- `false, false`: not void
 
-## mcl_worlds.y_to_layer(y)
-This function is used to calculate the Luanti y layer and dimension of the given y Minecraft layer.
-Mainly used for ore generation.
-Takes a Y coordinate as input and returns:
+`pos` is a position.
 
-* The corresponding Minecraft layer (can be `nil` if void)
-* The corresponding Minecraft dimension ("overworld", "nether" or "end") or "void" if y is in the void
+## `mcl_worlds.y_to_layer(y)`
 
-If the Y coordinate is not located in any dimension, it will return: nil, "void"
+Returns the Minecraft-style layer and dimension for a Luanti Y coordinate:
 
-Params:
+- Within the Overworld: `layer, "overworld", 0`
+- Below the Overworld: `nil, "void", 3`
 
-* y: int
+`y` is an integer coordinate.
 
-## mcl_worlds.pos_to_dimension(pos)
-This function return the Minecraft dimension of pos ("overworld", "nether" or "end") or "void" if y is in the void.
+## `mcl_worlds.pos_to_dimension(pos)`
 
-* pos: position
+Returns the dimension and numeric dimension ID for a position. The only active dimension is `"overworld"`; coordinates below it return `"void"`.
 
-## mcl_worlds.layer_to_y(layer, mc_dimension)
-Takes a Minecraft layer and a “dimension” name and returns the corresponding Y coordinate for VoxeLibre.
-mc_dimension can be "overworld", "nether", "end" (default: "overworld").
+`pos` is a position.
 
-* layer: int
-* mc_dimension: string
+## `mcl_worlds.layer_to_y(layer, mc_dimension)`
 
-## mcl_worlds.has_weather(pos)
-Returns true if pos can have weather, false otherwise.
-Weather can be only in the overworld.
+Converts an Overworld layer to a Luanti Y coordinate. `mc_dimension` may be omitted or set to `"overworld"`; other values return `nil`.
 
-* pos: position
+- `layer`: integer layer
+- `mc_dimension`: optional dimension name
 
-## mcl_worlds.has_dust(pos)
-Returns true if pos can have nether dust, false otherwise.
-Nether dust can be only in the nether.
+## `mcl_worlds.has_weather(pos)`
 
-* pos: position
+Returns whether weather can occur at `pos`. Weather remains limited to the Overworld and its non-deadly void safety margin.
 
-## mcl_worlds.compass_works(pos)
-Returns true if compasses are working at pos, false otherwise.
-In MC, you cant use compass in the nether and the end.
+## `mcl_worlds.compass_works(pos)` and `mcl_worlds.clock_works(pos)`
 
-* pos: position
+Return whether compasses or clocks work at `pos`. Both use the same behavior: they work in the Overworld and non-deadly void safety margin.
 
-## mcl_worlds.compass_works(pos)
-Returns true if clock are working at pos, false otherwise.
-In MC, you cant use clock in the nether and the end.
+## `mcl_worlds.register_on_dimension_change(function(player, dimension, last_dimension))`
 
-* pos: position
+Registers a callback invoked when a player changes between the active Overworld and void classifications. The void is treated as a dimension for compatibility.
 
-## mcl_worlds.register_on_dimension_change(function(player, dimension, last_dimension))
-Register a callback function func(player, dimension).
+- `player`: player who changed position
+- `dimension`: new classification (`"overworld"` or `"void"`)
+- `last_dimension`: previous classification
 
-It will be called whenever a player changes between dimensions.
-The void counts as dimension.
+## `mcl_worlds.registered_on_dimension_change`
 
-* player: player, the player who changed of dimension
-* dimension: string, The new dimension of the player ("overworld", "nether", "end", "void").
-* last_dimension: string, The dimension where the player was ("overworld", "nether", "end", "void").
+Table containing the callbacks registered with `mcl_worlds.register_on_dimension_change()`.
 
+## `mcl_worlds.dimension_change(player, dimension)`
 
-## mcl_worlds.registered_on_dimension_change
-Table containing all function registered with mcl_worlds.register_on_dimension_change()
+Notifies registered callbacks of a player's dimension-classification change.
 
-## mcl_worlds.dimension_change(player, dimension)
-Notify this mod of a dimension change of player to dimension
-
-* player: player, player who changed the dimension
-* dimension: string, new dimension ("overworld", "nether", "end", "void")
+- `player`: player who changed position
+- `dimension`: new classification (`"overworld"` or `"void"`)

@@ -17,12 +17,7 @@ A trapped chest is a container which provides 27 inventory slots. When it is ope
 Emits a redstone signal when opened=Sender et rødsteinssignal når den åpnes
 ##[ ender.lua ]##
 
-Ender chests grant you access to a single personal interdimensional inventory with 27 slots. This inventory is the same no matter from which ender chest you access it from. If you put one item into one ender chest, you will find it in all other ender chests. Each player will only see their own items, but not the items of other players.=Enderkister gir deg tilgang til ett enkelt personlig interdimensjonalt forråd med 27 felter. Denne beholdningen er den samme uansett hvilken endekasse du får tilgang til den fra. Hvis du legger en gjenstand i den ene enderkisten, vil du finne den i alle andre enderkister. Hver spiller vil bare se sine egne gjenstander, men ikke gjenstandene til andre spillere.
-
 Ender Chest=Enderkiste
-27 interdimensional inventory slots=27 interdimensjonale forrådsfelter
-Put items inside, retrieve them from any ender chest=Legg gjenstander inni, hent dem ut fra enhver enderkiste
-Rightclick the ender chest to access your personal interdimensional inventory.=Høyreklikk på enderkisten for å få tilgang til dit personlige interdimensjonale forråd.
 ##[ shulkers.lua ]##
 White Shulker Box=Hvit shulkerboks
 Light Grey Shulker Box=Lysegrå shulkerboks

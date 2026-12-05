@@ -1,4 +1,5 @@
 import hashlib
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -36,6 +37,30 @@ class AdditionalSourceTests(unittest.TestCase):
 
             with self.assertRaises(FileExistsError):
                 package.copy_additional_sources(target, [source])
+
+
+class ProvenanceTests(unittest.TestCase):
+    def test_requires_provenance_for_public_build(self):
+        with self.assertRaisesRegex(ValueError, "provenance"):
+            package.build(Path("engine"), Path("source"), Path("out"), "5.18.0", release=True)
+
+    def test_validates_dependency_disclosure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "provenance.json"
+            data = {
+                "engine_source_revision": "test revision",
+                "engine_build_configuration": "test flags",
+                "toolchain": "test compiler",
+                "build_environment": "test OS",
+                "dependencies": [{"name": "test", "version": "1", "license": "MIT",
+                                  "source": "test source", "notice": "test notice"}],
+            }
+            path.write_text(json.dumps(data), encoding="utf-8")
+            self.assertEqual(package.load_provenance(path), data)
+            del data["dependencies"][0]["license"]
+            path.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "license"):
+                package.load_provenance(path)
 
 
 if __name__ == "__main__":

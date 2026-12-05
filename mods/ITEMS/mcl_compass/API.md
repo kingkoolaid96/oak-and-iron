@@ -13,8 +13,3 @@ current compass position.
   dir: rotational orientation of the compass;
   itemstack: the compass including its optional lodestone metadata.
 
-##mcl_compass/init.lua:function mcl_compass.get_compass_image(pos, dir)
--- Returns partial itemname of a compass with needle direction matching compass position.
--- Legacy compatibility function for mods using older api.
-
-

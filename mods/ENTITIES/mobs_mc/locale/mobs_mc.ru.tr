@@ -70,8 +70,8 @@ Zombie Villager=Зомби-житель
 Witch=Ведьма
 ##[ elementals.lua ]##
 Fire Elemental=
-##[ ender_dragon.lua ]##
-Ender Dragon=Дракон Края
+
+
 ##[ endermite.lua ]##
 Endermite=Эндермит
 ##[ villager_illusioner.lua ]##
@@ -119,8 +119,8 @@ Spider=Паук
 Cave Spider=Пещерный паук
 ##[ vex.lua ]##
 Vex=Досаждатель
-##[ wither.lua ]##
-Wither=Иссушитель
+
+
 ##[ cod.lua ]##
 Cod=Треска
 ##[ salmon.lua ]##

@@ -66,7 +66,7 @@ mcl_mobs.register_mob("mobs_mc:sheep", {
 	xp_max = 3,
 	head_swivel = "head.control",
 	head_eye_height = 1.0,
-	head_bone_position = vector.new( 0, 3.3, -.9 ), -- for minetest <= 5.8
+	head_bone_position = vector.new( 0, 3.3, -.9 ),
 	curiosity = 6,
 	head_yaw="z",
 	visual = "mesh",
@@ -108,7 +108,7 @@ mcl_mobs.register_mob("mobs_mc:sheep", {
 		stand_start = 81, stand_end = 81,
 		walk_start = 81, walk_end = 121, walk_speed = 45,
 		run_start = 81, run_end = 121, run_speed = 60,
-		eat_start = 121, eat_start = 161, eat_loop = false,
+		eat_start = 121, eat_end = 161, eat_loop = false,
 	},
 	follow = { "mcl_farming:wheat_item", "mcl_shepherd:shepherd_staff" },
 	view_range = 12,

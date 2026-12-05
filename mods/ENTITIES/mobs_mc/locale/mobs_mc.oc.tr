@@ -70,8 +70,8 @@ Zombie Villager=Vialatgés Zombia
 Witch=Fachinèira
 ##[ elementals.lua ]##
 Fire Elemental=
-##[ ender_dragon.lua ]##
-Ender Dragon=Dragon de Finuèit
+
+
 ##[ endermite.lua ]##
 Endermite=Finuèibau
 ##[ villager_illusioner.lua ]##
@@ -119,8 +119,8 @@ Spider=Aranha
 Cave Spider=Aranha Venimósa
 ##[ vex.lua ]##
 Vex=Vex
-##[ wither.lua ]##
-Wither=Le Sechaire
+
+
 ##[ cod.lua ]##
 Cod=Merluça
 ##[ salmon.lua ]##

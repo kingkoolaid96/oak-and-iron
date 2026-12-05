@@ -21,8 +21,6 @@ Isn't It Iron Pick=Jarnhakkande gal
 Craft an iron pickaxe using sticks and iron.=Emna ei jarnhakke med pinnar og jarnbarrar.
 DIAMONDS!=DIAMANTAR!
 Pick up a diamond from the floor.=Plukk opp ein diamant frå bakken.
-Playing with Fire=Å leike med eld
-Pick up a flaming rod from the floor.=Plukk opp ein eldstav frå bakken.
 Cow Tipper=Kuveltar
 
 Pick up leather from the floor.@nHint: Cows and some other animals have a chance to drop leather, when killed.=Plukk opp ler fra bakken.@nTips: Kyr og noken andre dyr har ein sjanse til å sleppe ler når de blir drept.
@@ -31,16 +29,8 @@ Getting Wood=Skaff ved
 
 Pick up a wooden item from the ground.@nHint: Punch a tree trunk until it pops out as an item.=Plukk opp ein tregjenstand frå bakken.@nTips: Slå ein trestamme til han utvinnast som ein gjenstand.
 
-Who's Cutting Onions?=Kven skjer løk?
-Pick up a crying obsidian from the floor.=Plukk opp gråtande obsidian frå bakken.
-Hidden in the Depths=Gøymt i djupet
-Pick up an Ancient Debris from the floor.=Plukk opp eldgammalt skrap frå bakken.
-The Next Generation=Neste generasjon
 
-Hold the Dragon Egg.@nHint: Pick up the egg from the ground and have it in your inventory.=Hald drakeegget.@nTips: Plukk opp egget frå bakken og ha det i forrådet ditt.
 
-Sky's the Limit=Himmelen er grensa
-Find the elytra and prepare to fly above and beyond!=Finn vengjane og gjer deg klar til å fly høgt over alt anna!
 Acquire Hardware=Jarnvare
 
 Take an iron ingot from a furnace's output slot.@nHint: To smelt an iron ingot, put a fuel (like coal) and iron ore into a furnace.=Tak ein jarnbarre frå ein omn.@nTips: For å smelte ein jarnbarre, legg brensel (som kol) og jarnmalm i ein omn.
@@ -57,35 +47,21 @@ Sniper Duel=Snikskyttarduell
 
 Hit a skeleton, wither skeleton or stray by bow and arrow from a distance of at least 20 meters.=Treff eit skjelett, visningsskjelett eller ein vandrar med pil og boge frå ein avstand på minst 20 meter.
 
-We Need to Go Deeper=Vi må gå djupare
-Use obsidian and a fire starter to construct a Nether portal.=Bruk obsidian og tennstål til å konstruere ein Nether-portal.
-The End?=Enden?
-Or the beginning?@nHint: Enter an end portal.=Eller byrjinga?@nTips: Gå inn i ein endeportal.
-The Nether=Nether
-Bring summer clothes.@nHint: Enter the Nether.=Ta med sommarklede.@nHint: Reis til Nether.
 Postmortal=Liv etter døden
 Use a Totem of Undying to cheat death.=Bruk eit udøydelegheitstotem for å unngå døden.
 Sweet Dreams=Drøym søtt
 Sleep in a bed to change your respawn point.=Sov i ei seng for å endre startpunktet ditt.
-Not Quite "Nine" Lives=Ikkje heilt "ni" liv.
-Charge a Respawn Anchor to the maximum.=Lad opp eit livsanker til full kapasitet.
 What A Deal!=For eit kjøp!
 Successfully trade with a Villager.=Handla med ein bygdebu.
 Tactical Fishing=Taktisk fisking
 Catch a fish... without a fishing rod!=Fang ein fisk... utan fiskestong!
 The Cutest Predator=Det søtaste rovdyret
 Catch an Axolotl with a bucket!=Fang ein axolotl med ei bøtte!
-Withering Heights=Visnande tilstandar
-Summon the wither from the dead.=Man fram forvitraren frå dei døde.
-Free the End=Frigjer Enden
-Kill the ender dragon. Good Luck!=Drep Enderdraken. Lukke til!
 Fishy Business=Fiskesaker
 Catch a fish.@nHint: Catch a fish, salmon, clownfish, or pufferfish.=Fang ein fisk.@nHint: Fang ein torsk, laks, klovnefisk eller kulefisk.
 Country Lode, Take Me Home=Landleg tilknyting, ta meg heim
 Use a compass on a Lodestone.=Bruk eit kompass på ein leiarstein.
-Serious Dedication=Alvorleg dedikasjon
 
-Use a Netherite Ingot to upgrade a hoe, and then completely reevaluate your life choices.=Bruk ein netherittbarre til å oppgradere ei hakke, og deretter vurder alle livsvala dine på nytt.
 
 Local Brewery=Lokalt bryggeri
 Brew a Potion.@nHint: Take a potion or glass bottle out of the brewing stand.=Brygg eit brygg.@nTips: Tak eit brygg eller ei glasflaske ut av bryggestativet.
@@ -95,8 +71,6 @@ Bring Home the Beacon=Bring varden heim
 Use a beacon.=Bruk ein varde.
 Beaconator=Vardebyggjar
 Use a fully powered beacon.=Bruk en fulladda varde.
-The End... Again...=Enden... igjen...
-Respawn the Ender Dragon.=Gjenoppliv Enderdraken.
 Bee Our Guest=Bierøktar
 
 Use a campfire to collect a bottle of honey from a beehive without aggrivating the bees inside.=Bruk eit bål for å samle ei flaske honning frå ei biekube utan å gjere biene inni sinte.
@@ -131,8 +105,6 @@ Hot Stuff=Varme saker
 Put lava in a bucket.=Ha lava i ei bøtte.
 Ice Bucket Challenge=Isbøtteutfordring
 Obtain an obsidian block.=Skaff ei obsidianblokk.
-Fireball Redirection Service=Eldkule-omdirigeringsteneste
-Defeat a ghast with his own weapon.=Sigre over ein Skrekk med sitt eige våpen.
 Hero of the Village=Landsbyhelt
 Successfully defend a village from a raid=Lukkast med å forsvare ein landsby mot ei herjing.
 Voluntary Exile=Frivillig eksil

@@ -10,7 +10,6 @@ local DEBUG = false
 local modname = core.get_current_modname()
 local modpath = core.get_modpath(modname)
 local S = core.get_translator(modname)
-local has_mcl_portals = core.get_modpath("mcl_portals")
 local gamerule_doFireTick = true
 vl_tuning.setting("gamerule:doFireTick", "bool", {
 	description = S("Whether fire should spread and naturally extinguish"), default = true,
@@ -121,9 +120,9 @@ local flame_sound = core.settings:get_bool("flame_sound", true)
 -- Help texts
 local fire_help, eternal_fire_help
 if fire_enabled then
-	fire_help = S("Fire is a damaging and destructive but short-lived kind of block. It will destroy and spread towards near flammable blocks, but fire will disappear when there is nothing to burn left. It will be extinguished by nearby water and rain. Fire can be destroyed safely by punching it, but it is hurtful if you stand directly in it. If a fire is started above netherrack or a magma block, it will immediately turn into an eternal fire.")
+	fire_help = S("Fire is a damaging and destructive but short-lived kind of block. It will destroy and spread towards near flammable blocks, but fire will disappear when there is nothing to burn left. It will be extinguished by nearby water and rain. Fire can be destroyed safely by punching it, but it is hurtful if you stand directly in it.")
 else
-	fire_help = S("Fire is a damaging but non-destructive short-lived kind of block. It will disappear when there is no flammable block around. Fire does not destroy blocks, at least not in this world. It will be extinguished by nearby water and rain. Fire can be destroyed safely by punching it, but it is hurtful if you stand directly in it. If a fire is started above netherrack or a magma block, it will immediately turn into an eternal fire.")
+	fire_help = S("Fire is a damaging but non-destructive short-lived kind of block. It will disappear when there is no flammable block around. Fire does not destroy blocks, at least not in this world. It will be extinguished by nearby water and rain. Fire can be destroyed safely by punching it, but it is hurtful if you stand directly in it.")
 end
 
 if fire_enabled then
@@ -194,20 +193,8 @@ core.register_node("mcl_fire:fire", {
 	end,
 	drop = "",
 	sounds = {},
-	-- Turn into eternal fire on special blocks, light Nether portal (if possible), start burning timer
+	-- Start the ordinary fire particle effect.
 	on_construct = function(pos)
-		local bpos = {x=pos.x, y=pos.y-1, z=pos.z}
-		local under = get_node(bpos).name
-
-		local dim = mcl_worlds.pos_to_dimension(bpos)
-		if under == "mcl_nether:magma" or under == "mcl_nether:netherrack" or (under == "mcl_core:bedrock" and dim == "end") then
-			swap_node(pos, {name = "mcl_fire:eternal_fire"})
-		end
-
-		if has_mcl_portals then
-			mcl_portals.light_nether_portal(pos)
-		end
-
 		mcl_particles.spawn_smoke(pos, "fire", smoke_pdef)
 	end,
 	on_destruct = function(pos)
@@ -248,11 +235,8 @@ core.register_node("mcl_fire:eternal_fire", {
 	on_punch = function(pos)
 		core.sound_play("fire_extinguish_flame", {pos = pos, gain = 0.15, max_hear_distance = 16}, true)
 	end,
-	-- Start burning timer and light Nether portal (if possible)
+	-- Start burning timer
 	on_construct = function(pos)
-		if has_mcl_portals then --Calling directly core.get_modpath consumes 4x more compute time
-			mcl_portals.light_nether_portal(pos)
-		end
 		mcl_particles.spawn_smoke(pos, "fire", smoke_pdef)
 	end,
 	on_destruct = function(pos)
@@ -478,7 +462,7 @@ else -- Fire enabled
 	--lava fire spread
 	core.register_abm({
 		label = "Ignite fire by lava",
-		nodenames = {"mcl_core:lava_source","mcl_nether:nether_lava_source"},
+		nodenames = {"mcl_core:lava_source"},
 		neighbors = {"group:flammable"},
 		interval = 15,
 		chance = 9,
@@ -579,4 +563,4 @@ core.register_alias("fire:basic_flame", "mcl_fire:fire")
 core.register_alias("fire:permanent_flame", "mcl_fire:eternal_fire")
 
 dofile(modpath..DIR_DELIM.."flint_and_steel.lua")
-dofile(modpath..DIR_DELIM.."fire_charge.lua")
+

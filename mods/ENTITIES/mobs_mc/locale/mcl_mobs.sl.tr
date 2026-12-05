@@ -70,8 +70,8 @@ Zombie Villager=Zombijevski vaščan
 Witch=Čarovnica
 ##[ elementals.lua ]##
 Fire Elemental=Ognjeni elementar
-##[ ender_dragon.lua ]##
-Ender Dragon=Enderjevski zmaj
+
+
 ##[ endermite.lua ]##
 Endermite=Endermit
 ##[ villager_illusioner.lua ]##
@@ -119,8 +119,8 @@ Spider=Pajek
 Cave Spider=Jamski pajek
 ##[ vex.lua ]##
 Vex=Bes
-##[ wither.lua ]##
-Wither=Wither
+
+
 ##[ cod.lua ]##
 Cod=Trska
 ##[ salmon.lua ]##

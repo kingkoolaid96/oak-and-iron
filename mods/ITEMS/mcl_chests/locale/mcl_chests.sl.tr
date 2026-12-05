@@ -17,12 +17,7 @@ A trapped chest is a container which provides 27 inventory slots. When it is ope
 Emits a redstone signal when opened=Oddaja signal rdečega kamna, ko je odprta
 ##[ ender.lua ]##
 
-Ender chests grant you access to a single personal interdimensional inventory with 27 slots. This inventory is the same no matter from which ender chest you access it from. If you put one item into one ender chest, you will find it in all other ender chests. Each player will only see their own items, but not the items of other players.=Ender skrinje vam omogočajo dostop do enotnega osebnega meddimenzijskega inventarja s 27 mesti. Ta inventar je enak ne glede na to, iz katere ender skrinje dostopate do njega. Če daš predmet v eno ender skrinjo, ga boš našel v vseh drugih ender skrinjah. Vsak igralec vidi le svoje predmete, ne pa predmetov drugih igralcev.
-
 Ender Chest=Ender skrinja
-27 interdimensional inventory slots=27 meddimenzijskih mest v inventarju
-Put items inside, retrieve them from any ender chest=Položi predmete noter in jih vzemi iz katere koli ender skrinje
-Rightclick the ender chest to access your personal interdimensional inventory.=Desno kliknite na ender skrinjo za dostop do osebnega meddimenzijskega inventarja.
 ##[ shulkers.lua ]##
 White Shulker Box=Bela Školjkarjeva škatla
 Light Grey Shulker Box=Svetlo siva Školjkarjeva škatla

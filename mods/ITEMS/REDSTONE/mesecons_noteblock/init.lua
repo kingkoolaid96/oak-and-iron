@@ -150,14 +150,10 @@ function mesecon.noteblock_play(pos, param2)
 		soundname="mesecons_noteblock_xylophone_wood"
 	elseif block_below_name == "mcl_core:ironblock" then
 		soundname="mesecons_noteblock_xylophone_metal"
-	elseif block_below_name == "mcl_nether:soul_sand" then
-		soundname="mesecons_noteblock_cowbell"
 	elseif block_below_name == "mcl_core:emeraldblock" then
 		soundname="mesecons_noteblock_squarewave"
 	elseif block_below_name == "mcl_farming:hay_block" then
 		soundname="mesecons_noteblock_banjo"
-	elseif block_below_name == "mcl_nether:glowstone" then
-		soundname="mesecons_noteblock_piano_digital"
 	elseif minetest.get_item_group(block_below_name, "wool") ~= 0 then
 		soundname="mesecons_noteblock_guitar"
 	elseif minetest.get_item_group(block_below_name, "pumpkin") ~= 0 then

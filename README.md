@@ -18,9 +18,20 @@ The goal is a persistent, self-hosted sandbox world where players develop skills
 
 Early development. Oak & Iron starts with the existing VoxeLibre game and will evolve incrementally. The features above describe the project's intended direction, not completed additions. Persistent skill progression is the first planned major gameplay feature.
 
+## Download and play
+
+[Experimental Linux x86-64 builds](https://github.com/kingkoolaid96/oak-and-iron/releases) are available for testing. These are unsupported pre-alpha previews, not stable releases. Download the matching archive and SHA-256 file from the same release, then verify and extract them in a writable directory:
+
+```sh
+sha256sum -c oak-and-iron-*-linux.tar.gz.sha256
+tar -xzf oak-and-iron-*-linux.tar.gz
+```
+
+Open the extracted folder and run `./OakAndIron`. Keep the entire extracted distribution together. No separate Luanti or Python installation is required, but compatible Linux graphics/audio libraries are needed. Back up worlds before upgrading; existing VoxeLibre/MineClone worlds are not supported. Windows packages are not yet validated. Read the specific release notes for test coverage and limitations.
+
 ## Getting started
 
-The initial codebase uses the existing VoxeLibre gameplay systems and Luanti compatibility requirements. See the [getting started guide](GETTING_STARTED.md) and [gameplay guide](HOW_TO_PLAY.md).
+For source installation, the game retains and adapts reusable VoxeLibre systems on Luanti. See the [clean-start policy](docs/clean-start-policy.md) for the distinction between engine support and unsupported upstream save migration. See the [getting started guide](GETTING_STARTED.md) and [gameplay guide](HOW_TO_PLAY.md).
 
 ## Permanent free-software commitment
 

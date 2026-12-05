@@ -1,4 +1,4 @@
-local flame_texture = {"mcl_particles_flame.png", "mcl_particles_soul_fire_flame.png"}
+local flame_texture = "mcl_particles_flame.png"
 
 local smoke_pdef = {
 	amount = 0.5,
@@ -11,7 +11,7 @@ local smoke_pdef = {
 	maxrelpos = { x =  1/16, y = 0.06, z =  1/16 },
 }
 
-local function spawn_flames_floor(pos, flame_type)
+local function spawn_flames_floor(pos)
 
 	-- Flames
 	mcl_particles.add_node_particlespawner(pos, {
@@ -25,14 +25,14 @@ local function spawn_flames_floor(pos, flame_type)
 		maxexptime = 0.6,
 		minsize = 0.7,
 		maxsize = 2,
-		texture = flame_texture[flame_type],
+		texture = flame_texture,
 		glow = minetest.registered_nodes[minetest.get_node(pos).name].light_source,
 	}, "low")
 	-- Smoke
 	mcl_particles.spawn_smoke(pos, "torch", smoke_pdef)
 end
 
-local function spawn_flames_wall(pos, flame_type)
+local function spawn_flames_wall(pos)
 	--local minrelpos, maxrelpos
 	local node = minetest.get_node(pos)
 	local dir = minetest.wallmounted_to_dir(node.param2)
@@ -68,23 +68,11 @@ local function spawn_flames_wall(pos, flame_type)
 		maxexptime = 0.6,
 		minsize = 0.7,
 		maxsize = 2,
-		texture = flame_texture[flame_type],
+		texture = flame_texture,
 		glow = minetest.registered_nodes[node.name].light_source,
 	}, "low")
 	-- Smoke
 	mcl_particles.spawn_smoke(pos, "torch", smoke_pdef)
-end
-
-local function set_flames(pos, flame_type, attached_to)
-	if attached_to == "wall" then
-		return function(pos)
-			spawn_flames_wall(pos, flame_type)
-		end
-	end
-
-	return function(pos)
-		spawn_flames_floor(pos, flame_type)
-	end
 end
 
 local function remove_flames(pos)
@@ -99,11 +87,9 @@ end
 local function check_placement_allowed(node, wdir)
 	-- Torch placement rules: Disallow placement on some nodes. General rule: Solid, opaque, full cube collision box nodes are allowed.
 	-- Special allowed nodes:
-	-- * soul sand
 	-- * mob spawner
-	-- * chorus flower
 	-- * glass, barrier, ice
-	-- * Fence, wall, end portal frame with ender eye: Only on top
+	-- * Fence, wall: Only on top
 	-- * Slab, stairs: Only on top if upside down
 
 	-- Special forbidden nodes:
@@ -115,10 +101,10 @@ local function check_placement_allowed(node, wdir)
 	elseif wdir == 0 then
 		return false
 	elseif not def.buildable_to then
-		if node.name ~= "mcl_core:ice" and node.name ~= "mcl_nether:soul_sand" and node.name ~= "mcl_mobspawners:spawner" and node.name ~= "mcl_core:barrier" and node.name ~= "mcl_end:chorus_flower" and node.name ~= "mcl_end:chorus_flower_dead" and (not def.groups.glass) and
+		if node.name ~= "mcl_core:ice" and node.name ~= "mcl_mobspawners:spawner" and node.name ~= "mcl_core:barrier" and (not def.groups.glass) and
 				((not def.groups.solid) or (not def.groups.opaque)) then
 			-- Only allow top placement on these nodes
-			if node.name == "mcl_end:dragon_egg" or node.name == "mcl_portals:end_portal_frame_eye" or def.groups.fence == 1 or def.groups.wall or def.groups.slab_top == 1 or def.groups.anvil or def.groups.pane or (def.groups.stair == 1 and minetest.facedir_to_dir(node.param2).y ~= 0) then
+			if def.groups.fence == 1 or def.groups.wall or def.groups.slab_top == 1 or def.groups.anvil or def.groups.pane or (def.groups.stair == 1 and minetest.facedir_to_dir(node.param2).y ~= 0) then
 				if wdir ~= 1 then
 					return false
 				end
@@ -139,7 +125,6 @@ function mcl_torches.register_torch(def)
 	def.light = def.light or minetest.LIGHT_MAX
 	def.mesh_floor = def.mesh_floor or "mcl_torches_torch_floor.obj"
 	def.mesh_wall = def.mesh_wall or "mcl_torches_torch_wall.obj"
-	def.flame_type = def.flame_type or 1
 
 	local groups = def.groups or {}
 
@@ -149,7 +134,7 @@ function mcl_torches.register_torch(def)
 	groups.dig_by_water = 1
 	groups.destroy_by_lava_flow = 1
 	groups.dig_by_piston = 1
-	groups.flame_type = def.flame_type or 1
+
 
 	local floordef = {
 		description = def.description,
@@ -229,7 +214,7 @@ function mcl_torches.register_torch(def)
 		on_rotate = false,
 		on_construct = function(pos)
 			if def.particles then
-				set_flames(pos, def.flame_type, "floor")
+				spawn_flames_floor(pos)
 			end
 		end,
 		on_destruct = def.particles and remove_flames,
@@ -260,7 +245,7 @@ function mcl_torches.register_torch(def)
 		on_rotate = false,
 		on_construct = function(pos)
 			if def.particles then
-				set_flames(pos, def.flame_type, "wall")
+				spawn_flames_wall(pos)
 			end
 		end,
 		on_destruct = def.particles and remove_flames,
@@ -281,9 +266,9 @@ minetest.register_lbm({
 	action = function(pos, node)
 		local torch_group = minetest.get_item_group(node.name, "torch")
 		if torch_group == 1 then
-			spawn_flames_floor(pos, minetest.get_item_group(node.name, "flame_type"))
+			spawn_flames_floor(pos)
 		elseif torch_group == 2 then
-			spawn_flames_wall(pos, minetest.get_item_group(node.name, "flame_type"))
+			spawn_flames_wall(pos)
 		end
 	end,
 })

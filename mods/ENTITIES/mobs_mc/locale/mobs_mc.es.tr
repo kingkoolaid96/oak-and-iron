@@ -70,8 +70,8 @@ Zombie Villager=Aldeano zombi
 Witch=Bruja
 ##[ elementals.lua ]##
 Fire Elemental=
-##[ ender_dragon.lua ]##
-Ender Dragon=Ender Dragon
+
+
 ##[ endermite.lua ]##
 Endermite=Endermite
 ##[ villager_illusioner.lua ]##
@@ -119,8 +119,8 @@ Spider=Araña
 Cave Spider=Araña de las cuevas
 ##[ vex.lua ]##
 Vex=Ánima
-##[ wither.lua ]##
-Wither=Wither
+
+
 ##[ cod.lua ]##
 Cod=Bacalao
 ##[ salmon.lua ]##

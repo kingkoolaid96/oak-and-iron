@@ -37,7 +37,6 @@ mcl_mobs.register_mob("mobs_mc:vex", {
 	view_range = 16,
 	walk_velocity = 3.2,
 	run_velocity = 5.9,
-	attack_type = "dogfight",
 	attack_frequency = 2,
 	sounds = {
 		-- TODO: random

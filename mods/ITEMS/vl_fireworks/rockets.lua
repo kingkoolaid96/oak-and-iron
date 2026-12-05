@@ -164,18 +164,6 @@ local firework_def = {
 	description = description,
 	inventory_image = "vl_fireworks_rocket.png",
 	stack_max = 64,
-	on_use = function(itemstack, user, pointed_thing)
-		local elytra = mcl_playerplus.elytra[user]
-		if elytra.active and elytra.rocketing <= 0 then
-			local meta = itemstack:get_meta()
-			elytra.rocketing = meta:get_float("vl_fireworks:duration")
-			if not core.is_creative_enabled(user:get_player_name()) then
-				itemstack:take_item()
-			end
-			core.sound_play("vl_fireworks_rocket", {pos = user:get_pos()})
-		end
-		return itemstack
-	end,
 	on_place = function(itemstack, user, pointed_thing)
 		local new_stack = mcl_util.call_on_rightclick(itemstack, user, pointed_thing)
 		if new_stack then
@@ -207,16 +195,4 @@ local firework_def = {
 vl_fireworks.firework_def = table.copy(firework_def)
 
 core.register_craftitem("vl_fireworks:rocket", firework_def)
-
--- legacy
-for i=1, 3 do
-	vl_legacy.register_item_conversion("mcl_fireworks:rocket_"..i, nil, function(itemstack)
-		itemstack:set_name("vl_fireworks:rocket")
-		local meta = itemstack:get_meta()
-		local tbl = vl_fireworks.firework_def._vl_fireworks_std_durs_forces[i]
-		meta:set_float("vl_fireworks:duration", tbl[1])
-		meta:set_int("vl_fireworks:force", tbl[2])
-		tt.reload_itemstack_description(itemstack)
-	end)
-end
 

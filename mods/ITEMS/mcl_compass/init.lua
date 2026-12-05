@@ -15,7 +15,7 @@ local compass_types = {
 		desc = S("Lodestone Compass"),
 		tt = S("Points to a lodestone"),
 		longdesc = S("Lodestone compasses resemble regular compasses, but they point to a specific lodestone."),
-		usagehelp = S("A Lodestone compass can be made from an ordinary compass by using it on a lodestone.  After becoming a lodestone compass, it always points to its linked lodestone, provided that they are in the same dimension.  If not in the same dimension, the lodestone compass spins randomly, similarly to a regular compass when outside the overworld.  A lodestone compass can be relinked with another lodestone."),
+		usagehelp = S("Use an ordinary compass on a lodestone to link it to that location. The linked compass points to the lodestone while it exists. Use another lodestone to change the destination."),
 	},
 	{
 		name = "compass_recovery",
@@ -46,7 +46,7 @@ local string_find = string.find
 local string_to_pos = minetest.string_to_pos
 local get_connected_players = minetest.get_connected_players
 local get_item_group = minetest.get_item_group
-local setting_get_pos = minetest.setting_get_pos
+
 local compass_works = mcl_worlds.compass_works
 local y_to_layer = mcl_worlds.y_to_layer
 
@@ -101,7 +101,7 @@ local function get_compass_frame(pos, dir, itemstack)
 	if not string_find(itemstack:get_name(), "_lodestone") then -- normal compass
 		-- Compasses only work in the overworld
 		if compass_works(pos) then
-			local spawn_pos = setting_get_pos("static_spawnpoint")
+			local spawn_pos = core.settings:get_pos("static_spawnpoint")
 				or vec_new(0, 0, 0)
 			return get_compass_angle(pos, spawn_pos, dir)
 		else
@@ -133,17 +133,6 @@ end
 -- Export stereotype item for other mods to use
 mcl_compass.stereotype = "mcl_compass:" .. stereotype_frame
 
---- Get partial compass itemname.
--- Returns partial itemname of a compass with needle direction matching compass position.
--- Legacy compatibility function for mods using older api.
---
-function mcl_compass.get_compass_image(pos, dir)
-	minetest.log("warning", "mcl_compass: deprecated function " ..
-		"get_compass_image() called, use get_compass_itemname().")
-	local itemstack = ItemStack(mcl_compass.stereotype)
-	return get_compass_frame(pos, dir, itemstack)
-end
-
 --- Get compass itemname.
 -- Returns the itemname of a compass with needle direction matching the
 -- current compass position.
@@ -154,7 +143,7 @@ end
 --
 function mcl_compass.get_compass_itemname(pos, dir, itemstack)
 	if not itemstack then
-		minetest.log("warning", "mcl_compass.get_compass_image called without itemstack!")
+		minetest.log("warning", "mcl_compass.get_compass_itemname called without itemstack!")
 		return "mcl_compass:" .. stereotype_frame
 	end
 	local frame = get_compass_frame(pos, dir, itemstack)
@@ -286,14 +275,14 @@ minetest.register_craft({
 	}
 })
 
-minetest.register_craft({ --TODO: update once echo shards are a thing
-	output = "mcl_compass:" .. random_frame .. "_recovery",
+-- Recovery compasses use ordinary materials rather than a removed dimension.
+minetest.register_craft({
+	output = "mcl_compass:" .. stereotype_frame .. "_recovery",
 	recipe = {
-		{"","mcl_nether:netherite_ingot",""},
-		{"mcl_core:diamondblock","group:_mcl_compass","mcl_core:diamondblock"},
-		{"mcl_core:diamondblock","mcl_core:diamondblock","mcl_core:diamondblock"}
-
-	}
+		{"mcl_core:gold_ingot", "mcl_core:lapis", "mcl_core:gold_ingot"},
+		{"mcl_core:lapis", "mcl_compass:" .. stereotype_frame, "mcl_core:lapis"},
+		{"mcl_core:gold_ingot", "mcl_core:lapis", "mcl_core:gold_ingot"},
+	},
 })
 
 minetest.register_alias("mcl_compass:compass", "mcl_compass:" .. stereotype_frame)
@@ -330,13 +319,14 @@ minetest.register_node("mcl_compass:lodestone",{
 	sounds = mcl_sounds.node_sound_stone_defaults()
 })
 
+-- Magnetized iron in a stone housing restores ordinary navigation.
 minetest.register_craft({
 	output = "mcl_compass:lodestone",
 	recipe = {
-		{"mcl_core:stonebrickcarved","mcl_core:stonebrickcarved","mcl_core:stonebrickcarved"},
-		{"mcl_core:stonebrickcarved", "mcl_nether:netherite_ingot", "mcl_core:stonebrickcarved"},
-		{"mcl_core:stonebrickcarved", "mcl_core:stonebrickcarved", "mcl_core:stonebrickcarved"}
-	}
+		{"mcl_core:stonebrick", "mcl_core:stonebrick", "mcl_core:stonebrick"},
+		{"mcl_core:stonebrick", "mcl_core:ironblock", "mcl_core:stonebrick"},
+		{"mcl_core:stonebrick", "mcl_core:stonebrick", "mcl_core:stonebrick"},
+	},
 })
 
 --set recovery meta

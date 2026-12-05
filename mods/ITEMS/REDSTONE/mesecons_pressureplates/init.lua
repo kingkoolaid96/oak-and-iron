@@ -216,8 +216,6 @@ local woods = {
 	{ "junglewood", "mcl_core:junglewood", "default_junglewood.png", S("Jungle Pressure Plate") },
 
 	{ "mangrove_wood", "mcl_mangrove:mangrove_wood", "mcl_mangrove_planks.png", S("Mangrove Pressure Plate") },
-	{ "crimson_hyphae_wood", "mcl_crimson:crimson_hyphae_wood", "mcl_crimson_crimson_hyphae_wood.png", S("Crimson Pressure Plate") },
-	{ "warped_hyphae_wood", "mcl_crimson:warped_hyphae_wood", "mcl_crimson_warped_hyphae_wood.png", S("Warped Pressure Plate") },
 }
 
 for w=1, #woods do
@@ -253,18 +251,4 @@ mesecon.register_pressure_plate(
 	{pickaxey=1, material_stone=1},
 	{ player = true, mob = true },
 	S("A stone pressure plate is a redstone component which supplies its surrounding blocks with redstone power while a player or mob stands on top of it. It is not triggered by anything else."))
-
-mesecon.register_pressure_plate(
-	"mesecons_pressureplates:pressure_plate_polished_blackstone",
-	S("Polished Blackstone Pressure Plate"),
-	{"mcl_blackstone_polished.png"},
-	{"mcl_blackstone_polished.png"},
-	"mcl_blackstone_polished.png",
-	nil,
-	{{"mcl_blackstone:blackstone_polished", "mcl_blackstone:blackstone_polished"}},
-	mcl_sounds.node_sound_stone_defaults(),
-	{pickaxey=1, material_stone=1},
-	{ player = true, mob = true },
-	S("A polished blackstone pressure plate is a redstone component which supplies its surrounding blocks with redstone power while a player or mob stands on top of it. It is not triggered by anything else."))
-
 

@@ -67,7 +67,7 @@ local spider = {
 	end,
 	head_swivel = "Head_Control",
 	head_eye_height = 0.8,
-	head_bone_position = vector.new( 0, 1, 0 ), -- for minetest <= 5.8
+	head_bone_position = vector.new( 0, 1, 0 ),
 	curiosity = 10,
 	head_yaw="z",
 	spawnbox = {-1.2, -0.01, -1.2, 1.2, 0.89, 1.2},

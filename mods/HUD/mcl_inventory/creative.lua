@@ -61,12 +61,10 @@ local mod_family_priorities = {
 	deco = {
 		["mcl_crafting_table"] = 13,
 		["mcl_torches"] = 12,
-		["mcl_blackstone"] = 11,
 		["mcl_lanterns"] = 10,
 		["mcl_anvils"] = 9.9,
 		["mcl_cauldrons"] = 9.8,
 		["mcl_mobspawners"] = 9.8,
-		["mcl_portals"] = 9.8,
 		["mcl_composters"] = 9.78,
 		["mcl_bells"] = 9.75,
 		["mcl_beehives"] = 9.7,
@@ -90,7 +88,6 @@ local mod_family_priorities = {
 			mod_priority = 7,
 			items = {
 				["mcl_chests:chest"] = 10,
-				["mcl_chests:ender_chest"] = 10,
 				["mcl_chests:trapped_chest"] = 10,
 			}
 		},
@@ -106,13 +103,11 @@ local mod_family_priorities = {
 			}
 		},
 		["mcl_heads"] = 3,
-		["mcl_end"] = 3,
 		["mcl_flowerpots"] = 2.1,
 		["mcl_flowers"] = 2,
 		["mcl_core"] = 1.9,
 		["mcl_cherry_blossom"] = 1.8,
 		["mcl_fences"] = 1,
-		["mclx_fences"] = 1,
 		["mcl_walls"] = 1,
 	},
 
@@ -214,7 +209,6 @@ local mod_family_priorities = {
 		["mcl_core"] = 1.2,
 		["mcl_mobitems"] = 1.1,
 		["mesecons"] = 1,
-		["mcl_nether"] = 0.9,
 		["mcl_fishing"] = 0.3,
 		["mcl_farming"] = 0.2,
 		["mcl_potions"] = {
@@ -225,16 +219,12 @@ local mod_family_priorities = {
 				["mcl_potions:river_water"] = 8,
 				["mcl_potions:water"] = 7.3,
 				["mcl_potions:water_splash"] = 7.2,
-				["mcl_potions:water_lingering"] = 7.1,
 				["mcl_potions:awkward"] = 6.3,
 				["mcl_potions:awkward_splash"] = 6.2,
-				["mcl_potions:awkward_lingering"] = 6.1,
 				["mcl_potions:thick"] = 5.3,
 				["mcl_potions:thick_splash"] = 5.2,
-				["mcl_potions:thick_lingering"] = 5.1,
 				["mcl_potions:mundane"] = 4.3,
 				["mcl_potions:mundane_splash"] = 4.2,
-				["mcl_potions:mundane_lingering"] = 4.1,
 			}
 		},
 	},
@@ -242,14 +232,11 @@ local mod_family_priorities = {
 	misc = {
 		["mcl_buckets"] = 20,
 		["mcl_jukebox"] = 19,
-		["mcl_beacons"] = 18,
 		["mcl_books"] = 17,
-		["mcl_end"] = 17,
 		["mcl_campfires"] = 16,
 		["mcl_compass"] = 15,
 		["mcl_paintings"] = 14,
 		["mcl_experience"] = 13,
-		["mcl_blackstone"] = 12,
 		["mcl_bamboo"] = 11,
 		["mcl_spyglass"] = 10,
 		["mcl_stonecutter"] = 9,
@@ -813,7 +800,7 @@ local tab_icon = {
 	tools = "mcl_core:axe_iron",
 	combat = "mcl_core:sword_gold",
 	mobs = "mobs_mc:cow",
-	brew = "mcl_potions:dragon_breath",
+	brew = "mcl_potions:water",
 	matr = "mcl_core:stick",
 	inv = "mcl_chests:chest",
 }
@@ -838,12 +825,8 @@ minetest.register_on_joinplayer(function(player)
 	end
 end)
 
----@param player mt.PlayerObjectRef
+---@param playername string
 local function is_touch_enabled(playername)
-	-- Luanti < 5.7.0 support
-	if not minetest.get_player_window_information then
-		return false
-	end
 	local window = minetest.get_player_window_information(playername)
 	-- Always return a boolean (not nil) to avoid false-negatives when
 	-- comparing to a boolean later.
@@ -1257,10 +1240,8 @@ minetest.register_on_placenode(function(pos, newnode, placer, oldnode, itemstack
 end)
 
 if minetest.is_creative_enabled("") then
-	minetest.register_on_placenode(function(pos, newnode, placer, oldnode, itemstack)
-		-- Place infinite nodes, except for shulker boxes
-		local group = minetest.get_item_group(itemstack:get_name(), "shulker_box")
-		return group == 0 or group == nil
+	minetest.register_on_placenode(function()
+		return true
 	end)
 
 	function minetest.handle_node_drops(pos, drops, digger)

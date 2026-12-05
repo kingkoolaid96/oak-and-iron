@@ -193,63 +193,6 @@ mcl_stairs.register_slab("stonebrick", "mcl_core:stonebrick",
 		mcl_sounds.node_sound_stone_defaults(), nil, nil,
 		S("Double Stone Bricks Slab"))
 
-mcl_stairs.register_stair_and_slab("quartzblock", "mcl_nether:quartz_block",
-		{pickaxey=1, material_stone=1},
-		{"mcl_nether_quartz_block_top.png", "mcl_nether_quartz_block_bottom.png", "mcl_nether_quartz_block_side.png"},
-		S("Quartz Stairs"),
-		S("Quartz Slab"),
-		mcl_sounds.node_sound_stone_defaults(), nil, nil,
-		S("Double Quartz Slab"))
-mcl_stairs.register_craft_stairs("quartzblock", "mcl_nether:quartz_pillar")
-mcl_stairs.register_craft_stairs("quartzblock", "mcl_nether:quartz_chiseled")
-mcl_stairs.register_craft_slab("quartzblock", "mcl_nether:quartz_pillar")
-mcl_stairs.register_craft_slab("quartzblock", "mcl_nether:quartz_chiseled")
-
-mcl_stairs.register_stair("quartz_smooth", "mcl_nether:quartz_smooth",
-		{pickaxey=1, material_stone=1},
-		{"mcl_nether_quartz_block_bottom.png"},
-		S("Smooth Quartz Stairs"),
-		mcl_sounds.node_sound_stone_defaults(), 0.8, 0.8)
-mcl_stairs.register_slab("quartz_smooth", "mcl_nether:quartz_smooth",
-		{pickaxey=1, material_stone=1},
-		{"mcl_nether_quartz_block_bottom.png"},
-		S("Smooth Quartz Slab"),
-		mcl_sounds.node_sound_stone_defaults(), 6, 2,
-		S("Double Smooth Quartz Slab"))
-
-mcl_stairs.register_stair_and_slab("nether_brick", "mcl_nether:nether_brick",
-		{pickaxey=1, material_stone=1},
-		{"mcl_nether_nether_brick.png"},
-		S("Nether Brick Stairs"),
-		S("Nether Brick Slab"),
-		mcl_sounds.node_sound_stone_defaults(), nil, nil,
-		S("Double Nether Brick Slab"), nil)
-mcl_stairs.register_stair_and_slab("red_nether_brick", "mcl_nether:red_nether_brick",
-		{pickaxey=1, material_stone=1},
-		{"mcl_nether_red_nether_brick.png"},
-		S("Red Nether Brick Stairs"),
-		S("Red Nether Brick Slab"),
-		mcl_sounds.node_sound_stone_defaults(), nil, nil,
-		S("Double Red Nether Brick Slab"), nil)
-
-mcl_stairs.register_stair_and_slab("end_bricks", "mcl_end:end_bricks",
-		{pickaxey=1, material_stone=1},
-		{"mcl_end_end_bricks.png"},
-		S("End Stone Brick Stairs"),
-		S("End Stone Brick Slab"),
-		mcl_sounds.node_sound_stone_defaults(), 6, 2,
-		S("Double End Stone Brick Slab"), nil)
-
-mcl_stairs.register_stair_and_slab("purpur_block", "mcl_end:purpur_block",
-		{pickaxey=1, material_stone=1},
-		{"mcl_end_purpur_block.png"},
-		S("Purpur Stairs"),
-		S("Purpur Slab"),
-		mcl_sounds.node_sound_stone_defaults(),	nil, nil,
-		S("Double Purpur Slab"))
-mcl_stairs.register_craft_stairs("purpur_block", "mcl_end:purpur_pillar")
-mcl_stairs.register_craft_slab("purpur_block", "mcl_end:purpur_pillar")
-
 mcl_stairs.register_stair("prismarine", "mcl_ocean:prismarine",
 		{pickaxey=1, material_stone=1},
 		{{name="mcl_ocean_prismarine_anim.png", animation={type="vertical_frames", aspect_w=32, aspect_h=32, length=45.0}}},

@@ -17,12 +17,7 @@ A trapped chest is a container which provides 27 inventory slots. When it is ope
 Emits a redstone signal when opened=Sendet ein Redstonesignal beim Öffnen
 ##[ ender.lua ]##
 
-Ender chests grant you access to a single personal interdimensional inventory with 27 slots. This inventory is the same no matter from which ender chest you access it from. If you put one item into one ender chest, you will find it in all other ender chests. Each player will only see their own items, but not the items of other players.=Endertruhen gewähren Ihnen Zugriff zu einem einzigartigen persönlichen interdimensionalen Inventar mit 27 Plätzen. Dieses Inventar ist das selbe, egal, welche Endertruhe sie benutzen. Wenn Sie einen Gegenstand in eine Endertruhe platzieren, werden Sie sie in allen anderen Endertruhen vorhinden. Jeder Spieler wird nur seine eigenen Gegenstände sehen, aber nicht die der anderen Spieler.
-
 Ender Chest=Endertruhe
-27 interdimensional inventory slots=27 interdimensionale Inventarplätze
-Put items inside, retrieve them from any ender chest=Abgelegte Gegenstände können aus beliebigen Endertruhen genommen werden
-Rightclick the ender chest to access your personal interdimensional inventory.=Rechtsklicken Sie die Endertruhe, um auf Ihr persönliches interdimensionales Inventar zuzugreifen.
 ##[ shulkers.lua ]##
 White Shulker Box=Weiße Schulkerkiste
 Light Grey Shulker Box=Hellgraue Schulkerkiste

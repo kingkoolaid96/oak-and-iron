@@ -5,7 +5,9 @@ GPL-3.0-or-later. Run on the target operating system with PyInstaller installed.
 import argparse
 import hashlib
 import json
+from importlib import metadata
 import os
+import platform
 from pathlib import Path
 import shutil
 import subprocess
@@ -37,7 +39,35 @@ MENU_BASE_HASHES = {
 
 def copy_menu_overlay(builtin):
     """Overlay our Luanti 5.18 menu onto a staged, package-relative engine."""
-    shutil.copytree(HERE / "menu_overlay", builtin, dirs_exist_ok=True)
+    overlay = HERE / "menu_overlay"
+    shutil.copytree(overlay, builtin, dirs_exist_ok=True,
+                    ignore=lambda path, names: {"README.md"} if Path(path) == overlay else set())
+
+
+def verify_staged_menu(builtin):
+    """Record the intended stock-to-Oak builtin changes and verify staged files."""
+    overlay = HERE / "menu_overlay"
+    records = {}
+    for source in sorted(overlay.rglob("*")):
+        if not source.is_file():
+            continue
+        relative = source.relative_to(overlay).as_posix()
+        if relative == "README.md":
+            continue  # Overlay documentation is not an engine builtin.
+        if relative not in MENU_BASE_HASHES:
+            raise ValueError("Overlay lacks pinned upstream builtin hash: " + relative)
+        staged = builtin / relative
+        expected = digest(source)
+        if not staged.is_file() or digest(staged) != expected:
+            raise ValueError("Staged menu overlay differs from source: " + relative)
+        records[relative] = {
+            "upstream_sha256": MENU_BASE_HASHES[relative],
+            "oak_and_iron_sha256": expected,
+        }
+    missing = set(MENU_BASE_HASHES) - set(records)
+    if missing:
+        raise ValueError("Pinned builtin overlay missing: " + ", ".join(sorted(missing)))
+    return records
 
 
 def copy_game(target):
@@ -93,14 +123,55 @@ def copy_additional_sources(target, sources):
     return records
 
 
-def build(engine, source, out, engine_version, additional_sources=()):
+def load_provenance(path):
+    """Validate required disclosure fields; actual accuracy requires human review."""
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError("Build provenance must be a JSON object")
+    for field in ("engine_source_revision", "engine_build_configuration", "toolchain", "build_environment"):
+        if not isinstance(data.get(field), str) or not data[field].strip():
+            raise ValueError("Missing build provenance field: " + field)
+    dependencies = data.get("dependencies")
+    if not isinstance(dependencies, list) or not dependencies:
+        raise ValueError("Record bundled dependencies in build provenance")
+    for dep in dependencies:
+        if not isinstance(dep, dict) or any(
+            not isinstance(dep.get(field), str) or not dep[field].strip()
+            for field in ("name", "version", "license", "source", "notice")
+        ):
+            raise ValueError("Each dependency needs name, version, license, source and notice")
+    return data
+
+
+def require_clean_source():
+    """Reject dirty tracked files and even ignored, untracked menu overlay files."""
+    if subprocess.check_output(
+        ["git", "-C", str(GAME), "status", "--porcelain", "--untracked-files=no"], text=True
+    ).strip():
+        raise ValueError("Commit tracked changes before packaging so source and binaries match")
+    tracked = set(subprocess.check_output(
+        ["git", "-C", str(GAME), "ls-files", "-z", "--", "launcher/menu_overlay"]
+    ).split(b"\0"))
+    for path in (HERE / "menu_overlay").rglob("*"):
+        if path.is_symlink():
+            raise ValueError("Menu overlay contains a symlink: " + str(path))
+        if path.is_file() and os.fsencode(path.relative_to(GAME).as_posix()) not in tracked:
+            raise ValueError("Commit every menu overlay file before packaging: " + str(path))
+    return subprocess.check_output(["git", "-C", str(GAME), "rev-parse", "HEAD"], text=True).strip()
+
+
+def build(engine, source, out, engine_version, additional_sources=(), provenance=None, release=False):
     if engine_version != "5.18.0":
         raise ValueError("The adapted menu requires Luanti 5.18.0.")
+    if release and provenance is None:
+        raise ValueError("Public builds require --provenance")
+    provenance_data = load_provenance(provenance) if provenance is not None else None
+    commit = require_clean_source()
     engine, source, out = (p.resolve() for p in (engine,source,out))
     archive_suffix = ".zip" if os.name == "nt" else ".tar.gz"
     if out.exists() or Path(str(out)+archive_suffix).exists():
         raise FileExistsError("Output already exists; choose a fresh directory. Never overwrite a player's package.")
-    if out.is_relative_to(engine) or engine.is_relative_to(out) or out == GAME:
+    if out.is_relative_to(engine) or engine.is_relative_to(out) or GAME.is_relative_to(out):
         raise ValueError("Use separate input and output folders.")
     suffix = ".exe" if os.name=="nt" else ""
     if not (engine/"builtin").is_dir() or not any((engine/"bin"/(n+suffix)).is_file() for n in ("luanti","minetest")):
@@ -125,6 +196,7 @@ def build(engine, source, out, engine_version, additional_sources=()):
         bundled=staging/"engine"
         shutil.copytree(engine,bundled,ignore=shutil.ignore_patterns("worlds","worldmods","clientmods","screenshots","cache","debug.txt"))
         copy_menu_overlay(bundled/"builtin")
+        menu_overlays=verify_staged_menu(bundled/"builtin")
         games=bundled/"games"
         if games.exists():
             shutil.rmtree(games)
@@ -142,12 +214,30 @@ def build(engine, source, out, engine_version, additional_sources=()):
         notices=staging/"sources"
         notices.mkdir()
         shutil.copy2(source,notices/("luanti-"+source.name))
+        # Reserve the game archive name before copying optional archives.
+        game_source = notices / "oak-and-iron-source.zip"
+        subprocess.run(["git","-C",str(GAME),"archive","--format=zip","--output="+str(game_source),commit],check=True)
         additional_source_records=copy_additional_sources(notices,additional_sources)
-        # Include the exact game's source, including launcher and inherited notices.
-        subprocess.run(["git","-C",str(GAME),"archive","--format=zip","--output="+str(notices/"oak-and-iron-source.zip"),"HEAD"],check=True)
         shutil.copy2(HERE/"README.md",staging/"README.md")
-        commit=subprocess.check_output(["git","-C",str(GAME),"rev-parse","HEAD"],text=True).strip()
-        (staging/"build-info.json").write_text(json.dumps({"engine_version":engine_version,"engine_source_sha256":digest(source),"additional_sources":additional_source_records,"game_commit":commit},indent=2)+"\n",encoding="utf-8")
+        if require_clean_source() != commit:
+            raise ValueError("Source checkout changed during packaging")
+        manifest = {
+            "schema_version": 2,
+            "engine_version": engine_version,
+            "engine_binary_sha256": digest(binary),
+            "engine_source_sha256": digest(notices / ("luanti-" + source.name)),
+            "additional_sources": additional_source_records,
+            "game_commit": commit,
+            "game_source_sha256": digest(game_source),
+            "launcher_sha256": digest(staging / EXE),
+            "build_platform": platform.platform(),
+            "build_machine": platform.machine(),
+            "python_version": sys.version,
+            "pyinstaller_version": metadata.version("pyinstaller"),
+            "menu_overlays": menu_overlays,
+            "release_provenance": provenance_data,
+        }
+        (staging/"build-info.json").write_text(json.dumps(manifest,indent=2)+"\n",encoding="utf-8")
         # Do not ship test-created logs or configuration.
         for name in ("debug.txt","minetest.conf"):
             (bundled/name).unlink(missing_ok=True)
@@ -163,10 +253,9 @@ if __name__=="__main__":
     parser.add_argument("--engine-source",type=Path,required=True,help="Exact corresponding Luanti source archive")
     parser.add_argument("--additional-source",type=Path,action="append",default=[],help="Additional source archive for a bundled third-party runtime; may be repeated")
     parser.add_argument("--engine-version",required=True,help="Exact engine version or commit")
+    parser.add_argument("--provenance",type=Path,help="Reviewed build and dependency provenance JSON")
+    parser.add_argument("--release",action="store_true",help="Require provenance for a public distribution")
     parser.add_argument("--out",type=Path,required=True,help="New output directory, outside engine input")
     args=parser.parse_args()
-    if subprocess.check_output(["git","-C",str(GAME),"status","--porcelain","--untracked-files=no"],text=True).strip():
-        parser.error("Commit tracked changes before packaging so source and binaries match.")
-    if subprocess.check_output(["git","-C",str(GAME),"ls-files","--others","--exclude-standard","--","launcher/menu_overlay"],text=True).strip():
-        parser.error("Commit the menu overlay before packaging so it is included in the source archive.")
-    build(args.engine,args.engine_source,args.out,args.engine_version,args.additional_source)
+    build(args.engine,args.engine_source,args.out,args.engine_version,args.additional_source,
+          provenance=args.provenance,release=args.release)

@@ -8,11 +8,6 @@
 -- implemented teleport to avoid rain.
 -- implemented teleport to chase.
 -- added particles.
--- drew mcl_portal_particle1.png
--- drew mcl_portal_particle2.png
--- drew mcl_portal_particle3.png
--- drew mcl_portal_particle4.png
--- drew mcl_portal_particle5.png
 -- added rain damage.
 -- fixed the grass_with_dirt issue.
 
@@ -144,7 +139,7 @@ local psdefs = {{
 	collisiondetection = true,
 	vertical = false,
 	time = 0,
-	texture = "mcl_portals_particle"..math.random(1, 5)..".png",
+	texture = "mcl_particles_smoke.png",
 }}
 
 mcl_mobs.register_mob("mobs_mc:rover", {
@@ -181,13 +176,6 @@ mcl_mobs.register_mob("mobs_mc:rover", {
 	damage = 7,
 	reach = 2,
 	particlespawners = psdefs,
-	drops = {
-		{name = "mcl_throwing:ender_pearl",
-		chance = 1,
-		min = 0,
-		max = 1,
-		looting = "common"},
-	},
 	_vl_projectile = {
 		can_punch = function() return false end
 	},
@@ -544,39 +532,8 @@ mcl_mobs.register_mob("mobs_mc:rover", {
 	view_range = 64,
 	fear_height = 4,
 	attack_type = "dogfight",
-	_on_after_convert = function(obj)
-		obj:set_properties({
-			mesh = "vl_rover.b3d",
-			textures = { "vl_mobs_rover.png^vl_mobs_rover_face.png" },
-			visual_size = {x=10, y=10},
-		})
-	end
 }) -- END mcl_mobs.register_mob("mobs_mc:rover", {
 
--- compat
-mcl_mobs.register_conversion("mobs_mc:enderman", "mobs_mc:rover")
-
--- End spawn
-mcl_mobs:spawn_setup({
-	name = "mobs_mc:rover",
-	dimension = "end",
-	type_of_spawning = "ground",
-	biomes = {
-		"End",
-		"EndIsland",
-		"EndMidlands",
-		"EndBarrens",
-		"EndBorder",
-		"EndSmallIslands"
-	},
-	min_light = 0,
-	max_light = minetest.LIGHT_MAX+1,
-	chance = 100,
-	interval = 30,
-	aoc = 12,
-	min_height = mcl_vars.mg_end_min,
-	max_height = mcl_vars.mg_end_max
-})
 -- Overworld spawn
 mcl_mobs:spawn_setup({
 	name = "mobs_mc:rover",
@@ -747,41 +704,7 @@ mcl_mobs:spawn_setup({
 	max_height = mcl_vars.mg_overworld_max
 })
 
--- Nether spawn (rare)
-mcl_mobs:spawn_setup({
-	name = "mobs_mc:rover",
-	dimension = "nether",
-	type_of_spawning = "ground",
-	biomes = {
-		"Nether",
-		"SoulsandValley",
-	},
-	min_light = 0,
-	max_light = 11,
-	chance = 100,
-	interval = 30,
-	aoc = 4,
-	min_height = mcl_vars.mg_nether_min,
-	max_height = mcl_vars.mg_nether_max
-})
-
--- Warped Forest spawn (common)
-mcl_mobs:spawn_setup({
-	name = "mobs_mc:rover",
-	dimension = "nether",
-	type_of_spawning = "ground",
-	biomes = {
-		"WarpedForest"
-	},
-	min_light = 0,
-	max_light = 11,
-	chance = 100,
-	interval = 30,
-	aoc = 4,
-	min_height = mcl_vars.mg_nether_min,
-	max_height = mcl_vars.mg_nether_max
-})
+-- Rover is only spawned naturally in the Overworld.
 
 -- spawn eggs
 mcl_mobs.register_egg("mobs_mc:rover", S("Rover"), "#252525", "#151515", 0)
-minetest.register_alias("mobs_mc:enderman", "mobs_mc:rover")

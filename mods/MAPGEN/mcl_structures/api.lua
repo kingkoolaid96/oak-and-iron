@@ -331,8 +331,9 @@ function mcl_structures.register_structure(name,def,nospawn) --nospawn means it 
 	local flags = def.flags or "place_center_x, place_center_z, force_placement"
 	def.name = name
 	if not nospawn and def.place_on then
-		minetest.register_on_mods_loaded(function() --make sure all previous decorations and biomes have been registered
-			mcl_mapgen_core.register_decoration({
+		local function register_decoration()
+			local mapgen_core = rawget(_G, "mcl_mapgen_core")
+			mapgen_core.register_decoration({
 				name = "mcl_structures:"..name,
 				rank = def.rank or (def.terrain_feature and 900) or 100, -- run before regular decorations
 				deco_type = "schematic",
@@ -358,7 +359,15 @@ function mcl_structures.register_structure(name,def,nospawn) --nospawn means it 
 					end
 				end
 			})
-		end)
+		end
+		local mapgen_core = rawget(_G, "mcl_mapgen_core")
+		if mapgen_core and mapgen_core.register_decoration then
+			-- Queue immediately if mapgen core has loaded; it sorts before mapgen starts.
+			register_decoration()
+		else
+			-- Early structures load before mapgen core due to its dependency on this mod.
+			minetest.register_on_mods_loaded(register_decoration)
+		end
 	end
 	mcl_structures.registered_structures[name] = def
 end

@@ -7,5 +7,4 @@ dofile(modpath.."/fossil.lua")
 dofile(modpath.."/geode.lua")
 dofile(modpath.."/ice_spike.lua")
 dofile(modpath.."/lakes.lua")
-dofile(modpath.."/basaltdelta.lua")
 

@@ -65,11 +65,8 @@ local group_stereotypes = {
 	wood_slab    = "mcl_stairs:slab_wood",
 	wood_stairs  = "mcl_stairs:stairs_wood",
 	coal         = "mcl_core:coal_lump",
-	shulker_box  = "mcl_chests:violet_shulker_box",
-	quartz_block = "mcl_nether:quartz_block",
 	banner       = "mcl_banners:banner_item_white",
 	mesecon_conductor_craftable = "mesecons:wire_00000000_off",
-	purpur_block = "mcl_end:purpur_block",
 	normal_sandstone = "mcl_core:sandstone",
 	red_sandstone = "mcl_core:redsandstone",
 	compass      = mcl_compass.stereotype,
@@ -77,7 +74,6 @@ local group_stereotypes = {
 }
 
 local group_names = {
-	shulker_box = S("Any shulker box"),
 	wool = S("Any wool"),
 	wood = S("Any wood planks"),
 	tree = S("Any wood"),
@@ -92,8 +88,6 @@ local group_names = {
 	wood_slab = S("Any wooden slab"),
 	wood_stairs = S("Any wooden stairs"),
 	coal = S("Any coal"),
-	quartz_block = S("Any kind of quartz block"),
-	purpur_block = S("Any kind of purpur block"),
 	stonebrick = S("Any stone bricks"),
 	stick = S("Any stick"),
 }
@@ -356,7 +350,7 @@ end
 
 local function cache_recipes(output)
 	local recipes = M.get_all_craft_recipes(output) or {}
-	local c = 0
+	local c = #recipes
 
 	for i = 1, #custom_crafts do
 		local custom_craft = custom_crafts[i]

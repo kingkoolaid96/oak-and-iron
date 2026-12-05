@@ -31,7 +31,7 @@ tsm_railcorridors.on_start = function()
 end
 tsm_railcorridors.on_finish = function()
 	for _,pos in pairs(rails_to_update) do
-		update_rail_connections(pos, {legacy = true, ignore_neighbor_connections = true})
+		update_rail_connections(pos, {ignore_neighbor_connections = true})
 	end
 end
 
@@ -120,7 +120,7 @@ function tsm_railcorridors.get_treasures(pr)
 			{ itemstring = "mcl_mobs:nametag", weight = 30 },
 			{ itemstring = "mcl_core:apple_gold", weight = 20 },
 			{ itemstring = "mcl_books:book", weight = 10, func = function(stack, pr)
-				mcl_enchanting.enchant_uniform_randomly(stack, {"soul_speed", "swift_sneak"}, pr)
+				mcl_enchanting.enchant_uniform_randomly(stack, {"swift_sneak"}, pr)
 			end },
 			{ itemstring = "", weight = 5},
 			{ itemstring = "mcl_core:pick_iron", weight = 5 },

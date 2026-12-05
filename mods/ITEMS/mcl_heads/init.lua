@@ -241,20 +241,12 @@ mcl_heads.register_head{
 	range_factor = 0.5,
 }
 
-mcl_heads.register_head{
-	name = "wither_skeleton",
-	texture = "mcl_heads_wither_skeleton.png",
-	description = S("Wither Skeleton Skull"),
-	longdesc = S("A wither skeleton skull is a small decorative block which resembles the skull of a wither skeleton. It can also be worn as a helmet for fun, but does not offer any protection."),
-	banner_pattern = true,
-}
-
 -- Alias old creeper heads
 minetest.register_alias("mcl_heads:creeper_wall", "mcl_heads:stalker_wall")
 minetest.register_alias("mcl_heads:creeper", "mcl_heads:stalker")
 
 -- Register LBM updates for old floor heads
-local old_heads_all = {"mcl_heads:zombie", "mcl_heads:creeper", "mcl_heads:stalker", "mcl_heads:steve", "mcl_heads:skeleton", "mcl_heads:wither_skeleton"}
+local old_heads_all = {"mcl_heads:zombie", "mcl_heads:creeper", "mcl_heads:stalker", "mcl_heads:steve", "mcl_heads:skeleton"}
 local old_heads_angled = {}
 for i=1,#old_heads_all do
     for j=1,#mcl_heads.FLOOR_DEGREES do

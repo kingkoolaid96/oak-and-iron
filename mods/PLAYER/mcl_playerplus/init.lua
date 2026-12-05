@@ -1,7 +1,4 @@
-mcl_playerplus = {
-	elytra = {},
-	is_pressing_jump = {},
-}
+mcl_playerplus = {}
 
 local get_connected_players = minetest.get_connected_players
 local dir_to_yaw = minetest.dir_to_yaw
@@ -120,20 +117,6 @@ controls.register_on_press(function(player, key)
 	start_recovery_crosshair(player)
 end)
 
--- Could occassionally hit about 4.6 but servers and high power machines struggle to keep up with this.
--- Until mapgen can keep up, it's best to limit for server performance etc.
-local elytra_vars = {
-	slowdown_mult = 0.0, -- amount of vel to take per sec
-	fall_speed = 0.2, -- amount of vel to fall down per sec
-	speedup_mult = 2, -- amount of speed to add based on look dir
-	max_speed = tonumber(minetest.settings:get("mcl_elytra_max_speed")) or 4.0, -- was 6 max amount to multiply against look direction when flying
-	pitch_penalty = 1.3, -- if pitching up, slow down at this rate as a multiplier
-	rocket_speed = tonumber(minetest.settings:get("mcl_elytra_rocket_speed")) or 3.5, --was 5.5
-}
-
---minetest.log("action", "elytra_vars.max_speed: " .. dump(elytra_vars.max_speed))
---minetest.log("action", "elytra_vars.rocket_speed: " .. dump(elytra_vars.rocket_speed))
-
 local time = 0
 local look_pitch = 0
 
@@ -232,21 +215,6 @@ end
 
 local set_properties = mcl_util.set_properties
 
-local function anglediff(a1, a2)
-	local a = a1 - a2
-	return math.abs((a + math.pi) % (math.pi*2) - math.pi)
-end
-local function clamp(num, min, max)
-	return math.min(max, math.max(num, min))
-end
-
-
-
-local player_props_elytra = {
-	collisionbox = { -0.35, 0, -0.35, 0.35, 0.8, 0.35 },
-	eye_height = 0.6,
-	nametag_color = { r = 225, b = 225, a = 225, g = 225 }
-}
 local player_props_riding = {
 	collisionbox = { -0.312, 0, -0.312, 0.312, 1.8, 0.312 },
 	eye_height = 1.6,
@@ -289,7 +257,7 @@ minetest.register_globalstep(function(dtime)
 		--local meta = player:get_meta()
 		local parent = player:get_attach()
 		local wielded = player:get_wielded_item()
-		local player_velocity = player:get_velocity() or player:get_player_velocity()
+		local player_velocity = player:get_velocity()
 		local wielded_def = wielded:get_definition()
 
 		local crosshair_state = managed_crosshair[name]
@@ -309,7 +277,7 @@ minetest.register_globalstep(function(dtime)
 
 		if player_velocity.x + player_velocity.y < .5 and c_x + c_y > 0 then
 			player:add_velocity({x = c_x, y = 0, z = c_y})
-			player_velocity = player:get_velocity() or player:get_player_velocity()
+			player_velocity = player:get_velocity()
 		end
 
 		-- control head bone
@@ -322,95 +290,6 @@ minetest.register_globalstep(function(dtime)
 		end
 		player_vel_yaw = limit_vel_yaw(player_vel_yaw, yaw)
 		player_vel_yaws[name] = player_vel_yaw
-
-		local fly_pos = player:get_pos()
-		local fly_node = minetest.get_node({x = fly_pos.x, y = fly_pos.y - 0.1, z = fly_pos.z}).name
-		local elytra = mcl_playerplus.elytra[player]
-
-		if not elytra.active then
-			elytra.speed = 0
-		end
-
-		if not elytra.last_yaw then
-			elytra.last_yaw = player:get_look_horizontal()
-		end
-
-		local is_just_jumped = control.jump and not mcl_playerplus.is_pressing_jump[name] and not elytra.active
-		mcl_playerplus.is_pressing_jump[name] = control.jump
-		if is_just_jumped and not elytra.active then
-			local direction = player:get_look_dir()
-			elytra.speed = 1 - (direction.y/2 + 0.5)
-		end
-
-		local fly_node_walkable = minetest.registered_nodes[fly_node] and minetest.registered_nodes[fly_node].walkable
-		elytra.active = minetest.get_item_group(player:get_inventory():get_stack("armor", 3):get_name(), "elytra") ~= 0
-			and not parent
-			and (elytra.active or (is_just_jumped and player_velocity.y < -0))
-			and ((not fly_node_walkable) or fly_node == "ignore")
-
-		if elytra.active then
-			if is_just_jumped then -- move the player up when they start flying to give some clearance
-				player:set_pos(vector.offset(player:get_pos(), 0, 0.8, 0))
-			end
-			mcl_player.player_set_animation(player, "fly")
-			local direction = player:get_look_dir()
-			local player_vel = player:get_velocity()
-			local turn_amount = anglediff(minetest.dir_to_yaw(direction), minetest.dir_to_yaw(player_vel))
-			local direction_mult = clamp(-(direction.y+0.1), -1, 1)
-			if direction_mult < 0 then direction_mult = direction_mult * elytra_vars.pitch_penalty end
-
-			local speed_mult = elytra.speed
-			local block_below = minetest.get_node(vector.offset(fly_pos, 0, -0.9, 0)).name
-			local reg_node_below = minetest.registered_nodes[block_below]
-			if (reg_node_below and not reg_node_below.walkable) and (player_vel.y ~= 0) then
-				speed_mult = speed_mult + direction_mult * elytra_vars.speedup_mult * dtime
-			end
-			speed_mult = speed_mult - elytra_vars.slowdown_mult * clamp(dtime, 0.09, 0.2) -- slow down but don't overdo it
-			speed_mult = clamp(speed_mult, -elytra_vars.max_speed, elytra_vars.max_speed)
-			if turn_amount > 0.3 and math.abs(direction.y) < 0.98 then -- don't do this if looking straight up / down
-				speed_mult = speed_mult - (speed_mult * (turn_amount / (math.pi*8)))
-			end
-
-			playerphysics.add_physics_factor(player, "gravity", "mcl_playerplus:elytra", elytra_vars.fall_speed)
-			if elytra.rocketing > 0 then
-				elytra.rocketing = elytra.rocketing - dtime
-				if vector.length(player_velocity) < 40 then
-					-- player:add_velocity(vector.multiply(player:get_look_dir(), 4))
-					speed_mult = elytra_vars.rocket_speed
-
-					if mcl_util.check_dtime_timer(name, dtime, "ely_rocket_particle_spawn", 0.3) then
-						add_particle({
-							pos = fly_pos,
-							velocity = vector.zero(),
-							acceleration = vector.zero(),
-							expirationtime = 0.3 + math.random() * 0.2,
-							size = math.random(1, 2),
-							collisiondetection = false,
-							vertical = false,
-							texture = "mcl_particles_bonemeal.png^[colorize:#bc7a57:127",
-							glow = 5,
-						})
-					end
-				end
-			end
-
-			elytra.speed = speed_mult -- set the speed so you can keep track of it and add to it
-
-			local new_vel = vector.multiply(direction, speed_mult * dtime * 30) -- use the look dir and speed as a mult
-			-- new_vel.y = new_vel.y - elytra_vars.fall_speed * dtime -- make the player fall a set amount
-
-			-- slow the player down so less spongy movement by applying some of the inverse velocity
-			-- NOTE: do not set this higher than about 0.2 or the game will get the wrong vel and it will be broken
-			-- this is far from ideal, but there's no good way to set_velocity or slow down the player
-			player_vel = vector.multiply(player_vel, -0.1)
-			-- if speed_mult < 1 then player_vel.y = player_vel.y * 0.1 end
-			new_vel = vector.add(new_vel, player_vel)
-
-			player:add_velocity(new_vel)
-		else -- reset things when you stop flying with elytra
-			elytra.rocketing = 0
-			playerphysics.remove_physics_factor(player, "gravity", "mcl_playerplus:elytra")
-		end
 
 		if control.RMB and core.get_item_group(wielded:get_name(), "spear") > 0 then
 			set_bone_pos(player, "Wield_Item", vector.new(0, 5.2, 1.2), vector.new(-1.57, 5.7, 1.57))
@@ -466,18 +345,7 @@ minetest.register_globalstep(function(dtime)
 			set_bone_pos(player, "Arm_Right_Pitch_Control", nil, vector.zero())
 		end
 
-		if elytra.active then
-			-- set head pitch and yaw when flying
-			local head_rot = vector.new(pitch - dir_to_pitch(player_velocity) + 0.87, player_vel_yaw - yaw, 0)
-			set_bone_pos(player, "Head_Control", nil, head_rot)
-
-			-- sets eye height, and nametag color accordingly
-			set_properties(player, player_props_elytra)
-
-			-- control body bone when flying
-			local body_rot = vector.new(dir_to_pitch(player_velocity) + 1.92, -player_vel_yaw + yaw, 3.1415)
-			set_bone_pos(player, "Body_Control", nil, body_rot, vector.new(-1, 1, 1))
-		elseif parent then
+		if parent then
 			set_properties(player, player_props_riding)
 			local parent_yaw = parent:get_yaw()
 			local head_rot = vector.new(pitch, -limit_vel_yaw(yaw, parent_yaw) + parent_yaw, 0)
@@ -534,7 +402,6 @@ minetest.register_globalstep(function(dtime)
 			end
 		end
 
-		elytra.last_yaw = player:get_look_horizontal()
 		-- Update jump status immediately since we need this info in real time.
 		-- WARNING: This section is HACKY as hell since it is all just based on heuristics.
 
@@ -622,33 +489,6 @@ minetest.register_globalstep(function(dtime)
 			return
 		end
 
-		local boots = player:get_inventory():get_stack("armor", 5)
-		local soul_speed = mcl_enchanting.get_enchantment(boots, "soul_speed")
-
-		-- Standing on a soul block? If so, check for speed bonus / penalty
-		if get_item_group(node_stand, "soul_block") ~= 0 then
-			
-			-- Standing on soul sand? If so, walk slower (unless player wears Soul Speed boots, then apply bonus)
-			if node_stand == "mcl_nether:soul_sand" then
-				-- TODO: Tweak walk speed
-				-- TODO: Also slow down mobs
-				-- Slow down even more when soul sand is above certain block
-				if soul_speed > 0 then
-					playerphysics.add_physics_factor(player, "speed", "mcl_playerplus:soul_speed", soul_speed * 0.105 + 1.3)
-				else
-					if node_stand_below == "mcl_core:ice" or node_stand_below == "mcl_core:packed_ice" or node_stand_below == "mcl_core:slimeblock" or node_stand_below == "mcl_core:water_source" then
-						playerphysics.add_physics_factor(player, "speed", "mcl_playerplus:soul_speed", 0.1)
-					else
-						playerphysics.add_physics_factor(player, "speed", "mcl_playerplus:soul_speed", 0.4)
-					end
-				end
-			elseif soul_speed > 0 then
-				-- Standing on a different soul block? If so, apply Soul Speed bonus unconditionally
-				playerphysics.add_physics_factor(player, "speed", "mcl_playerplus:soul_speed", soul_speed * 0.105 + 1.3)
-			end
-		else
-			playerphysics.remove_physics_factor(player, "speed", "mcl_playerplus:soul_speed")
-		end
 		if get_item_group(node_feet, "liquid") ~= 0 and mcl_enchanting.get_enchantment(player:get_inventory():get_stack("armor", 5), "depth_strider") then
 			local boots = player:get_inventory():get_stack("armor", 5)
 			local depth_strider = mcl_enchanting.get_enchantment(boots, "depth_strider")
@@ -803,7 +643,6 @@ minetest.register_on_joinplayer(function(player)
 		last_damage = 0,
 		invul_timestamp = 0,
 	}
-	mcl_playerplus.elytra[player] = {active = false, rocketing = 0, speed = 0}
 	create_managed_crosshair(player)
 
 	-- Luanti limitation: get_bone_position() returns all zeros vectors, because models are client-side not server-side
@@ -826,18 +665,18 @@ minetest.register_on_leaveplayer(function(player)
 	local name = player:get_player_name()
 
 	mcl_playerplus_internal[name] = nil
-	mcl_playerplus.elytra[player] = nil
 	managed_crosshair[name] = nil
 end)
 
--- Don't change HP if the player falls in the water or through End Portal:
+-- Don't change HP if the player falls into water, cobwebs or vines.
 mcl_damage.register_modifier(function(obj, damage, reason)
 	if reason.type == "fall" then
 		local pos = obj:get_pos()
 		local node = minetest.get_node(pos)
-		local velocity = obj:get_velocity() or obj:get_player_velocity() or {x=0,y=-10,z=0}
+		local velocity = obj:get_velocity() or {x=0,y=-10,z=0}
 		local v_axis_max = math.max(math.abs(velocity.x), math.abs(velocity.y), math.abs(velocity.z))
-		local step = {x = velocity.x / v_axis_max, y = velocity.y / v_axis_max, z = velocity.z / v_axis_max}
+		-- A stopped player can still receive a fall event. Check the current node once.
+		local step = v_axis_max > 0 and vector.divide(velocity, v_axis_max) or vector.zero()
 		for i = 1, math.ceil(v_axis_max/5)+1 do -- trace at least 1/5 of the way per second
 			if not node or node.name == "ignore" then
 				minetest.get_voxel_manip():read_from_map(pos, pos)
@@ -849,12 +688,6 @@ mcl_damage.register_modifier(function(obj, damage, reason)
 					return
 				end
 				if minetest.get_item_group(node.name, "water") ~= 0 then
-					return 0
-				end
-				if node.name == "mcl_portals:portal_end" then
-					if mcl_portals and mcl_portals.end_teleport then
-						mcl_portals.end_teleport(obj)
-					end
 					return 0
 				end
 				if node.name == "mcl_core:cobweb" then

@@ -63,7 +63,6 @@ if minetest.get_modpath("mcl_doors") then
 		name = "mcl_bamboo:bamboo_trapdoor"
 		local trap_def = {
 			description = S("Bamboo Trapdoor"),
-			groups = {},
 			tile_front = "mcl_bamboo_trapdoor_side.png",
 			tile_side = "mcl_bamboo_trapdoor_side.png",
 			_doc_items_longdesc = S("Wooden trapdoors are horizontal barriers which can be opened and closed by hand or a redstone signal. They occupy the upper or lower part of a block, depending on how they have been placed. When open, they can be climbed like a ladder."),

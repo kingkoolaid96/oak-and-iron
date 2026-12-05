@@ -321,7 +321,7 @@ function mcl_buckets.register_liquid(def)
 		on_place = on_place_bucket,
 		on_secondary_use = on_place_bucket,
 		_on_dispense = function(stack, pos, droppos, dropnode, dropdir)
-			local buildable = registered_nodes[dropnode.name].buildable_to or dropnode.name == "mcl_portals:portal"
+			local buildable = registered_nodes[dropnode.name].buildable_to
 			if not buildable then return stack end
 			local result, take_bucket = get_extra_check(def.extra_check, droppos, nil)
 			if result then -- Fail placement of liquid if result is false

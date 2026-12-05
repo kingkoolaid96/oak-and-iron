@@ -297,25 +297,6 @@ for w=1, #woods do
 end
 
 
--- Nether Brick Fence (without fence gate!)
-mcl_fences.register_fence(
-	"nether_brick_fence",
-	S("Nether Brick Fence"),
-	"mcl_fences_fence_nether_brick.png",
-	{pickaxey=1, deco_block=1, fence_nether_brick=1},
-	minetest.registered_nodes["mcl_nether:nether_brick"]._mcl_hardness,
-	minetest.registered_nodes["mcl_nether:nether_brick"]._mcl_blast_resistance,
-	{"group:fence_nether_brick"},
-	mcl_sounds.node_sound_stone_defaults())
-
-minetest.register_craft({
-	output = "mcl_fences:nether_brick_fence 6",
-	recipe = {
-		{"mcl_nether:nether_brick", "mcl_nether:netherbrick", "mcl_nether:nether_brick"},
-		{"mcl_nether:nether_brick", "mcl_nether:netherbrick", "mcl_nether:nether_brick"},
-	}
-})
-
 minetest.register_craft({
 	type = "fuel",
 	recipe = "group:fence_wood",

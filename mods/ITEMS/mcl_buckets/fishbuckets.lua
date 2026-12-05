@@ -24,7 +24,7 @@ local function on_place_fish(itemstack, placer, pointed_thing)
 	local n = minetest.get_node(pointed_thing.above)
 	local def = minetest.registered_nodes[minetest.get_node(pointed_thing.under).name]
 
-	if ( def and def.buildable_to ) or n.name == "mcl_portals:portal" then
+	if def and def.buildable_to then
 		pos = pointed_thing.under
 		n = minetest.get_node(pointed_thing.under)
 	end
@@ -49,10 +49,6 @@ local function on_place_fish(itemstack, placer, pointed_thing)
 				water = n.name
 			elseif n.name == "mclx_core:river_water_flowing" then
 				water = nil
-			end
-			if mcl_worlds.pos_to_dimension(pos) == "nether" then
-				water = nil
-				minetest.sound_play("fire_extinguish_flame", {pos = pos, gain = 0.25, max_hear_distance = 16}, true)
 			end
 			if water then
 				minetest.set_node(pos,{name = water})

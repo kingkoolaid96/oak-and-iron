@@ -740,8 +740,7 @@ minetest.register_node("mcl_core:brick_block", {
 
 minetest.register_node("mcl_core:bedrock", {
 	description = S("Bedrock"),
-	_doc_items_longdesc = S("Bedrock is a very hard type of rock. It can not be broken, destroyed, collected or moved by normal means, unless in Creative Mode.").."\n"..
-		S("In the End dimension, starting a fire on this block will create an eternal fire."),
+	_doc_items_longdesc = S("Bedrock is a very hard type of rock. It can not be broken, destroyed, collected or moved by normal means, unless in Creative Mode."),
 	tiles = {"mcl_core_bedrock.png"},
 	stack_max = 64,
 	groups = {creative_breakable=1, building_block=1, material_stone=1, unbreakable=1},
@@ -752,29 +751,6 @@ minetest.register_node("mcl_core:bedrock", {
 	_mcl_blast_resistance = 3600000,
 	_mcl_hardness = -1,
 
-	-- Eternal fire on top of bedrock, if in the End dimension
-	after_destruct = function(pos)
-		pos.y = pos.y + 1
-		if minetest.get_node(pos).name == "mcl_fire:eternal_fire" then
-			minetest.remove_node(pos)
-		end
-	end,
-	_on_ignite = function(player, pointed_thing)
-		local pos = pointed_thing.under
-		local dim = mcl_worlds.pos_to_dimension(pos)
-		local flame_pos = {x = pos.x, y = pos.y + 1, z = pos.z}
-		local fn = minetest.get_node(flame_pos)
-		local pname = player:get_player_name()
-		if minetest.is_protected(flame_pos, pname) then
-			return minetest.record_protection_violation(flame_pos, pname)
-		end
-		if dim == "end" and fn.name == "air" and pointed_thing.under.y < pointed_thing.above.y then
-			minetest.set_node(flame_pos, {name = "mcl_fire:eternal_fire"})
-			return true
-		else
-			return false
-		end
-	end,
 })
 
 minetest.register_node("mcl_core:cobble", {
@@ -971,16 +947,11 @@ for i=0,3 do
 		-- Increase age of frosted age or turn to water source if too old
 		local nn = minetest.get_node(pos).name
 		local age = tonumber(string.sub(nn, -1))
-		local dim = mcl_worlds.pos_to_dimension(pos)
 		if age == nil then return end
 		if age < 3 then
 			minetest.swap_node(pos, { name = "mcl_core:frosted_ice_"..(age+1) })
 		else
-			if dim ~= "nether" then
-				minetest.set_node(pos, { name = "mcl_core:water_source" })
-			else
-				minetest.remove_node(pos)
-			end
+			minetest.set_node(pos, { name = "mcl_core:water_source" })
 		end
 		-- Spread aging to neighbor blocks, but not recursively
 		if first_melt and i == 3 then

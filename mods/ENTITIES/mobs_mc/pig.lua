@@ -21,7 +21,7 @@ mcl_mobs.register_mob("mobs_mc:pig", {
 	}},
 	head_swivel = "head.control",
 	head_eye_height = 0.7,
-	head_bone_position = vector.new( 0, 7.23, -1.03 ), -- for minetest <= 5.8
+	head_bone_position = vector.new( 0, 7.23, -1.03 ),
 	curiosity = 3,
 	head_yaw="z",
 	makes_footstep_sound = true,
@@ -60,10 +60,6 @@ mcl_mobs.register_mob("mobs_mc:pig", {
 		"mcl_mobitems:carrot_on_a_stick"
 	},
 	view_range = 8,
-	on_lightning_strike = function(self, pos, pos2, objects)
-		 mcl_util.replace_mob(self.object, "mobs_mc:zombified_piglin")
-		 return true
-	end,
 	do_custom = function(self, dtime)
 		-- set needed values if not already present
 		if not self.v3 then

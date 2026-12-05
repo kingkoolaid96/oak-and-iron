@@ -13,15 +13,8 @@ end
 if mod_mcl_core then
 	-- Lava bucket
 	mcl_buckets.register_liquid({
-		source_place = function(pos)
-			local dim = mcl_worlds.pos_to_dimension(pos)
-			if dim == "nether" then
-				return "mcl_nether:nether_lava_source"
-			else
-				return "mcl_core:lava_source"
-			end
-		end,
-		source_take = {"mcl_core:lava_source", "mcl_nether:nether_lava_source"},
+		source_place = "mcl_core:lava_source",
+		source_take = {"mcl_core:lava_source"},
 		on_take = function(user)
 			if has_awards and user and user:is_player() then
 				awards.unlock(user:get_player_name(), "mcl:hotStuff")
@@ -57,7 +50,6 @@ if mod_mcl_core then
 		tt_help = S("Places a water source"),
 		extra_check = function(pos, placer)
 			local nn = minetest.get_node(pos).name
-			local dim = mcl_worlds.pos_to_dimension(pos)
 			-- Pour water into cauldron
 			if minetest.get_item_group(nn, "cauldron") ~= 0 then
 				-- Put water into cauldron
@@ -67,13 +59,9 @@ if mod_mcl_core then
 				sound_place("mcl_core:water_source", pos)
 				return false, true
 			-- Put water into mangrove roots
-			elseif minetest.get_node(pos).name == "mcl_mangrove:mangrove_roots" and dim ~= "nether" then
+			elseif minetest.get_node(pos).name == "mcl_mangrove:mangrove_roots" then
 				minetest.set_node(pos, {name="mcl_mangrove:water_logged_roots"})
 				sound_place("mcl_core:water_source", pos)
-				return false, true
-			-- Evaporate water if used in Nether (except on cauldron)
-			elseif dim == "nether" then
-				minetest.sound_play("fire_extinguish_flame", {pos = pos, gain = 0.25, max_hear_distance = 16}, true)
 				return false, true
 			end
 		end,
@@ -94,7 +82,6 @@ if mod_mclx_core then
 		tt_help = S("Places a river water source"),
 		extra_check = function(pos, placer)
 			local nn = minetest.get_node(pos).name
-			local dim = mcl_worlds.pos_to_dimension(pos)
 			-- Pour into cauldron
 			if minetest.get_item_group(nn, "cauldron") ~= 0 then
 				-- Put water into cauldron
@@ -104,13 +91,9 @@ if mod_mclx_core then
 				sound_place("mcl_core:water_source", pos)
 				return false, true
 			-- Put river water into mangrove roots
-			elseif minetest.get_node(pos).name == "mcl_mangrove:mangrove_roots" and dim ~= "nether" then
+			elseif minetest.get_node(pos).name == "mcl_mangrove:mangrove_roots" then
 				minetest.set_node(pos, {name="mcl_mangrove:river_water_logged_roots"})
 				sound_place("mcl_core:water_source", pos)
-				return false, true
-			-- Evaporate water if used in Nether (except on cauldron)
-			elseif dim == "nether" then
-				minetest.sound_play("fire_extinguish_flame", {pos = pos, gain = 0.25, max_hear_distance = 16}, true)
 				return false, true
 			end
 		end,

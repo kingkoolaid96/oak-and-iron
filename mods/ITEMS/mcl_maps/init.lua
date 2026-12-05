@@ -9,7 +9,6 @@ mcl_maps = {}
 
 mcl_maps.max_zoom = tonumber(core.settings:get("vl_maps_max_zoom")) or 3
 mcl_maps.enable_maps = core.settings:get_bool("enable_real_maps", true)
-mcl_maps.allow_nether_maps = core.settings:get_bool("vl_maps_allow_nether", true)
 mcl_maps.map_allow_overlap = core.settings:get_bool("vl_maps_allow_overlap", true) -- 50% overlap allowed in each level
 mcl_maps.map_update_rate = 1 / (tonumber(core.settings:get("vl_maps_map_update_rate")) or 15) -- invert for the globalstep check
 
@@ -154,22 +153,6 @@ function mcl_maps.is_map(itemstack)
 	return (item_def.groups.vl_map or 0) ~= 0
 end
 
-function mcl_maps.convert_legacy_map(itemstack, meta)
-	meta = meta or itemstack:get_meta()
-	tt.reload_itemstack_description(itemstack)
-
-	local minp = string_to_pos(meta:get_string("mcl_maps:minp"))
-	local maxp = string_to_pos(meta:get_string("mcl_maps:maxp"))
-	local cx = minp.x + 64
-	local cz = minp.z + 64
-	meta:set_int("mcl_maps:cx", cx)
-	meta:set_int("mcl_maps:cz", cz)
-	meta:set_int("mcl_maps:zoom", 1)
-	meta:set_string("mcl_maps:dim", mcl_worlds.pos_to_dimension(minp))
-
-	tt.reload_itemstack_description(itemstack)
-end
-
 local function configure_map(itemstack, cx, dim, cz, zoom, callback)
 	zoom = max(zoom or 1, 1)
 	-- Texture size is 128
@@ -178,14 +161,9 @@ local function configure_map(itemstack, cx, dim, cz, zoom, callback)
 
 	local meta = itemstack:get_meta()
 
-	-- Legacy conversion
-	if dim == "" then
-		local fields = meta:to_table().fields
-		local minp = string_to_pos(meta:get_string("mcl_maps:minp"))
-		local maxp = string_to_pos(meta:get_string("mcl_maps:maxp"))
-		dim = mcl_worlds.pos_to_dimension(minp)
-		cx = minp.x + halfsize
-		cz = minp.z + halfsize
+	-- Maps only support the remaining Overworld dimension.
+	if dim ~= "overworld" then
+		return itemstack
 	end
 
 	-- If enabled, round to halfsize grid, otherwise to size grid
@@ -195,23 +173,8 @@ local function configure_map(itemstack, cx, dim, cz, zoom, callback)
 		cx, cz = (floor(cx / size) + 0.5) * size, (floor(cz / size) + 0.5) * size
 	end
 
-	-- Y range to use for mapping. In nether, if we begin above bedrock, maps will be bedrock only, similar to MC
 	-- Prefer smaller ranges for performance!
-	local miny, maxy
-	if dim == "end" then
-		miny, maxy = mcl_vars.mg_end_min + 48, mcl_vars.mg_end_min + 127
-	elseif dim == "nether" then
-		if mcl_maps.allow_nether_maps then
-			miny, maxy = mcl_vars.mg_nether_min + 16, mcl_vars.mg_nether_deco_max
-		else
-			miny, maxy = mcl_vars.mg_nether_max, mcl_vars.mg_nether_max -- map the nether roof...
-		end
-	elseif dim == "overworld" then
-		miny, maxy = -32, 63
-	else
-		miny = tonumber(dim) - 32
-		maxy = miny + 63
-	end
+	local miny, maxy = -32, 63
 
 	-- File name conventions, including a unique number in case someone maps the same area twice (old and new)
 	local seq = storage:get_int("next_id")
@@ -236,14 +199,7 @@ end
 function mcl_maps.load_map(id, callback)
 	if id == "" or maps_generating[id] then return false end
 
-	-- Use a legacy TGA map texture if present
-	local texture = "mcl_maps_map_texture_"..id..".tga"
-	local f = io.open(map_textures_path .. texture, "r")
-	if f then
-		f:close()
-	else
-		texture = "mcl_maps_map_" .. id .. ".png"
-	end
+	local texture = "mcl_maps_map_" .. id .. ".png"
 
 	if maps_loading[id] then
 		if callback then callback(texture) end
@@ -262,7 +218,6 @@ end
 
 function mcl_maps.create_map(pos, zoom, callback)
 	local dim = mcl_worlds.pos_to_dimension(pos)
-	if dim == "overworld" and pos.y >= 48 then dim = tostring(round(pos.y/64)*64) end -- for float islands
 	local itemstack = ItemStack("mcl_maps:filled_map")
 	configure_map(itemstack, pos.x, dim, pos.z, zoom, callback)
 	return itemstack
@@ -286,7 +241,7 @@ local function fill_map(itemstack, placer, pointed_thing)
 	local new_stack = mcl_util.call_on_rightclick(itemstack, placer, pointed_thing)
 	if new_stack then return new_stack end
 
-	if mcl_maps.enable_maps then
+	if mcl_maps.enable_maps and mcl_worlds.pos_to_dimension(placer:get_pos()) == "overworld" then
 		mcl_title.set(placer, "actionbar", {text=S("It may take a moment for the map to be ready."), color="gold", stay=5*20})
 		local new_map = mcl_maps.create_map(placer:get_pos(), 0, function(id, filename)
 			mcl_title.set(placer, "actionbar", {text=S("The new map is now ready."), color="green", stay=3*20})

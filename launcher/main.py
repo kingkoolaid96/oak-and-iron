@@ -10,8 +10,14 @@ import subprocess
 import sys
 import tempfile
 import time
-import tkinter as tk
-from tkinter import ttk, messagebox
+# The shipped entry point opens Luanti's native menu, not the legacy Tk UI.
+# Keep the legacy UI available when Tk is installed without making it a
+# prerequisite for native startup or importing the non-GUI helpers.
+try:
+    import tkinter as tk
+    from tkinter import ttk, messagebox
+except ImportError:
+    tk = ttk = messagebox = None
 
 GAME_ID = "oak_and_iron"
 MAPGENS = ("v7", "valleys", "carpathian", "v5", "flat", "fractal", "singlenode", "v6")
@@ -180,8 +186,10 @@ def ensure_config():
     CONFIG.touch(exist_ok=True)
 
 
-class Launcher(tk.Tk):
+class Launcher(tk.Tk if tk is not None else object):
     def __init__(self):
+        if tk is None:
+            raise RuntimeError("The legacy launcher UI requires Tkinter.")
         super().__init__()
         self.title("Oak & Iron")
         self.geometry("620x560")
@@ -521,12 +529,36 @@ def start_native_menu():
     return subprocess.run(args, cwd=ENGINE).returncode
 
 
+def report_startup_error(error):
+    """Report startup failures even without Tk or a graphical display."""
+    detail = str(error)
+    # Windowed frozen applications may have no stderr. Keep a local diagnostic
+    # instead of relying exclusively on a GUI error dialog.
+    try:
+        (ROOT / "launcher-error.txt").write_text(detail + "\n", encoding="utf-8")
+    except OSError:
+        pass
+    if sys.stderr is not None:
+        print("Could not start Oak & Iron: " + detail, file=sys.stderr)
+    if tk is not None:
+        root = None
+        try:
+            root = tk.Tk()
+            root.withdraw()
+            messagebox.showerror("Could not start Oak & Iron", detail, parent=root)
+        except tk.TclError:
+            pass
+        finally:
+            if root is not None:
+                try:
+                    root.destroy()
+                except tk.TclError:
+                    pass
+
+
 if __name__ == "__main__":
     try:
         sys.exit(start_native_menu())
     except (OSError, ValueError) as error:
-        root = tk.Tk()
-        root.withdraw()
-        messagebox.showerror("Could not start Oak & Iron", str(error), parent=root)
-        root.destroy()
+        report_startup_error(error)
         sys.exit(1)

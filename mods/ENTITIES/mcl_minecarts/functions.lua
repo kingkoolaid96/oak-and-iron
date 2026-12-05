@@ -192,7 +192,6 @@ local function is_connection(pos, dir)
 end
 
 local function get_rail_connections(pos, opt)
-	local legacy = opt and opt.legacy
 	local ignore_neighbor_connections = opt and opt.ignore_neighbor_connections
 
 	local connections = 0
@@ -203,7 +202,7 @@ local function get_rail_connections(pos, opt)
 		local nodedef = minetest.registered_nodes[node.name]
 
 		-- Only allow connections to the open ends of rails, as decribed by get_next_dir
-		if mcl_minecarts.is_rail(neighbor) and ( legacy or get_path(nodedef, "_mcl_minecarts", "get_next_dir" ) ) then
+		if mcl_minecarts.is_rail(neighbor) and get_path(nodedef, "_mcl_minecarts", "get_next_dir") then
 			local rev_dir = vector.direction(dir,vector.zero())
 			if ignore_neighbor_connections or is_connection(neighbor, rev_dir) then
 				connections = bit.bor(connections, bit.lshift(1,i - 1))
@@ -214,7 +213,7 @@ local function get_rail_connections(pos, opt)
 		local below_neighbor = vector.offset(neighbor, 0, -1, 0)
 		node = force_get_node(below_neighbor)
 		nodedef = minetest.registered_nodes[node.name]
-		if mcl_minecarts.is_rail(below_neighbor) and ( legacy or get_path(nodedef, "_mcl_minecarts", "get_next_dir" ) ) then
+		if mcl_minecarts.is_rail(below_neighbor) and get_path(nodedef, "_mcl_minecarts", "get_next_dir") then
 			local rev_dir = vector.direction(dir, vector.zero())
 			if ignore_neighbor_connections or is_connection(below_neighbor, rev_dir) then
 				connections = bit.bor(connections, bit.lshift(1,i - 1))

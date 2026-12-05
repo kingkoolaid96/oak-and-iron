@@ -104,8 +104,6 @@ Silk Touch=Jedwabny dotyk
 Mined blocks drop themselves.=Z wydobywanych bloków wypadają one same. 
 Smite=Pogromca nieumarłych
 Increases damage to undead mobs.=Zwiększa obrażenia zadawane nieumarłym mobom.
-Soul Speed=Prędkość dusz
-Increases walking speed on soul sand and soul soil.=
 Sweeping Edge=Szerokie ostrze
 Increases sweeping attack damage.=Zwiększa obrażenia przy ataku z zamachu.
 Unbreaking=Niezniszczalność
@@ -132,7 +130,6 @@ Projectile Protection=Ochrona przed pociskami
 Reduces projectile damage.=Zmniejsza obrażenia od pocisków.
 Protection=Obrona
 Reduces most types of damage by 4% for each level.=Zmniejsza obrażenia większości typów o 4% za każdy poziom. 
-Increases walking speed on soul sand.=Zwiększa szybkość chodzenia po piasku dusz.
 Thorns=Ciernie
 
 Reflects some of the damage taken when hit, at the cost of reducing durability with each proc.=Odbija część zadanych obrażeń kosztem utraty wytrzymałości zbroi.

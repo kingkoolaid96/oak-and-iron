@@ -42,13 +42,9 @@ local doll_size_overrides = {
 	["mobs_mc:rover"] = { x = 0.8, y = 0.8 },
 	["mobs_mc:iron_golem"] = { x = 0.9, y = 0.9 },
 	["mobs_mc:ghast"] = { x = 1.05, y = 1.05 },
-	["mobs_mc:wither"] = { x = 1.2, y = 1.2 },
-	["mobs_mc:enderdragon"] = { x = 0.16, y = 0.16 },
 	["mobs_mc:witch"] = { x = 0.95, y = 0.95 },
 }
 local spawn_count_overrides = {
-	["mobs_mc:enderdragon"] = 1,
-	["mobs_mc:wither"] = 1,
 	["mobs_mc:ghast"] = 1,
 	["mobs_mc:guardian_elder"] = 1,
 	["mobs_mc:guardian"] = 2,
@@ -83,13 +79,6 @@ local function respawn_doll(pos)
 	local mob = meta:get_string("Mob")
 	local doll
 	if mob and mob ~= "" then
-		-- Handle conversion of mob spawners
-		local convert_to = (minetest.registered_entities[mob] or {})._convert_to
-		if convert_to then
-			mob = convert_to
-			meta:set_string("Mob", mob)
-		end
-
 		doll = find_doll(pos)
 		if not doll then
 			doll = spawn_doll(pos)
@@ -155,7 +144,7 @@ local function spawn_mobs(pos, elapsed)
 
 	-- are we spawning a registered mob?
 	local mob = meta:get_string("Mob")
-	if not mcl_mobs.spawning_mobs[mob] then
+	if not minetest.registered_entities[mob] or not mcl_mobs.spawning_mobs[mob] then
 		minetest.log("error", "[mcl_mobspawners] Mob Spawner: Mob doesn't exist: "..mob)
 		return
 	end
@@ -366,10 +355,6 @@ doll_def.on_activate = function(self, staticdata, dtime_s)
 		mob = default_mob
 	end
 
-	-- Handle conversion of mob spawners
-	local convert_to = (minetest.registered_entities[mob] or {})._convert_to
-	if convert_to then mob = convert_to end
-
 	set_doll_properties(self.object, mob)
 	self.object:set_velocity({x=0, y=0, z=0})
 	self.object:set_acceleration({x=0, y=0, z=0})
@@ -404,7 +389,7 @@ minetest.register_lbm({
 
 minetest.register_on_mods_loaded(function()
 	for name,mobinfo in pairs(minetest.registered_entities) do
-		if mobinfo.is_mob and not ( mobinfo.initial_properties.visual_size or mobinfo._convert_to ) then
+		if mobinfo.is_mob and not mobinfo.initial_properties.visual_size then
 			minetest.log("warning", "Definition for "..tostring(name).." is missing field 'visual_size', mob spawners will not work properly")
 		end
 	end

@@ -36,7 +36,7 @@ minetest.register_on_generated(function(minp, maxp, blockseed)
 				if ore and type(ore) == "table" then
 					assert(not ore_table, "Only one generator may currently set an ore table")
 					ore_table = ore
-				elseif deco then
+				elseif ore then
 					ore_used = true
 				end
 				if log_timing then
@@ -161,7 +161,7 @@ function mcl_mapgen_core.register_decoration(def, callback)
 		if def.gen_callback then
 			def.deco_id = minetest.get_decoration_id(def.name)
 			if not def.deco_id then
-				error("Failed to get the decoration id for "..tostring(key))
+				error("Failed to get the decoration id for "..tostring(def.name))
 			else
 				minetest.set_gen_notify({decoration = true}, {def.deco_id})
 				gennotify_map["decoration#" .. def.deco_id] = def

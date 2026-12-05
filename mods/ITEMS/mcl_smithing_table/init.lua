@@ -6,32 +6,6 @@ local C = minetest.colorize
 
 mcl_smithing_table = {}
 
--- Function to upgrade diamond tool/armor to netherite tool/armor
----@param itemstack ItemStack
-function mcl_smithing_table.upgrade_item_netherite(itemstack)
-	local def = itemstack:get_definition()
-
-	if not def or not def._mcl_upgradable then
-		return
-	end
-	local itemname = itemstack:get_name()
-	local upgrade_item = itemname:gsub("diamond", "netherite")
-
-	if def._mcl_upgrade_item and upgrade_item == itemname then
-		return
-	end
-
-	itemstack:set_name(upgrade_item)
-	mcl_armor.reload_trim_inv_image(itemstack)
-
-	-- Reload the ToolTips of the tool
-
-	tt.reload_itemstack_description(itemstack)
-
-	-- Only return itemstack if upgrade was successfull
-	return itemstack
-end
-
 local formspec = table.concat({
 	"formspec_version[4]",
 	"size[11.75,10.425]",
@@ -78,7 +52,6 @@ local formspec = table.concat({
 })
 
 local smithing_materials = {
-	["mcl_nether:netherite_ingot"]	= "netherite",
 	["mcl_core:diamond"]			= "diamond",
 	["mcl_core:lapis"]				= "lapis",
 	["mcl_amethyst:amethyst_shard"]	= "amethyst",
@@ -87,7 +60,6 @@ local smithing_materials = {
 	["mcl_core:gold_ingot"]			= "gold",
 	["mcl_copper:copper_ingot"]		= "copper",
 	["mcl_core:emerald"]			= "emerald",
-	["mcl_nether:quartz"]			= "quartz"
 }
 
 local achievement_trims = {
@@ -129,9 +101,7 @@ local function reset_upgraded_item(pos)
 	local template_present = inv:get_stack("template",1):get_name() ~= ""
 	local is_armor = upgrade_def._mcl_armor_element ~= nil
 
-	if inv:get_stack("mineral", 1):get_name() == "mcl_nether:netherite_ingot" and not template_present then
-		upgraded_item = mcl_smithing_table.upgrade_item_netherite(inv:get_stack("upgrade_item", 1))
-	elseif template_present and is_armor and mcl_smithing_table.is_smithing_mineral(inv:get_stack("mineral", 1):get_name()) then
+	if template_present and is_armor and mcl_smithing_table.is_smithing_mineral(inv:get_stack("mineral", 1):get_name()) then
 		upgraded_item = mcl_smithing_table.upgrade_trimmed(inv:get_stack("upgrade_item", 1),inv:get_stack("mineral", 1),inv:get_stack("template", 1))
 	end
 
@@ -229,9 +199,7 @@ minetest.register_node("mcl_smithing_table:table", {
 			-- ToDo: make epic sound
 			minetest.sound_play("mcl_smithing_table_upgrade", { pos = pos, max_hear_distance = 16 })
 	
-			if stack:get_name() == "mcl_farming:hoe_netherite" then
-				awards.unlock(player:get_player_name(), "mcl:seriousDedication")
-			elseif mcl_armor.is_trimmed(stack) then
+			if mcl_armor.is_trimmed(stack) then
 				local template_name = inv:get_stack("template", 1):get_name()
 				local playername = player:get_player_name()
 				awards.unlock(playername, "mcl:trim")
@@ -285,8 +253,3 @@ minetest.register_craft({
 	recipe = "mcl_smithing_table:table",
 	burntime = 15,
 })
-
--- this is the exact same as mcl_smithing_table.upgrade_item_netherite , in case something relies on the old function
-function mcl_smithing_table.upgrade_item(itemstack)
-	return mcl_smithing_table.upgrade_item_netherite(itemstack)
-end

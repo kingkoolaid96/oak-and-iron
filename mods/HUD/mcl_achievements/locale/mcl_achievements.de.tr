@@ -21,8 +21,6 @@ Isn't It Iron Pick=Zu viel Eisen im Blut
 Craft an iron pickaxe using sticks and iron.=Erstelle einen Eisen-Spitzhacke mit Stöcken und Eisen.
 DIAMONDS!=DIAMANTEN!
 Pick up a diamond from the floor.=Sammeln Sie einen Diamanten vom Boden auf.
-Playing with Fire=
-Pick up a flaming rod from the floor.=
 Cow Tipper=Kuhschubser
 
 Pick up leather from the floor.@nHint: Cows and some other animals have a chance to drop leather, when killed.=Sammeln Sie Leder vom Boden auf.@nTipp: Kühe und einige andere Tiere werfen vielleicht Leder ab, wenn sie sterben.
@@ -31,16 +29,8 @@ Getting Wood=Holzhacker
 
 Pick up a wooden item from the ground.@nHint: Punch a tree trunk until it pops out as an item.=Sammeln Sie ein Stück Holz vom Boden auf.@nTipp: Hauen Sie einen Baumstamm, bis er als Gegenstand herausploppt.
 
-Who's Cutting Onions?=Wer schneidet hier Zwiebeln?
-Pick up a crying obsidian from the floor.=Sammeln Sie weinenden Obsidian vom Boden auf.
-Hidden in the Depths=Verborgen in den Tiefen
-Pick up an Ancient Debris from the floor.=Sammeln Sie antiken Schrott vom Boden auf.
-The Next Generation=Die nächste Generation
 
-Hold the Dragon Egg.@nHint: Pick up the egg from the ground and have it in your inventory.=Sammeln Sie das Drachenei vom Boden auf.
 
-Sky's the Limit=Hinterm Horizont geht’s weiter
-Find the elytra and prepare to fly above and beyond!=Finde Elytren und bereite dich auf den Abflug vor.
 Acquire Hardware=Schmied
 
 Take an iron ingot from a furnace's output slot.@nHint: To smelt an iron ingot, put a fuel (like coal) and iron ore into a furnace.=Nehmen Sie einen Eisenbarren aus dem Ausgabeschlitz eines Ofens.@nTipp: Um einen Eisenbarren zu erhalten, platzieren Sie einen Brennstoff (wie Kohle) und Eisenerz in einen Ofen.
@@ -57,35 +47,21 @@ Sniper Duel=Scharfschützenduell
 
 Hit a skeleton, wither skeleton or stray by bow and arrow from a distance of at least 20 meters.=Treffen Sie ein Skelett, Witherskelett oder einen Eiswanderer mit Bogen und Pfeil aus einer Entfernung von mindestens 20 Metern.
 
-We Need to Go Deeper=Wir müssen noch tiefer
-Use obsidian and a fire starter to construct a Nether portal.=Benutzen Sie Obsidian und ein Feuerzeug, um ein Netherportal zu errichten.
-The End?=Das Ende?
-Or the beginning?@nHint: Enter an end portal.=Oder der Anfang?@nTipp: Betrete ein Endportal.
-The Nether=Nether
-Bring summer clothes.@nHint: Enter the Nether.=Zieh dir etwas kurzes an.@nTipp: Betrete den Nether.
 Postmortal=Post mortem
 Use a Totem of Undying to cheat death.=Benutze ein Totem der Unsterblichkeit, um dem Tod von der Schippe zu springen
 Sweet Dreams=Träum was schönes
 Sleep in a bed to change your respawn point.=Schlafe in einem Bett, um deinen Wiederbelebungspunkt zu ändern.
-Not Quite "Nine" Lives=Nicht ganz „sieben“ Leben
-Charge a Respawn Anchor to the maximum.=Lade einen Wiederbelebungsanker bis zum Maximum auf.
 What A Deal!=Was für ein Geschäft!
 Successfully trade with a Villager.=Erfolgreich mit einem Dorfbewohner handeln.
 Tactical Fishing=Taktisches Fischen
 Catch a fish... without a fishing rod!=Fange einen Fisch... ohne Angel!
 The Cutest Predator=Das niedlichste Raubtier
 Catch an Axolotl with a bucket!=Fange ein Axolotl mit einem Eimer!
-Withering Heights=Umwitherte Höhen
-Summon the wither from the dead.=Beschwöre den Wither aus dem Totenreich.
-Free the End=Befreie das Ende
-Kill the ender dragon. Good Luck!=Töte den Enderdrachen. Viel Glück!
 Fishy Business=Anglerglück
 Catch a fish.@nHint: Catch a fish, salmon, clownfish, or pufferfish.=Fange ein Fisch.@nTipp: Fange ein Fisch, Lachs, Clownfisch oder Pufferfisch.
 Country Lode, Take Me Home=Weißt du, wo die Leitstein’ stehen
 Use a compass on a Lodestone.=Verwende einen Kompass mit einem Leitstein.
-Serious Dedication=Landwirt aus Leidenschaft
 
-Use a Netherite Ingot to upgrade a hoe, and then completely reevaluate your life choices.=Verwende einen Netheritbarren, um eine Harke zu verbessern, und dann überdenke alle deine bisherigen Lebensentscheidungen.
 
 Local Brewery=Lokalchemie
 Brew a Potion.@nHint: Take a potion or glass bottle out of the brewing stand.=Ein Trank brauen.@nTipp: Nimm einen Trank oder ein Glasfläschchen vom Braustand.
@@ -95,8 +71,6 @@ Bring Home the Beacon=Den Nachbarn heimleuchten
 Use a beacon.=Benutzen Sie ein Leuchtfeuer.
 Beaconator=Leuchtturmwärter
 Use a fully powered beacon.=Benutzen Sie ein vollständiges Leuchtfeuer.
-The End... Again...=Das Ende … Schon wieder …
-Respawn the Ender Dragon.=Belebe den Enderdrachen wieder.
 Bee Our Guest=Sssei unser Gast
 
 Use a campfire to collect a bottle of honey from a beehive without aggrivating the bees inside.=Verwende ein Lagerfeuer, um eine Flasche Honig von einem Bienenstock zu sammeln, ohne die Bienen im Inneren zu verärgern.
@@ -131,8 +105,6 @@ Hot Stuff=Manche mögen’s heiß
 Put lava in a bucket.=Fülle einen Eimer mit Lava.
 Ice Bucket Challenge=Ice Bucket Challenge
 Obtain an obsidian block.=Beschaffe einen Obsidiablock.
-Fireball Redirection Service=Zurück zum Absender
-Defeat a ghast with his own weapon.=Schlage einen Ghast mit seinen eigenen Waffen.
 Hero of the Village=Dorfheld
 Successfully defend a village from a raid=Verteidige ein Dorf erfolgreich gegen einen Überfall.
 Voluntary Exile=Freiwillige Verbannung

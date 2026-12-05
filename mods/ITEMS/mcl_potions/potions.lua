@@ -119,6 +119,7 @@ end
 -- required parameters in def:
 -- name - string - potion name in code
 -- optional parameters in def:
+-- description - optional translated full item name for the drinkable form
 -- desc_prefix - translated string - part of visible potion name, comes before the word "Potion"
 -- desc_suffix - translated string - part of visible potion name, comes after the word "Potion"
 -- _tt - translated string - custom tooltip text
@@ -127,7 +128,7 @@ end
 -- stack_max - int - max stack size - defaults to 1
 -- image - string - name of a custom texture of the potion icon
 -- color - string - colorstring for potion icon when image is not defined - defaults to #0000FF
--- groups - table - item groups definition for the regular potion, not splash or lingering -
+-- groups - table - item groups definition for the regular drinkable potion, not splash -
 --   - must contain _mcl_potion=1 for tooltip to include dynamic_tt and effects
 --   - defaults to {brewitem=1, food=3, can_eat_when_full=1, _mcl_potion=1}
 -- nocreative - bool - adds a not_in_creative_inventory=1 group - defaults to false
@@ -147,15 +148,12 @@ end
 --   - defaults to true if uses_level is true for at least one effect, else false
 -- drinkable - bool - defaults to true
 -- has_splash - bool - defaults to true
--- has_lingering - bool - defaults to true
--- has_arrow - bool - defaults to false
 -- has_potent - bool - whether there is a potent (e.g. II) variant - defaults to the value of uses_level
 -- default_potent_level - int - potion level used for the default potent variant - defaults to 2
 -- default_extend_level - int - extention level (amount of +) used for the default extended variant - defaults to 1
 -- custom_on_use - function(user, level) - called when the potion is drunk, returns true on success
 -- custom_effect - function(object, level, plus) - called when the potion effects are applied, returns true on success
 -- custom_splash_effect - function(pos, level) - called when the splash potion explodes, returns true on success
--- custom_linger_effect - function(pos, radius, level) - called on the lingering potion step, returns true on success
 function mcl_potions.register_potion(def)
 	local modname = minetest.get_current_modname()
 	local name = def.name
@@ -166,7 +164,9 @@ function mcl_potions.register_potion(def)
 		error("Unable to register potion: name is not a string")
 	end
 	local pdef = {}
-	if def.desc_prefix and def.desc_suffix then
+	if def.description then
+		pdef.description = def.description
+	elseif def.desc_prefix and def.desc_suffix then
 		pdef.description = S("@1 Potion @2", def.desc_prefix, def.desc_suffix)
 	elseif def.desc_prefix then
 		pdef.description = S("@1 Potion", def.desc_prefix)
@@ -266,65 +266,6 @@ function mcl_potions.register_potion(def)
 		internal_def.has_splash = true
 	end
 
-	if def.has_lingering or def.has_lingering == nil then
-		local ling_desc
-		if def.desc_prefix and def.desc_suffix then
-			ling_desc = S("Lingering @1 Potion @2", def.desc_prefix, def.desc_suffix)
-		elseif def.desc_prefix then
-			ling_desc = S("Lingering @1 Potion", def.desc_prefix)
-		elseif def.desc_suffix then
-			ling_desc = S("Lingering Potion @1", def.desc_suffix)
-		else
-			ling_desc = S("Lingering Strange Potion")
-		end
-		local ldef = {}
-		ldef._tt = def._tt
-		ldef._dynamic_tt = def._dynamic_tt
-		ldef._longdesc = def._longdesc
-		ldef.nocreative = def.nocreative
-		ldef.stack_max = pdef.stack_max
-		ldef._effect_list = pdef._effect_list
-		ldef.uses_level = uses_level
-		ldef.has_potent = pdef.has_potent
-		ldef.has_plus = has_plus
-		ldef._default_potent_level = pdef._default_potent_level
-		ldef._default_extend_level = pdef._default_extend_level
-		ldef.custom_effect = def.custom_effect
-		ldef.on_splash = def.custom_splash_effect
-		ldef.while_lingering = def.custom_linger_effect
-		if not def._effect_list then ldef.instant = true end
-		mcl_potions.register_lingering(name, ling_desc, color, ldef)
-		internal_def.has_lingering = true
-	end
-
-	if def.has_arrow then
-		local arr_desc
-		if def.desc_prefix and def.desc_suffix then
-			arr_desc = S("@1 Arrow @2", def.desc_prefix, def.desc_suffix)
-		elseif def.desc_prefix then
-			arr_desc = S("@1 Arrow", def.desc_prefix)
-		elseif def.desc_suffix then
-			arr_desc = S("Arrow @1", def.desc_suffix)
-		else
-			arr_desc = S("Strange Tipped Arrow")
-		end
-		local adef = {}
-		adef._tt = def._tt
-		adef._dynamic_tt = def._dynamic_tt
-		adef._longdesc = def._longdesc
-		adef.nocreative = def.nocreative
-		adef._effect_list = pdef._effect_list
-		adef.uses_level = uses_level
-		adef.has_potent = pdef.has_potent
-		adef.has_plus = has_plus
-		adef._default_potent_level = pdef._default_potent_level
-		adef._default_extend_level = pdef._default_extend_level
-		adef.custom_effect = def.custom_effect
-		if not def._effect_list then adef.instant = true end
-		mcl_potions.register_arrow(name, arr_desc, color, adef)
-		internal_def.has_arrow = true
-	end
-
 	mcl_potions.registered_potions[modname..":"..name] = internal_def
 end
 
@@ -354,7 +295,6 @@ mcl_potions.register_potion({
 	default_potent_level = 5,
 	default_extend_level = 3,
 	custom_splash_effect = mcl_potions._extinguish_nearby_fire,
-	has_arrow = true,
 })
 
 
@@ -374,10 +314,11 @@ mcl_potions.register_potion({
 -- ╚═════╝░╚══════╝╚═╝░░░░░╚═╝╚═╝░░╚══╝╚═╝░░░╚═╝░░░╚═╝░╚════╝░╚═╝░░╚══╝╚═════╝░
 
 mcl_potions.register_potion({
-	name = "awkward",
-	desc_prefix = S("Awkward"),
+	name = "awkward", -- stable saved item ID and brewing API
+	description = S("Alchemical Base"),
+	desc_prefix = S("Alchemical"),
 	_tt = S("No effect"),
-	_longdesc = S("Has an awkward taste and is used for brewing potions."),
+	_longdesc = S("A brown mushroom infusion used as the base for brewing potions."),
 	color = "#0000FF",
 })
 
@@ -406,7 +347,6 @@ mcl_potions.register_potion({
 	_longdesc = S("Instantly heals."),
 	color = "#F82423",
 	uses_level = true,
-	has_arrow = true,
 	custom_effect = function(object, level)
 		return mcl_potions.healing_func(object, 4 * level)
 	end,
@@ -421,7 +361,6 @@ mcl_potions.register_potion({
 	_longdesc = S("Instantly deals damage."),
 	color = "#430A09",
 	uses_level = true,
-	has_arrow = true,
 	custom_effect = function(object, level)
 		return mcl_potions.healing_func(object, -6 * level)
 	end,
@@ -436,7 +375,6 @@ mcl_potions.register_potion({
 	_effect_list = {
 		night_vision = {},
 	},
-	has_arrow = true,
 })
 
 mcl_potions.register_potion({
@@ -448,7 +386,6 @@ mcl_potions.register_potion({
 	_effect_list = {
 		swiftness = {},
 	},
-	has_arrow = true,
 })
 
 mcl_potions.register_potion({
@@ -461,7 +398,6 @@ mcl_potions.register_potion({
 		slowness = {dur=mcl_potions.DURATION_INV},
 	},
 	default_potent_level = 4,
-	has_arrow = true,
 })
 
 mcl_potions.register_potion({
@@ -473,19 +409,6 @@ mcl_potions.register_potion({
 	_effect_list = {
 		leaping = {dur=360},
 	},
-	has_arrow = true,
-})
-
-mcl_potions.register_potion({
-	name = "withering",
-	desc_suffix = S("of Withering"),
-	_tt = nil,
-	_longdesc = S("Applies the withering effect which deals damage at a regular interval and can kill."),
-	color = "#292929",
-	_effect_list = {
-		withering = {dur=mcl_potions.DURATION_POISON},
-	},
-	has_arrow = true,
 })
 
 mcl_potions.register_potion({
@@ -497,7 +420,6 @@ mcl_potions.register_potion({
 	_effect_list = {
 		poison = {dur=mcl_potions.DURATION_POISON},
 	},
-	has_arrow = true,
 })
 
 mcl_potions.register_potion({
@@ -509,7 +431,6 @@ mcl_potions.register_potion({
 	_effect_list = {
 		regeneration = {},
 	},
-	has_arrow = true,
 })
 
 mcl_potions.register_potion({
@@ -521,7 +442,6 @@ mcl_potions.register_potion({
 	_effect_list = {
 		invisibility = {},
 	},
-	has_arrow = true,
 })
 
 mcl_potions.register_potion({
@@ -533,7 +453,6 @@ mcl_potions.register_potion({
 	_effect_list = {
 		water_breathing = {},
 	},
-	has_arrow = true,
 })
 
 mcl_potions.register_potion({
@@ -545,7 +464,6 @@ mcl_potions.register_potion({
 	_effect_list = {
 		fire_resistance = {},
 	},
-	has_arrow = true,
 })
 
 mcl_potions.register_potion({
@@ -557,7 +475,6 @@ mcl_potions.register_potion({
 	_effect_list = {
 		strength = {},
 	},
-	has_arrow = true,
 })
 
 mcl_potions.register_potion({
@@ -569,7 +486,6 @@ mcl_potions.register_potion({
 	_effect_list = {
 		weakness = {},
 	},
-	has_arrow = true,
 })
 
 mcl_potions.register_potion({
@@ -581,7 +497,6 @@ mcl_potions.register_potion({
 	_effect_list = {
 		slow_falling = {},
 	},
-	has_arrow = true,
 })
 
 mcl_potions.register_potion({
@@ -593,7 +508,6 @@ mcl_potions.register_potion({
 	_effect_list = {
 		levitation = {},
 	},
-	has_arrow = true,
 })
 
 mcl_potions.register_potion({
@@ -605,7 +519,6 @@ mcl_potions.register_potion({
 	_effect_list = {
 		darkness = {},
 	},
-	has_arrow = true,
 })
 
 mcl_potions.register_potion({
@@ -617,7 +530,6 @@ mcl_potions.register_potion({
 	_effect_list = {
 		glowing = {},
 	},
-	has_arrow = false, -- TODO add a spectral arrow instead (in mcl_bows?)
 })
 
 mcl_potions.register_potion({
@@ -629,7 +541,6 @@ mcl_potions.register_potion({
 	_effect_list = {
 		health_boost = {},
 	},
-	has_arrow = true,
 })
 
 mcl_potions.register_potion({
@@ -645,7 +556,6 @@ mcl_potions.register_potion({
 			dur = 360,
 		},
 	},
-	has_arrow = true,
 })
 
 mcl_potions.register_potion({
@@ -657,7 +567,6 @@ mcl_potions.register_potion({
 	_effect_list = {
 		resistance = {},
 	},
-	has_arrow = true,
 })
 
 mcl_potions.register_potion({
@@ -677,7 +586,6 @@ mcl_potions.register_potion({
 			dur = 80,
 		},
 	},
-	has_arrow = true,
 })
 
 mcl_potions.register_potion({
@@ -689,7 +597,6 @@ mcl_potions.register_potion({
 	_effect_list = {
 		luck = {dur = 360},
 	},
-	has_arrow = true,
 })
 
 mcl_potions.register_potion({
@@ -701,7 +608,6 @@ mcl_potions.register_potion({
 	_effect_list = {
 		bad_luck = {},
 	},
-	has_arrow = true,
 })
 
 mcl_potions.register_potion({
@@ -716,7 +622,6 @@ mcl_potions.register_potion({
 			effect_stacks = true,
 		},
 	},
-	has_arrow = true,
 })
 
 mcl_potions.register_potion({
@@ -728,7 +633,6 @@ mcl_potions.register_potion({
 	_effect_list = {
 		blindness = {},
 	},
-	has_arrow = true,
 })
 
 mcl_potions.register_potion({
@@ -740,7 +644,6 @@ mcl_potions.register_potion({
 	_effect_list = {
 		nausea = {},
 	},
-	has_arrow = true,
 })
 
 mcl_potions.register_potion({
@@ -757,7 +660,6 @@ mcl_potions.register_potion({
 			effect_stacks = true,
 		},
 	},
-	has_arrow = true,
 })
 
 mcl_potions.register_potion({
@@ -769,7 +671,6 @@ mcl_potions.register_potion({
 	_effect_list = {
 		saturation = {dur=mcl_potions.DURATION_POISON},
 	},
-	has_arrow = true,
 })
 
 mcl_potions.register_potion({
@@ -781,7 +682,6 @@ mcl_potions.register_potion({
 	_effect_list = {
 		haste = {},
 	},
-	has_arrow = true,
 })
 
 mcl_potions.register_potion({
@@ -793,105 +693,4 @@ mcl_potions.register_potion({
 	_effect_list = {
 		fatigue = {},
 	},
-	has_arrow = true,
 })
-
-mcl_potions.register_potion({
-	name = "ominous",
-	desc_prefix = S("Ominous"),
-	_tt = nil,
-	_longdesc = S("Attracts danger."),
-	image = table.concat({
-		"(mcl_potions_potion_overlay.png^[colorize:red:100)",
-		"^mcl_potions_splash_overlay.png^[colorize:black:100",
-		"^mcl_potions_potion_bottle.png",
-	}),
-	_effect_list = {
-		bad_omen = {dur = 6000},
-	},
-	has_splash = false,
-	has_lingering = false,
-})
-
-
-
-
--- COMPAT CODE
-local function replace_legacy_potion(itemstack)
-	local name = itemstack:get_name()
-	local suffix = ""
-	local bare_name = name:match("^(.+)_splash$")
-	if bare_name then
-		suffix = "_splash"
-	else
-		bare_name = name:match("^(.+)_lingering$")
-		if bare_name then
-			suffix = "_lingering"
-		else
-			bare_name = name:match("^(.+)_arrow$")
-			if bare_name then
-				suffix = "_arrow"
-			else
-				bare_name = name
-			end
-		end
-	end
-	local new_name = bare_name:match("^(.+)_plus$")
-	local new_stack
-	if new_name then
-		new_stack = ItemStack(new_name..suffix)
-		new_stack:get_meta():set_int("mcl_potions:potion_plus",
-			registered_potions[new_name]._default_extend_level)
-		new_stack:set_count(itemstack:get_count())
-		tt.reload_itemstack_description(new_stack)
-	end
-	new_name = bare_name:match("^(.+)_2$")
-	if new_name then
-		new_stack = ItemStack(new_name..suffix)
-		new_stack:get_meta():set_int("mcl_potions:potion_potent",
-			registered_potions[new_name]._default_potent_level-1)
-		new_stack:set_count(itemstack:get_count())
-		tt.reload_itemstack_description(new_stack)
-	end
-	return new_stack
-end
-local compat = "mcl_potions:compat_potion"
-local compat_arrow = "mcl_potions:compat_arrow"
-local compat_def = {
-	description = S("Unknown Potion") .. "\n" .. minetest.colorize("#ff0", S("Right-click to identify")),
-	inventory_image = "mcl_potions_potion_overlay.png^[colorize:#00F:127^mcl_potions_potion_bottle.png^vl_unknown.png",
-	groups = {not_in_creative_inventory = 1},
-	on_secondary_use = replace_legacy_potion,
-	on_place = replace_legacy_potion,
-}
-local compat_arrow_def = {
-	description = S("Unknown Tipped Arrow") .. "\n" .. minetest.colorize("#ff0", S("Right-click to identify")),
-	inventory_image = "mcl_bows_arrow_inv.png^(mcl_potions_arrow_inv.png^[colorize:#FFF:100)^vl_unknown.png",
-	groups = {not_in_creative_inventory = 1},
-	on_secondary_use = replace_legacy_potion,
-	on_place = replace_legacy_potion,
-}
-minetest.register_craftitem(compat, compat_def)
-minetest.register_craftitem(compat_arrow, compat_arrow_def)
-
-local old_potions_plus = {
-	"fire_resistance", "water_breathing", "invisibility", "regeneration", "poison",
-	"withering", "leaping", "slowness", "swiftness", "night_vision"
-}
-local old_potions_2 = {
-	"healing", "harming", "swiftness", "slowness", "leaping",
-	"withering", "poison", "regeneration"
-}
-
-for _, name in pairs(old_potions_2) do
-	core.register_craftitem("mcl_potions:" .. name .. "_2", table.copy(compat_def))
-	core.register_craftitem("mcl_potions:" .. name .. "_2_splash", table.copy(compat_def))
-	core.register_craftitem("mcl_potions:" .. name .. "_2_lingering", table.copy(compat_def))
-	core.register_craftitem("mcl_potions:" .. name .. "_2_arrow", table.copy(compat_arrow_def))
-end
-for _, name in pairs(old_potions_plus) do
-	core.register_craftitem("mcl_potions:" .. name .. "_plus", table.copy(compat_def))
-	core.register_craftitem("mcl_potions:" .. name .. "_plus_splash", table.copy(compat_def))
-	core.register_craftitem("mcl_potions:" .. name .. "_plus_lingering", table.copy(compat_def))
-	core.register_craftitem("mcl_potions:" .. name .. "_plus_arrow", table.copy(compat_arrow_def))
-end

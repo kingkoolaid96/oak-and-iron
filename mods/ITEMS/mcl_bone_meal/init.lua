@@ -40,40 +40,6 @@ function mcl_bone_meal.add_bone_meal_particle(pos, def)
 	})
 end
 
--- Begin legacy bone meal API.
---
--- Compatibility code for legacy users of the old bone meal API.
--- This code will be removed at some time in the future.
---
-mcl_bone_meal.bone_meal_callbacks = {}
-
--- Shims for the old API are still available in mcl_dye and defer to
--- the real functions in mcl_bone_meal.
---
-function mcl_bone_meal.register_on_bone_meal_apply(func)
-	minetest.log("warning", "register_on_bone_meal_apply(func) is deprecated. Read mcl_bone_meal/API.md!")
-	local lines = string.split(debug.traceback(),"\n")
-	for _,line in ipairs(lines) do
-		minetest.log("warning",line)
-	end
-	table.insert(mcl_bone_meal.bone_meal_callbacks, func)
-end
-
--- Legacy registered users of the old API are handled through this function.
---
-local function legacy_apply_bone_meal(pointed_thing, placer)
-	-- Legacy API support
-	local callbacks = mcl_bone_meal.bone_meal_callbacks
-	for i = 1,#callbacks do
-		if callbacks[i](pointed_thing, placer) then
-			return true
-		end
-	end
-
-	return false
-end
--- End legacy bone meal API
-
 function mcl_bone_meal.use_bone_meal(itemstack, placer, pointed_thing)
 	local positions = {pointed_thing.under, pointed_thing.above}
 	for i = 1,2 do
@@ -91,10 +57,6 @@ function mcl_bone_meal.use_bone_meal(itemstack, placer, pointed_thing)
 		if ndef and ndef._on_bone_meal then
 			success = ndef._on_bone_meal(itemstack, placer, {under = pos, above = vector.offset(pos, 0, 1, 0)})
 			consume = true
-		else
-			-- Otherwise try the legacy API.
-			success = legacy_apply_bone_meal(pointed_thing, placer)
-			consume = success
 		end
 
 		-- Take the item

@@ -70,8 +70,8 @@ Zombie Villager=村人ゾンビ
 Witch=魔女
 ##[ elementals.lua ]##
 Fire Elemental=
-##[ ender_dragon.lua ]##
-Ender Dragon=エンダードラゴン
+
+
 ##[ endermite.lua ]##
 Endermite=エンダーマイト
 ##[ villager_illusioner.lua ]##
@@ -119,8 +119,8 @@ Spider=クモ
 Cave Spider=洞窟グモ
 ##[ vex.lua ]##
 Vex=ヴェックス
-##[ wither.lua ]##
-Wither=ウィザー
+
+
 ##[ cod.lua ]##
 Cod=タラ
 ##[ salmon.lua ]##

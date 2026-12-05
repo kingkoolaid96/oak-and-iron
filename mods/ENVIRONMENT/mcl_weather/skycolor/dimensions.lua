@@ -103,66 +103,6 @@ function dimension_handlers.overworld(player, sky_data)
 	end
 end
 
--- This can't be function dimension_handlers.end() due to lua syntax
-dimension_handlers["end"] = function(player, sky_data)
-	local biomesky = "#000000"
-	local biomefog = "#A080A0"
-	if mg_name ~= "singlenode" then
-		local biome_index = minetest.get_biome_data(player:get_pos()).biome
-		local biome_name = minetest.get_biome_name(biome_index)
-		local biome = minetest.registered_biomes[biome_name]
-		if biome then
-			biomesky = biome._mcl_skycolor
-			biomefog = biome._mcl_fogcolor -- The End biomes seemingly don't use the fog colour, despite having this value according to the wiki. The sky colour is seemingly used for both sky and fog?
-		end
-	end
-	local t = "mcl_playerplus_end_sky.png"
-	sky_data.sky = { type = "skybox",
-		base_color = biomesky,
-		textures = {t,t,t,t,t,t},
-		clouds = false,
-	}
-	sky_data.sun = {visible = false , sunrise_visible = false}
-	sky_data.moon = {visible = false}
-	sky_data.stars = {visible = false}
-	sky_data.day_night_ratio = 0.5
-end
-
-function dimension_handlers.nether(player, sky_data)
-	local biomesky = "#6EB1FF"
-	local biomefog = "#330808"
-	if mg_name ~= "singlenode" then
-		local biome_index = minetest.get_biome_data(player:get_pos()).biome
-		local biome_name = minetest.get_biome_name(biome_index)
-		local biome = minetest.registered_biomes[biome_name]
-		if biome then
-			-- The Nether biomes seemingly don't use the sky colour, despite having this value according to the wiki.
-			-- The fog colour is used for both sky and fog.
-			biomesky = biome._mcl_skycolor
-			biomefog = biome._mcl_fogcolor
-		end
-	end
-	sky_data.sky = {
-		type = "regular",
-		sky_color = {
-			day_sky = biomefog,
-			day_horizon = biomefog,
-			dawn_sky = biomefog,
-			dawn_horizon = biomefog,
-			night_sky = biomefog,
-			night_horizon = biomefog,
-			indoors = biomefog,
-			fog_sun_tint = biomefog,
-			fog_moon_tint = biomefog,
-			fog_tint_type = "custom"
-		},
-		clouds = false,
-	}
-	sky_data.sun = {visible = false , sunrise_visible = false}
-	sky_data.moon = {visible = false}
-	sky_data.stars = {visible = false}
-end
-
 function dimension_handlers.void(player, sky_data)
 	sky_data.sky = {
 		type = "plain",

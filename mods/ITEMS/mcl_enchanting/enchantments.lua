@@ -691,25 +691,6 @@ mcl_enchanting.enchantments.smite = {
 	inv_tool_tab = false,
 }
 
--- implemented in mcl_playerplus
-mcl_enchanting.enchantments.soul_speed = {
-	name = S("Soul Speed"),
-	max_level = 3,
-	primary = {},
-	secondary = {armor_feet = true},
-	disallow = {non_combat_armor = true},
-	incompatible = {frost_walker = true},
-	weight = 2,
-	description = S("Increases walking speed on soul sand and soul soil."),
-	curse = false,
-	on_enchant = function() end,
-	requires_tool = false,
-	treasure = true,
-	power_range_table = {{10, 25}, {20, 35}, {30, 45}},
-	inv_combat_tab = true,
-	inv_tool_tab = false,
-}
-
 -- requires missing MineClone2 feature
 --[[mcl_enchanting.enchantments.sweeping_edge = {
 	name = S("Sweeping Edge"),

@@ -140,13 +140,7 @@ awards.register_achievement("mcl:diamonds", {
 	icon = "mcl_core_diamond_ore.png",
 	type = "Advancement",
 })
-awards.register_achievement("mcl:flaming_rod", {
-	title = S("Playing with Fire"),
-	description = S("Pick up a flaming rod from the floor."),
-	icon = "vl_mobitems_flaming_rod.png",
-	type = "Advancement",
-	group = "Nether",
-})
+
 
 awards.register_achievement("mcl:killCow", {
 	title = S("Cow Tipper"),
@@ -163,37 +157,7 @@ awards.register_achievement("mcl:mineWood", {
 	group = "Overworld",
 })
 
-awards.register_achievement("mcl:whosCuttingOnions", {
-	title = S("Who's Cutting Onions?"),
-	description = S("Pick up a crying obsidian from the floor."),
-	icon = "default_obsidian.png^mcl_core_crying_obsidian.png",
-	type = "Advancement",
-	group = "Nether",
-})
 
-awards.register_achievement("mcl:hiddenInTheDepths", {
-	title = S("Hidden in the Depths"),
-	description = S("Pick up an Ancient Debris from the floor."),
-	icon = "mcl_nether_ancient_debris_side.png",
-	type = "Advancement",
-	group = "Nether",
-})
-
-awards.register_achievement("mcl:PickUpDragonEgg", {
-	title = S("The Next Generation"),
-	description = S("Hold the Dragon Egg.\nHint: Pick up the egg from the ground and have it in your inventory."),
-	icon = "mcl_end_dragon_egg.png",
-	type = "Goal",
-	group = "End",
-})
-
-awards.register_achievement("mcl:skysTheLimit", {
-	title = S("Sky's the Limit"),
-	description = S("Find the elytra and prepare to fly above and beyond!"),
-	icon = "mcl_armor_inv_elytra.png",
-	type = "Goal",
-	group = "End",
-}) -- TODO: Make also unlock when moved to inventory, not just picking up from ground
 
 -- Smelting achivements: These are awarded when picking up an item from a furnace
 -- output. They are given in mcl_furnaces.
@@ -228,35 +192,10 @@ awards.register_achievement("mcl:snipeSkeleton", {
 	title = S("Sniper Duel"),
 	-- TODO: This achievement should be for killing, not hitting
 	-- TODO: The range should be 50, not 20. Nerfed because of reduced bow range
-	description = S("Hit a skeleton, wither skeleton or stray by bow and arrow from a distance of at least 20 meters."),
+	description = S("Hit a skeleton or stray by bow and arrow from a distance of at least 20 meters."),
 	icon = "mcl_bows_bow.png",
 	type = "Challenge",
 	group = "Adventure",
-})
-
--- Triggered in mcl_portals
-awards.register_achievement("mcl:buildNetherPortal", {
-	title = S("We Need to Go Deeper"),
-	description = S("Use obsidian and a fire starter to construct a Nether portal."),
-	icon = "mcl_fire_flint_and_steel.png",
-	type = "Advancement",
-	group = "Overworld",
-})
-
-awards.register_achievement("mcl:enterEndPortal", {
-	title = S("The End?"),
-	description = S("Or the beginning?\nHint: Enter an end portal."),
-	icon = "mcl_end_end_stone.png",
-	type = "Advancement",
-	group = "Overworld",
-})
-
-awards.register_achievement("mcl:theNether", {
-	title = S("The Nether"),
-	description = S("Bring summer clothes.\nHint: Enter the Nether."),
-	icon = "mcl_nether_netherrack.png",
-	type = "Advancement",
-	group = "Nether",
 })
 
 -- Triggered in mcl_totems
@@ -277,13 +216,7 @@ awards.register_achievement("mcl:sweetDreams", {
 	group = "Adventure",
 })
 
-awards.register_achievement("mcl:notQuiteNineLives", {
-	title = S('Not Quite "Nine" Lives'),
-	description = S("Charge a Respawn Anchor to the maximum."),
-	icon = "respawn_anchor_side4.png",
-	type = "Advancement",
-	group = "Nether",
-})
+
 
 -- Triggered in mobs_mc
 awards.register_achievement("mcl:whatAdeal", {
@@ -310,21 +243,7 @@ awards.register_achievement("mcl:cutestPredator", {
 	group = "Husbandry",
 })
 
-awards.register_achievement("mcl:witheringHeights", {
-	title = S("Withering Heights"),
-	description = S("Summon the wither from the dead."),
-	icon = "mcl_mobitems_nether_star.png",
-	type = "Advancement",
-	group = "Nether",
-})
 
-awards.register_achievement("mcl:freeTheEnd", {
-	title = S("Free the End"),
-	description = S("Kill the ender dragon. Good Luck!"),
-	icon = "(spawn_egg.png^[multiply:#252525)^(spawn_egg_overlay.png^[multiply:#b313c9)", -- TODO: Dragon Head Icon
-	type = "Advancement",
-	group = "End",
-})
 
 -- Triggered in mcl_fishing
 awards.register_achievement("mcl:fishyBusiness", {
@@ -341,16 +260,7 @@ awards.register_achievement("mcl:countryLode", {
 	description = S("Use a compass on a Lodestone."),
 	icon = "lodestone_side4.png",
 	type = "Advancement",
-	group = "Nether",
-})
-
--- Triggered in mcl_smithing_table
-awards.register_achievement("mcl:seriousDedication", {
-	title = S("Serious Dedication"),
-	description = S("Use a Netherite Ingot to upgrade a hoe, and then completely reevaluate your life choices."),
-	icon = "farming_tool_netheritehoe.png",
-	type = "Challenge",
-	group = "Husbandry",
+	group = "Adventure",
 })
 
 -- Triggered in mcl_brewing
@@ -359,7 +269,7 @@ awards.register_achievement("mcl:localBrewery", {
 	description = S("Brew a Potion.\nHint: Take a potion or glass bottle out of the brewing stand."),
 	icon = "mcl_potions_potion_overlay.png^[colorize:#F82423:"..tostring(127).."^mcl_potions_potion_bottle.png",
 	type = "Advancement",
-	group = "Nether",
+	group = "Adventure",
 })
 
 -- Triggered in mcl_enchanting
@@ -369,32 +279,6 @@ awards.register_achievement("mcl:enchanter", {
 	icon = "mcl_enchanting_book_enchanted.png",
 	type = "Advancement",
 	group = "Overworld",
-})
-
---Triggered in mcl_beacons
-awards.register_achievement("mcl:beacon", {
-	title = S("Bring Home the Beacon"),
-	description = S("Use a beacon."),
-	icon = "beacon_achievement_icon.png",
-	type = "Advancement",
-	group = "Nether",
-})
-
-awards.register_achievement("mcl:maxed_beacon", {
-	title = S("Beaconator"),
-	description = S("Use a fully powered beacon."),
-	icon = "beacon_achievement_icon.png",
-	type = "Goal",
-	group = "Nether",
-})
-
--- Triggered in mcl_end
-awards.register_achievement("mcl:theEndAgain", {
-	title = S("The End... Again..."),
-	description = S("Respawn the Ender Dragon."),
-	icon = "mcl_end_crystal_item.png",
-	type = "Goal",
-	group = "End",
 })
 
 -- Triggered in mcl_beehives
@@ -550,13 +434,7 @@ awards.register_achievement("mcl:obsidian", {
 	type = "Advancement",
 	group = "Overworld",
 })
-awards.register_achievement("mcl:fireball_redir_serv", {
-	title		= S("Fireball Redirection Service"),
-	description = S("Defeat a ghast with his own weapon."),
-	icon		= "mcl_fire_fire_charge.png",
-	type = "Advancement",
-	group = "Nether",
-})
+
 
 awards.register_achievement("mcl:hero_of_the_village", {
 	title = S("Hero of the Village"),

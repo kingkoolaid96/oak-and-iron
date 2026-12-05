@@ -1,12 +1,4 @@
-local S = minetest.get_translator(minetest.get_current_modname())
---local enable_damage = minetest.settings:get_bool("enable_damage")
-
-local pos_to_dim = mcl_worlds.pos_to_dimension
-local dim_change = mcl_worlds.dimension_change
 local is_in_void = mcl_worlds.is_in_void
-local get_spawn_pos = mcl_spawn.get_player_spawn_pos
-local send_chat = minetest.chat_send_player
-local get_connected = minetest.get_connected_players
 
 local voidtimer = 0
 local VOID_DAMAGE_FREQ = 0.5
@@ -41,7 +33,6 @@ minetest.register_on_mods_loaded(function()
 
 			local _, void_deadly = is_in_void(pos)
 			if void_deadly then
-				--local ent = obj:get_luaentity()
 				obj:remove()
 				return
 			end
@@ -51,36 +42,20 @@ minetest.register_on_mods_loaded(function()
 	end
 end)
 
--- Hurt players or teleport them back to spawn if they are too deep in the void
+-- The void is a lethal world boundary, not a route to a rescue teleport.
+-- Invulnerable players are exempt in accordance with their game mode.
 minetest.register_globalstep(function(dtime)
 	voidtimer = voidtimer + dtime
-	if voidtimer > VOID_DAMAGE_FREQ then
-		voidtimer = 0
-		local enable_damage = minetest.settings:get_bool("enable_damage")
-		local players = get_connected()
-		for p=1, #players do
-			local player = players[p]
-			local pos = player:get_pos()
-			local _, void_deadly = is_in_void(pos)
-			if void_deadly then
-				local immortal_val = player:get_armor_groups().immortal
-				local is_immortal = false
-				if immortal_val and immortal_val > 0 then
-					is_immortal = true
-				end
-				if is_immortal or not enable_damage then
-					-- If damage is disabled, we can't kill players.
-					-- So we just teleport the player back to spawn.
-					local spawn = get_spawn_pos(player)
-					player:set_pos(spawn)
-					dim_change(player, pos_to_dim(spawn))
-					send_chat(player:get_player_name(), S("The void is off-limits to you!"))
-				elseif enable_damage and not is_immortal then
-					-- Damage enabled, not immortal: Deal void damage (4 HP / 0.5 seconds)
-					if player:get_hp() > 0 then
-						mcl_util.deal_damage(player, VOID_DAMAGE, {type = "out_of_world"})
-					end
-				end
+	if voidtimer < VOID_DAMAGE_FREQ then return end
+	voidtimer = 0
+	if not minetest.settings:get_bool("enable_damage", true) then return end
+	for _, player in ipairs(minetest.get_connected_players()) do
+		local pos = player:get_pos()
+		local immortal = (player:get_armor_groups().immortal or 0) > 0
+		if pos and not immortal and player:get_hp() > 0 then
+			local _, deadly = is_in_void(pos)
+			if deadly then
+				mcl_util.deal_damage(player, VOID_DAMAGE, {type = "out_of_world"})
 			end
 		end
 	end

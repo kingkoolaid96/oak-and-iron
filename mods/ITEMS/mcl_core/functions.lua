@@ -37,7 +37,7 @@ minetest.register_abm({
 	neighbors = {"group:water"},
 	interval = 1,
 	chance = 1,
-	min_y = mcl_vars.mg_end_min,
+	min_y = mcl_vars.mg_overworld_min,
 	action = function(pos, node, active_object_count, active_object_count_wider)
 		local water = minetest.find_nodes_in_area(vector_offset(pos, -1, -1, -1), vector_offset(pos, 1, 1, 1), "group:water")
 
@@ -464,53 +464,6 @@ function mcl_core.generate_dark_oak_tree(pos)
 	minetest.place_schematic(vector_offset(pos, -3, -1, -4), modpath.."/schematics/mcl_core_dark_oak.mts", "random", nil, false)
 end
 
--- Helper function for jungle tree, from Minetest Game 0.4.15
-local function add_trunk_and_leaves(data, a, pos, tree_cid, leaves_cid, height, size, iters)
-	local x, y, z = pos.x, pos.y, pos.z
-	local c_air = minetest.CONTENT_AIR
-	local c_ignore = minetest.CONTENT_IGNORE
-
-	-- Trunk
-	data[a:index(x, y, z)] = tree_cid -- Force-place lowest trunk node to replace sapling
-	for yy = y + 1, y + height - 1 do
-		local vi = a:index(x, yy, z)
-		local node_id = data[vi]
-		if node_id == c_air or node_id == c_ignore or node_id == leaves_cid then
-			data[vi] = tree_cid
-		end
-	end
-
-	-- Force leaves near the trunk
-	for z_dist = -1, 1 do
-		for y_dist = -size, 1 do
-			local vi = a:index(x - 1, y + height + y_dist, z + z_dist)
-			for x_dist = -1, 1 do
-				if data[vi] == c_air or data[vi] == c_ignore then
-					data[vi] = leaves_cid
-				end
-				vi = vi + 1
-			end
-		end
-	end
-
-	-- Randomly add leaves in 2x2x2 clusters.
-	for i = 1, iters do
-		local clust_x = x + random(-size, size - 1)
-		local clust_y = y + height + random(-size, 0)
-		local clust_z = z + random(-size, size - 1)
-
-		for xi = 0, 1 do
-			for yi = 0, 1 do
-				for zi = 0, 1 do
-					local vi = a:index(clust_x + xi, clust_y + yi, clust_z + zi)
-					if data[vi] == c_air or data[vi] == c_ignore then
-						data[vi] = leaves_cid
-					end
-				end
-			end
-		end
-	end
-end
 
 function mcl_core.generate_jungle_tree(pos)
 	minetest.place_schematic(vector_offset(pos, -2, -1, -2), modpath.."/schematics/mcl_core_jungle_tree.mts", "random", nil, false)
@@ -526,21 +479,6 @@ end
 
 
 local grass_spread_randomizer = PseudoRandom(minetest.get_mapgen_setting("seed"))
-
--- TODO REMOVE
--- The following 3 functions are deprecated
--- kept for API compatibility for now
--- evaluate impact and remove soon™
-function mcl_core.get_grass_block_type(pos, requested_grass_block_name)
-	return {name = requested_grass_block_name or minetest.get_node(pos).name, param2 = mcl_util.get_palette_indexes_from_pos(pos).grass_palette_index}
-end
-function mcl_core.get_foliage_block_type(pos)
-	return {name = minetest.get_node(pos).name, param2 = mcl_util.get_palette_indexes_from_pos(pos).foliage_palette_index}
-end
-function mcl_core.get_water_block_type(pos)
-	return {name = minetest.get_node(pos).name, param2 = mcl_util.get_palette_indexes_from_pos(pos).water_palette_index}
-end
--- end of deprecated block
 
 ------------------------------
 -- Spread grass blocks and mycelium on neighbor dirt
@@ -639,20 +577,6 @@ minetest.register_abm({
 		if mcl_util.is_solid_block(above) then
 			core.set_node(pos, {name = "mcl_core:dirt"})
 		end
-	end,
-})
-
-local SAVANNA_INDEX = 1
-minetest.register_lbm({
-	label = "Replace legacy dry grass",
-	name = "mcl_core:replace_legacy_dry_grass_0_65_0",
-	nodenames = {"mcl_core:dirt_with_dry_grass", "mcl_core:dirt_with_dry_grass_snow"},
-	run_at_every_load = true,
-	action = function(pos, node)
-		node.name = node.name == "mcl_core:dirt_with_dry_grass_snow" and "mcl_core:dirt_with_grass_snow" or "mcl_core:dirt_with_grass"
-		-- use savanna palette index to simulate dry grass.
-		node.param2 = node.param2 or SAVANNA_INDEX
-		minetest.set_node(pos, node)
 	end,
 })
 

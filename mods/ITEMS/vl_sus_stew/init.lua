@@ -79,15 +79,6 @@ core.register_craftitem("vl_sus_stew:stew",{
 
 mcl_hunger.register_food("vl_sus_stew:stew", 6, "mcl_core:bowl")
 
--- compat with old (mcl5) sus_stew
-core.register_alias("mcl_sus_stew:poison_stew", "vl_sus_stew:stew")
-core.register_alias("mcl_sus_stew:hunger_stew", "vl_sus_stew:stew")
-core.register_alias("mcl_sus_stew:jump_boost_stew", "vl_sus_stew:stew")
-core.register_alias("mcl_sus_stew:regneration_stew", "vl_sus_stew:stew")
-core.register_alias("mcl_sus_stew:night_vision_stew", "vl_sus_stew:stew")
-
--- compat with old mod namespace
-core.register_alias("mcl_sus_stew:stew", "vl_sus_stew:stew")
 
 --										 	____________
 --_________________________________________/	API		\________________________________
@@ -126,7 +117,6 @@ vl_sus_stew.register_sus_potion_effect("poison",          1, 12)
 vl_sus_stew.register_sus_potion_effect("saturation",      1, 10)
 vl_sus_stew.register_sus_potion_effect("leaping",         1, 20, "jump")
 vl_sus_stew.register_sus_potion_effect("regeneration",    1, 15)
-vl_sus_stew.register_sus_potion_effect("withering",       1, 8)
 vl_sus_stew.register_sus_potion_effect("weakness",        1, 12)
 vl_sus_stew.register_sus_potion_effect("night_vision",    1, 10)
 
@@ -138,7 +128,6 @@ vl_sus_stew.register_sus_stew("mcl_flowers:dandelion",          "saturation")
 vl_sus_stew.register_sus_stew("mcl_flowers:cornflower",         "jump")
 vl_sus_stew.register_sus_stew("mcl_flowers:oxeye_daisy",        "regeneration")
 vl_sus_stew.register_sus_stew("mcl_flowers:poppy",              "night_vision")
-vl_sus_stew.register_sus_stew("mcl_flowers:wither_rose",        "withering")
 vl_sus_stew.register_sus_stew("mcl_flowers:tulip_orange",       "weakness")
 vl_sus_stew.register_sus_stew("mcl_flowers:tulip_pink",         "weakness")
 vl_sus_stew.register_sus_stew("mcl_flowers:tulip_red",          "weakness")

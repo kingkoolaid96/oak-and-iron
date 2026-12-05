@@ -99,7 +99,7 @@ minetest.register_craft({
 minetest.register_craft({
 	type = "shapeless",
 	output = "mcl_core:granite",
-	recipe = {"mcl_core:diorite", "mcl_nether:quartz"},
+	recipe = {"mcl_core:diorite", "mcl_core:redsand"},
 })
 
 minetest.register_craft({
@@ -111,15 +111,15 @@ minetest.register_craft({
 minetest.register_craft({
 	output = "mcl_core:diorite 2",
 	recipe = {
-		{"mcl_core:cobble", "mcl_nether:quartz"},
-		{"mcl_nether:quartz", "mcl_core:cobble"},
+		{"mcl_core:cobble", "mcl_core:clay_lump"},
+		{"mcl_core:clay_lump", "mcl_core:cobble"},
 	}
 })
 minetest.register_craft({
 	output = "mcl_core:diorite 2",
 	recipe = {
-		{"mcl_nether:quartz", "mcl_core:cobble"},
-		{"mcl_core:cobble", "mcl_nether:quartz"},
+		{"mcl_core:clay_lump", "mcl_core:cobble"},
+		{"mcl_core:cobble", "mcl_core:clay_lump"},
 	}
 })
 

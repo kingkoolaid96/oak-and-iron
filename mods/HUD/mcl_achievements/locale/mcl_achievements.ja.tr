@@ -21,8 +21,6 @@ Isn't It Iron Pick=鉄のツルハシで決まり
 Craft an iron pickaxe using sticks and iron.=鉄のツルハシを作ろう。 材料：木の棒、丸石
 DIAMONDS!=ダイヤモンド！
 Pick up a diamond from the floor.=床からダイヤモンドを拾おう。
-Playing with Fire=
-Pick up a flaming rod from the floor.=
 Cow Tipper=牛転がし
 
 Pick up leather from the floor.@nHint: Cows and some other animals have a chance to drop leather, when killed.=床から革を拾おう。@nヒント：牛や一部の動物は、仕留めると革を落とすことがあります。
@@ -31,16 +29,8 @@ Getting Wood=木を取得
 
 Pick up a wooden item from the ground.@nHint: Punch a tree trunk until it pops out as an item.=地面から木のアイテムを拾おう。@nヒント：アイテムとして飛び出すまで木の幹をパンチします。
 
-Who's Cutting Onions?=タマネギ切ってるの誰？
-Pick up a crying obsidian from the floor.=床から泣く黒曜石を拾おう。
-Hidden in the Depths=未知なる深海
-Pick up an Ancient Debris from the floor.=床から古代の残骸を拾おう。
-The Next Generation=ザ・ネクスト・ジェネレーション
 
-Hold the Dragon Egg.@nHint: Pick up the egg from the ground and have it in your inventory.=ドラゴンの卵を所持しよう。@nヒント：地面から卵を拾って、インベントリにしまいます。
 
-Sky's the Limit=
-Find the elytra and prepare to fly above and beyond!=エリトラを見つけ、空の彼方へ飛び立つ準備をしよう！
 Acquire Hardware=金属を入手
 
 Take an iron ingot from a furnace's output slot.@nHint: To smelt an iron ingot, put a fuel (like coal) and iron ore into a furnace.=かまどの出力スロットから鉄インゴットを取り出そう。@nヒント：鉄インゴットを製錬するには、かまどに（石炭などの）燃料と鉄の原石を入れます。
@@ -57,35 +47,21 @@ Sniper Duel=スナイパー対決
 
 Hit a skeleton, wither skeleton or stray by bow and arrow from a distance of at least 20 meters.=20m以上の距離から弓矢を当てよう。 対象：スケルトン、ウィザースケルトン、ストレイ等
 
-We Need to Go Deeper=より深く潜る必要がある
-Use obsidian and a fire starter to construct a Nether portal.=黒曜石と火打ち石を使って、ネザーポータルを構築しよう。
-The End?=
-Or the beginning?@nHint: Enter an end portal.=
-The Nether=ネザー
-Bring summer clothes.@nHint: Enter the Nether.=夏服を持っていこう。@nヒント：ネザーにのりこみます。
 Postmortal=死後
 Use a Totem of Undying to cheat death.=不死のトーテムを使って、死を免れよう。
 Sweet Dreams=よい夢を
 Sleep in a bed to change your respawn point.=ベッドで寝て、リスポーン地点を変えよう。
-Not Quite "Nine" Lives=九生とまではいかない
-Charge a Respawn Anchor to the maximum.=リスポーンアンカーを最大までチャージしよう。
 What A Deal!=なんて良い取引だ！
 Successfully trade with a Villager.=村人との交易を成功させよう。
 Tactical Fishing=
 Catch a fish... without a fishing rod!=
 The Cutest Predator=いちばんカワイイ捕食者
 Catch an Axolotl with a bucket!=バケツでウーパールーパーを捕まえよう！
-Withering Heights=ウィザーリング・ハイツ
-Summon the wither from the dead.=死者からウィザーを召喚しよう。
-Free the End=エンドの解放
-Kill the ender dragon. Good Luck!=エンダードラゴンを討伐しよう。幸運を祈る！
 Fishy Business=フィッシー・ビジネス
 Catch a fish.@nHint: Catch a fish, salmon, clownfish, or pufferfish.=魚を獲ろう。@nヒント：タラ、サケ、クマノミ、フグ等を釣ります。
 Country Lode, Take Me Home=この道ずっとゆけば 鉱脈につづいてる
 Use a compass on a Lodestone.=ロードストーンにコンパスを使おう。
-Serious Dedication=真摯な取り組み
 
-Use a Netherite Ingot to upgrade a hoe, and then completely reevaluate your life choices.=ネザライトインゴットでクワをアップグレードしたら、人生設計の完全な見直しを図ろう。
 
 Local Brewery=地酒処
 Brew a Potion.@nHint: Take a potion or glass bottle out of the brewing stand.=ポーションを醸造しよう。@nヒント：醸造台からポーションかガラス瓶を取り出します。
@@ -95,8 +71,6 @@ Bring Home the Beacon=ブリング・ホーム・ザ・ビーコン
 Use a beacon.=ビーコンを使おう。
 Beaconator=ビーコネーター
 Use a fully powered beacon.=フルパワーのビーコンを作ろう。
-The End... Again...=おしまい…再び…
-Respawn the Ender Dragon.=エンダードラゴンを復活させよう。
 Bee Our Guest=秘蜜の晩餐会
 
 Use a campfire to collect a bottle of honey from a beehive without aggrivating the bees inside.=焚き火を使って、ハチの巣の中のハチを怒らせることなく、瓶にハチミツを採ろう。
@@ -131,8 +105,6 @@ Hot Stuff=
 Put lava in a bucket.=
 Ice Bucket Challenge=
 Obtain an obsidian block.=
-Fireball Redirection Service=
-Defeat a ghast with his own weapon.=
 Hero of the Village=
 Successfully defend a village from a raid=
 Voluntary Exile=

@@ -424,15 +424,9 @@ mesecon.register_mvps_stopper("mcl_core:void")
 mesecon.register_mvps_stopper("mcl_core:bedrock")
 mesecon.register_mvps_stopper("mcl_core:obsidian")
 mesecon.register_mvps_stopper("mcl_core:crying_obsidian")
-mesecon.register_mvps_stopper("mcl_chests:ender_chest")
-mesecon.register_mvps_stopper("mcl_chests:ender_chest_small")
 mesecon.register_mvps_stopper("mcl_mobspawners:spawner")
 mesecon.register_mvps_stopper("mesecons_commandblock:commandblock_off")
 mesecon.register_mvps_stopper("mesecons_commandblock:commandblock_on")
-mesecon.register_mvps_stopper("mcl_portals:portal")
-mesecon.register_mvps_stopper("mcl_portals:portal_end")
-mesecon.register_mvps_stopper("mcl_portals:end_portal_frame")
-mesecon.register_mvps_stopper("mcl_portals:end_portal_frame_eye")
 mesecon.register_mvps_stopper("mcl_enchanting:table")
 mesecon.register_mvps_stopper("mcl_jukebox:jukebox")
 mesecon.register_mvps_stopper("mesecons_solarpanel:solar_panel_on")
@@ -478,8 +472,6 @@ mesecon.register_mvps_stopper("mcl_barrels:barrel_open")
 mesecon.register_mvps_stopper("mcl_barrels:barrel_closed")
 mesecon.register_mvps_stopper("mcl_campfires:campfire")
 mesecon.register_mvps_stopper("mcl_campfires:campfire_lit")
-mesecon.register_mvps_stopper("mcl_campfires:soul_campfire")
-mesecon.register_mvps_stopper("mcl_campfires:soul_campfire_lit")
 mesecon.register_mvps_stopper("mcl_lectern:lectern")
 mesecon.register_mvps_stopper("mcl_grindstone:grindstone")
 
@@ -495,8 +487,6 @@ mesecon.register_mvps_unmov("mcl_armor_stand:armor_entity")
 mesecon.register_mvps_unmov("mcl_itemframes:item")
 mesecon.register_mvps_unmov("mcl_itemframes:map")
 mesecon.register_mvps_unmov("mcl_paintings:painting")
-mesecon.register_mvps_unmov("mcl_end:crystal")
-
 
 -- Unpullable by design: nodes
 -- Glazed Terracotta
@@ -577,9 +567,6 @@ mesecon.register_mvps_unsticky("mcl_farming:pumpkin_face")
 mesecon.register_mvps_unsticky("mcl_farming:pumpkin_face_light")
 mesecon.register_mvps_unsticky("mcl_farming:pumpkin")
 mesecon.register_mvps_unsticky("mcl_farming:melon")
--- Chorus Plant & Flower
-mesecon.register_mvps_unsticky("mcl_end:chorus_plant")
-mesecon.register_mvps_unsticky("mcl_end:chorus_flower")
 -- Cobweb
 mesecon.register_mvps_unsticky("mcl_core:cobweb")
 -- Cocoa
@@ -615,8 +602,6 @@ mesecon.register_mvps_unsticky("mcl_doors:jungle_door_t_1")
 mesecon.register_mvps_unsticky("mcl_doors:jungle_door_b_1")
 mesecon.register_mvps_unsticky("mcl_doors:jungle_door_t_2")
 mesecon.register_mvps_unsticky("mcl_doors:jungle_door_b_2")
--- Dragon Egg
-mesecon.register_mvps_unsticky("mcl_end:dragon_egg")
 -- Fire
 mesecon.register_mvps_unsticky("mcl_fire:fire")
 mesecon.register_mvps_unsticky("mcl_fire:eternal_fire")
@@ -664,7 +649,6 @@ mesecon.register_mvps_unsticky("mcl_flowers:waterlily")
 mesecon.register_mvps_unsticky("mcl_heads:stalker")
 mesecon.register_mvps_unsticky("mcl_heads:skeleton")
 mesecon.register_mvps_unsticky("mcl_heads:steve")
-mesecon.register_mvps_unsticky("mcl_heads:wither_skeleton")
 mesecon.register_mvps_unsticky("mcl_heads:zombie")
 -- Item Frame
 mesecon.register_mvps_unsticky("mcl_itemframes:frame")
@@ -688,13 +672,9 @@ mesecon.register_mvps_unsticky("mcl_core:jungleleaves")
 -- Lever
 mesecon.register_mvps_unsticky("mesecons_walllever:wall_lever_off")
 mesecon.register_mvps_unsticky("mesecons_walllever:wall_lever_on")
--- Mushrooms, Nether Wart & Amethyst
+-- Mushrooms & Amethyst
 mesecon.register_mvps_unsticky("mcl_mushroom:mushroom_brown")
 mesecon.register_mvps_unsticky("mcl_mushroom:mushroom_red")
-mesecon.register_mvps_unsticky("mcl_nether:nether_wart_0")
-mesecon.register_mvps_unsticky("mcl_nether:nether_wart_1")
-mesecon.register_mvps_unsticky("mcl_nether:nether_wart_2")
-mesecon.register_mvps_unsticky("mcl_nether:nether_wart")
 mesecon.register_mvps_unsticky("mcl_amethyst:amethyst_cluster")
 mesecon.register_mvps_unsticky("mcl_amethyst:budding_amethyst_block")
 -- Pressure Plates
@@ -939,8 +919,7 @@ mesecon.register_mvps_unsticky("mcl_farming:wheat_7")
 -- Campfires
 mesecon.register_mvps_unsticky("mcl_campfires:campfire")
 mesecon.register_mvps_unsticky("mcl_campfires:campfire_lit")
-mesecon.register_mvps_unsticky("mcl_campfires:soul_campfire")
-mesecon.register_mvps_unsticky("mcl_campfires:soul_campfire_lit")
+
 
 -- Includes node heat when moving them
 mesecon.register_on_mvps_move(mesecon.move_hot_nodes)

@@ -208,7 +208,8 @@ function DEFAULT_CART_DEF:on_activate(staticdata, dtime_s)
 	if self.on_activate_by_rail then
 		local pos = self.object:get_pos()
 		local node = minetest.get_node(vector.floor(pos))
-		if node.name == "mcl_minecarts:activator_rail_on" then
+		local def = minetest.registered_nodes[node.name]
+		if def and def._mcl_minecarts and def._mcl_minecarts.base_name == "mcl_minecarts:activator_rail_v2_on" then
 			self:on_activate_by_rail()
 		end
 	end

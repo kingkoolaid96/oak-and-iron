@@ -61,10 +61,9 @@ local function update_cartography_table(player)
 		local old_zoom = 999 -- Large number to never allow resizing maps that shouldn't be resizable
 		if not map:is_empty() and not mcl_maps.is_empty_map(map) then
 			meta = map:get_meta()
-			old_zoom = meta:get_int("mcl_maps:zoom")
-			if old_zoom < 1 then
-				mcl_maps.convert_legacy_map(map, meta)
-				old_zoom = 1
+			local zoom = meta:get_int("mcl_maps:zoom")
+			if zoom >= 1 and meta:get_string("mcl_maps:id") ~= "" then
+				old_zoom = zoom
 			end
 		end
 

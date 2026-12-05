@@ -2,53 +2,24 @@ mcl_worlds = {}
 
 local get_connected_players = minetest.get_connected_players
 
--- For a given position, returns a 2-tuple:
--- 1st return value: true if pos is in void
--- 2nd return value: true if it is in the deadly part of the void
+-- For a given position, returns whether it is in the void and whether that void is deadly.
 function mcl_worlds.is_in_void(pos)
-	local void =
-		not ((pos.y < mcl_vars.mg_overworld_max and pos.y > mcl_vars.mg_overworld_min) or
-		(pos.y < mcl_vars.mg_nether_max+128 and pos.y > mcl_vars.mg_nether_min) or
-		(pos.y < mcl_vars.mg_end_max and pos.y > mcl_vars.mg_end_min))
-
-	local void_deadly = false
-	local deadly_tolerance = 64 -- the player must be this many nodes “deep” into the void to be damaged
-	if void then
-		-- Overworld → Void → End → Void → Nether → Void
-		if pos.y < mcl_vars.mg_overworld_min and pos.y > mcl_vars.mg_end_max then
-			void_deadly = pos.y < mcl_vars.mg_overworld_min - deadly_tolerance
-		elseif pos.y < mcl_vars.mg_end_min and pos.y > mcl_vars.mg_nether_max+128 then
-			-- The void between End and Nether. Like usual, but here, the void
-			-- *above* the Nether also has a small tolerance area, so player
-			-- can fly above the Nether without getting hurt instantly.
-			void_deadly = (pos.y < mcl_vars.mg_end_min - deadly_tolerance) and (pos.y > mcl_vars.mg_nether_max+128 + deadly_tolerance)
-		elseif pos.y < mcl_vars.mg_nether_min then
-			void_deadly = pos.y < mcl_vars.mg_nether_min - deadly_tolerance
-		end
-	end
+	local void = pos.y < mcl_vars.mg_overworld_min
+	local void_deadly = void and pos.y < mcl_vars.mg_overworld_min - 64
 	return void, void_deadly
 end
 
--- Takes an Y coordinate as input and returns:
--- 1) The corresponding Minecraft layer (can be nil if void)
--- 2) The corresponding Minecraft dimension ("overworld", "nether" or "end") or "void" if it is in the void
--- If the Y coordinate is not located in any dimension, it will return:
---     nil, "void"
+-- Returns the Overworld layer and dimension, or nil and "void" below it.
 function mcl_worlds.y_to_layer(y)
 	if y >= mcl_vars.mg_overworld_min then
 		return y - mcl_vars.mg_overworld_min, "overworld", 0
-	elseif y >= mcl_vars.mg_nether_min and y <= mcl_vars.mg_nether_max+128 then
-		return y - mcl_vars.mg_nether_min, "nether", 1
-	elseif y >= mcl_vars.mg_end_min and y <= mcl_vars.mg_end_max then
-		return y - mcl_vars.mg_end_min, "end", 2
-	else
-		return nil, "void", 3
 	end
+	return nil, "void", 3
 end
 
 local y_to_layer = mcl_worlds.y_to_layer
 
--- Takes a pos and returns the dimension it belongs to (same as above)
+-- Takes a position and returns its dimension.
 function mcl_worlds.pos_to_dimension(pos)
 	local _, dim, dim_id = y_to_layer(pos.y)
 	return dim, dim_id
@@ -56,18 +27,11 @@ end
 
 local pos_to_dimension = mcl_worlds.pos_to_dimension
 
--- Takes a Minecraft layer and a “dimension” name
--- and returns the corresponding Y coordinate for
--- Dimensions
--- mc_dimension is one of "overworld", "nether", "end" (default: "overworld").
+-- Convert an Overworld layer to a Y coordinate. Other dimensions were removed.
 function mcl_worlds.layer_to_y(layer, mc_dimension)
-	   if mc_dimension == "overworld" or mc_dimension == nil then
-			   return layer + mcl_vars.mg_overworld_min
-	   elseif mc_dimension == "nether" then
-			   return layer + mcl_vars.mg_nether_min
-	   elseif mc_dimension == "end" then
-			   return layer + mcl_vars.mg_end_min
-	   end
+	if mc_dimension == nil or mc_dimension == "overworld" then
+		return layer + mcl_vars.mg_overworld_min
+	end
 end
 
 -- Takes a position and returns true if this position can have weather
@@ -76,23 +40,13 @@ function mcl_worlds.has_weather(pos)
 	return pos.y <= mcl_vars.mg_overworld_max and pos.y >= mcl_vars.mg_overworld_min - 64
 end
 
--- Takes a position and returns true if this position can have Nether dust
-function mcl_worlds.has_dust(pos)
-	-- Weather in the Overworld and the high part of the void below
-	return pos.y <= mcl_vars.mg_nether_max + 138 and pos.y >= mcl_vars.mg_nether_min - 10
-end
-
 -- Takes a position (pos) and returns true if compasses are working here
 function mcl_worlds.compass_works(pos)
-	-- It doesn't work in Nether and the End, but it works in the Overworld and in the high part of the void below
 	local _, dim = mcl_worlds.y_to_layer(pos.y)
-	if dim == "nether" or dim == "end" then
-		return false
-	elseif dim == "void" then
+	if dim == "void" then
 		return pos.y <= mcl_vars.mg_overworld_max and pos.y >= mcl_vars.mg_overworld_min - 64
-	else
-		return true
 	end
+	return true
 end
 
 -- Takes a position (pos) and returns true if clocks are working here
@@ -105,7 +59,7 @@ mcl_worlds.registered_on_dimension_change = {}
 -- It will be called whenever a player changes between dimensions.
 -- The void counts as dimension.
 -- * player: The player who changed the dimension
--- * dimension: The new dimension of the player ("overworld", "nether", "end", "void").
+-- * dimension: The new dimension of the player ("overworld" or "void").
 function mcl_worlds.register_on_dimension_change(func)
 	table.insert(mcl_worlds.registered_on_dimension_change, func)
 end
@@ -116,7 +70,7 @@ local last_dimension = {}
 
 -- Notifies this mod about a dimension change of a player.
 -- * player: Player who changed the dimension
--- * dimension: New dimension ("overworld", "nether", "end", "void")
+-- * dimension: New dimension ("overworld" or "void")
 function mcl_worlds.dimension_change(player, dimension)
 	local playername = player:get_player_name()
 	for i=1, #mcl_worlds.registered_on_dimension_change do
@@ -135,6 +89,10 @@ local dimtimer = 0
 
 minetest.register_on_joinplayer(function(player)
 	last_dimension[player:get_player_name()] = pos_to_dimension(player:get_pos())
+end)
+
+minetest.register_on_leaveplayer(function(player)
+	last_dimension[player:get_player_name()] = nil
 end)
 
 minetest.register_globalstep(function(dtime)
@@ -171,4 +129,8 @@ function mcl_worlds.get_cloud_parameters()
 			color = "#FFF0FEF",
 		}
 	end
+end
+
+if vl_unittests.enabled then
+	dofile(minetest.get_modpath(minetest.get_current_modname()) .. "/tests.lua")
 end

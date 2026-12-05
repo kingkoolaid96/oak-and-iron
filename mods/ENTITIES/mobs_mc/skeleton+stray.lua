@@ -27,18 +27,13 @@ local skeleton = {
 	group_attack = true,
 	head_swivel = "Head_Control",
 	head_eye_height = 1.6,
-	head_bone_position = vector.new( 0, 2.38, 0 ), -- for minetest <= 5.8
+	head_bone_position = vector.new( 0, 2.38, 0 ),
 	curiosity = 6,
 	visual = "mesh",
 	mesh = "mobs_mc_skeleton.b3d",
 	shooter_avoid_enemy = true,
 	strafes = true,
-	textures = { {
-		"mcl_bows_bow_0.png", -- bow
-		"mobs_mc_skeleton.png", -- skeleton
-	} },
 	makes_footstep_sound = true,
-	walk_velocity = 1,
 	textures = {
 		{
 			"mobs_mc_empty.png", -- armor
@@ -152,25 +147,8 @@ stray.textures = {
 		"mcl_bows_bow_0.png",
 	},
 }
-stray.arrow = "mcl_potions:frost_arrow_entity"
+stray.arrow = "mcl_bows:arrow_entity"
 -- TODO: different sound (w/ echo)
-table.insert(stray.drops, {
-	name = "mcl_potions:frost_arrow",
-	chance = 2,
-	min = 1,
-	max = 1,
-	looting = "rare",
-	looting_chance_function = function(lvl)
-		local chance = 0.5
-		for i = 1, lvl do
-			if chance > 1 then
-				return 1 -- TODO verify this logic, I think this is not how chance works
-			end
-			chance = chance + (1 - chance) / 2
-		end
-		return chance
-	end,
-})
 table.insert(stray.drops, {
 	name = "mcl_mobitems:shiny_ice_crystal",
 	chance = 3,
@@ -351,22 +329,8 @@ mcl_mobs:spawn_setup({
 	max_height = mcl_vars.mg_overworld_max
 })
 
--- Nether spawn
-mcl_mobs:spawn_setup({
-	name = "mobs_mc:skeleton",
-	dimension = "nether",
-	type_of_spawning = "ground",
-	biomes = {
-		"SoulsandValley",
-	},
-	min_light = 0,
-	max_light = minetest.LIGHT_MAX+1,
-	chance = 800,
-	interval = 30,
-	aoc = 3,
-	min_height = mcl_vars.mg_nether_min,
-	max_height = mcl_vars.mg_nether_max
-})
+-- Skeleton remains registered for existing worlds but is no longer spawned
+-- naturally in the Nether.
 
 -- Stray spawn
 -- TODO: Spawn directly under the sky

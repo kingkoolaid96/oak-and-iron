@@ -91,7 +91,7 @@ minetest.register_craft({
 	output = "mesecons_solarpanel:solar_panel_off",
 	recipe = {
 		{"mcl_core:glass", "mcl_core:glass", "mcl_core:glass"},
-		{"mcl_nether:quartz", "mcl_nether:quartz", "mcl_nether:quartz"},
+		{"mcl_core:gold_ingot", "mcl_core:gold_ingot", "mcl_core:gold_ingot"},
 		{"group:wood_slab", "group:wood_slab", "group:wood_slab"},
 	}
 })

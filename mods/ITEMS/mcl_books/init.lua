@@ -39,20 +39,6 @@ local function get_text(itemstack)
 	local meta = itemstack:get_meta()
 	local text = meta:get_string("text")
 
-	-- Backwards-compability with MCL2 0.21.0
-	-- Remember that get_metadata is deprecated since MT 0.4.16!
-	if text == nil or text == "" then
-		local meta_legacy = itemstack:get_metadata()
-		if itemstack:get_name() == "mcl_books:written_book" then
-			local des = minetest.deserialize(meta_legacy)
-			if des then
-				text = des.text
-			end
-		else
-			text = meta_legacy
-		end
-	end
-
 	-- Security check
 	if not text then
 		text = ""
@@ -218,13 +204,6 @@ tt.register_snippet(function(itemstring, _, itemstack)
 	end
 
 	return get_desc_tail(meta:get_string("author"))
-end)
-
-vl_legacy.register_item_conversion("mcl_books:written_book", nil, function(itemstack)
-	local meta = itemstack:get_meta()
-	if meta and not meta:get("name") then
-		meta:set_string("name", make_name(meta:get_string("title"), meta:get_int("generation")))
-	end
 end)
 
 if minetest.get_modpath("mcl_dye") and minetest.get_modpath("mcl_mobitems") then

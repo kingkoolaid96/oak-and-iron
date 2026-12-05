@@ -17,12 +17,7 @@ A trapped chest is a container which provides 27 inventory slots. When it is ope
 Emits a redstone signal when opened=打开时会发出红石信号 
 ##[ ender.lua ]##
 
-Ender chests grant you access to a single personal interdimensional inventory with 27 slots. This inventory is the same no matter from which ender chest you access it from. If you put one item into one ender chest, you will find it in all other ender chests. Each player will only see their own items, but not the items of other players.=末影箱能让你访问一个拥有27个格子的个人跨维度物品栏。无论你从哪个末影箱访问，这个物品栏都是一样的。如果你把一个物品放入一个末影箱，你会在所有其他末影箱中找到它。每个玩家只能看到自己的物品，看不到其他玩家的物品。
-
 Ender Chest=末影箱
-27 interdimensional inventory slots=27个跨维度物品栏格子
-Put items inside, retrieve them from any ender chest=将物品放入其中，可从任何末影箱中取出它们
-Rightclick the ender chest to access your personal interdimensional inventory.=右键点击末影箱，以访问你的个人跨维度物品栏。
 ##[ shulkers.lua ]##
 White Shulker Box=白色潜影盒
 Light Grey Shulker Box=浅灰色潜影盒

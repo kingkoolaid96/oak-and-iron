@@ -4,8 +4,6 @@ local S = core.get_translator("mcl_mobs")
 local mob_class = mcl_mobs.mob_class
 
 local modern_lighting = core.settings:get_bool("mcl_mobs_modern_lighting", true)
-local nether_threshold = tonumber(core.settings:get("mcl_mobs_nether_threshold")) or 11
-local end_threshold = tonumber(core.settings:get("mcl_mobs_end_threshold")) or 0
 local overworld_threshold = tonumber(core.settings:get("mcl_mobs_overworld_threshold")) or 0
 local overworld_sky_threshold = tonumber(core.settings:get("mcl_mobs_overworld_sky_threshold")) or 7
 local overworld_passive_threshold = tonumber(core.settings:get("mcl_mobs_overworld_passive_threshold")) or 7
@@ -235,7 +233,7 @@ end
 -- this is where all of the spawning information is kept
 ---@class mcl_mobs.SpawnDef
 ---@field name string Name of the mob. Required
----@field dimension "overworld"|"nether"|"end"
+---@field dimension "overworld"
 ---@field type_of_spawning "ground"|"water"|"lava"
 ---@field biomes? string[] List of biomes the mob can spawn in
 ---@field biomes_lookup {[string]: boolean} Lookup table version of biomes field
@@ -365,30 +363,6 @@ function mcl_mobs:non_spawn_specific(mob_name,dimension,min_light,max_light)
 			min_light = min_light , max_light = max_light
 		}
 	}
-end
-
----@param name string
----@param dimension string
----@param type_of_spawning string
----@param biomes string[]
----@deprecated
-function mcl_mobs:spawn_specific(name, dimension, type_of_spawning, biomes, min_light, max_light, interval, chance, aoc, min_height, max_height, day_toggle, on_spawn, check_position)
-	mcl_mobs:spawn_setup({
-		name = name,
-		dimension = dimension,
-		type_of_spawning = type_of_spawning,
-		biomes = biomes,
-		min_light = min_light,
-		max_light = max_light,
-		interval = interval,
-		chance = chance,
-		aoc = aoc,
-		min_height = min_height,
-		max_height = max_height,
-		day_toggle = day_toggle,
-		on_spawn = on_spawn,
-		check_position = check_position,
-	})
 end
 
 local function get_next_mob_spawn_pos(pos)
@@ -686,15 +660,10 @@ function mcl_mobs.spawn(pos, id, opts)
 
 	-- Initialize head bone
 	if def.head_swivel and def.head_bone_position then
-		---@diagnostic disable-next-line: unnecessary-if
-		if obj.get_bone_override then -- minetest >= 5.9
-			obj:set_bone_override(def.head_swivel, {
-				position = {vec = def.head_bone_position, absolute = true},
-				rotation = {vec = vector.zero(), absolute = true}
-			})
-		else -- minetest < 5.9
-			obj:set_bone_position(def.head_swivel, def.head_bone_position, vector.zero())
-		end
+		obj:set_bone_override(def.head_swivel, {
+			position = {vec = def.head_bone_position, absolute = true},
+			rotation = {vec = vector.zero(), absolute = true}
+		})
 	end
 	return obj
 end
@@ -763,11 +732,7 @@ local function build_state_for_position(pos, parent_state, spawn_hostile, spawn_
 		local sky_light = core.get_natural_light(pos) or 0
 		local art_light = core.get_artificial_light(light_node.param1)
 
-		if dimension == "nether" then
-			spawn_hostile = spawn_hostile and art_light <= nether_threshold
-		elseif dimension == "end" then
-			spawn_hostile = spawn_hostile and art_light <= end_threshold
-		elseif dimension == "overworld" then
+		if dimension == "overworld" then
 			spawn_hostile = spawn_hostile and art_light <= overworld_threshold and sky_light <= overworld_sky_threshold
 		end
 

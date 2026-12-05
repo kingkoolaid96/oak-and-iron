@@ -20,15 +20,23 @@ for _, template_name in pairs(mcl_armor.trims.overlays) do
 	})
 end
 
---temp craft recipies, missing structures
-minetest.register_craft({
-	output = mod_registername .. "eye",
-	recipe = {
-		{"mcl_core:diamond","mcl_end:ender_eye","mcl_core:diamond"},
-		{"mcl_core:diamond","mcl_end:ender_eye","mcl_core:diamond"},
-		{"mcl_core:diamond","mcl_core:diamond","mcl_core:diamond"},
-	}
-})
+-- Cosmetic trims remain available independently of the removed dimensions.
+-- Match the established eight-diamond first-template recipes.
+local replacement_templates = {
+	eye = "mcl_core:lapisblock",
+	rib = "mcl_core:bone_block",
+	spire = "mcl_core:ironblock",
+}
+for template, center in pairs(replacement_templates) do
+	minetest.register_craft({
+		output = mod_registername .. template,
+		recipe = {
+			{"mcl_core:diamond", "mcl_core:diamond", "mcl_core:diamond"},
+			{"mcl_core:diamond", center, "mcl_core:diamond"},
+			{"mcl_core:diamond", "mcl_core:diamond", "mcl_core:diamond"},
+		},
+	})
+end
 
 minetest.register_craft({
 	output = mod_registername .. "ward",

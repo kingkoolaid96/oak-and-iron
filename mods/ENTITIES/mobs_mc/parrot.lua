@@ -137,7 +137,7 @@ mcl_mobs.register_mob("mobs_mc:parrot", {
 	xp_min = 1,
 	xp_max = 3,
 	head_swivel = "head.control",
-	head_bone_position = vector.new( 0, 1.211, 0 ), -- for minetest <= 5.8
+	head_bone_position = vector.new( 0, 1.211, 0 ),
 	curiosity = 10,
 	visual = "mesh",
 	mesh = "mobs_mc_parrot.b3d",

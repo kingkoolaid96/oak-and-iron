@@ -27,7 +27,7 @@ mcl_mobs.register_mob("mobs_mc:evoker", {
 	xp_max = 10,
 	head_swivel = "head.control",
 	head_eye_height = 1.5,
-	head_bone_position = vector.new( 0, 6.3, 0 ), -- for minetest <= 5.8
+	head_bone_position = vector.new( 0, 6.3, 0 ),
 	curiosity = 10,
 	visual = "mesh",
 	mesh = "mobs_mc_villager.b3d",

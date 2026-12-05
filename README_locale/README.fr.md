@@ -56,7 +56,6 @@ apportées par nos nombreux développeurs et contributeurs. Voici quelques point
 * Une direction artistique cohérente et esthétique
 * Des objets uniques, y compris le hamburger pour attirer les villageois
 * Des structures à explorer uniques en leur genre
-* Des portails du Nether de différentes formes (cœurs, donuts, etc)
 * Des panneaux avec prise en charge de nombreuses langues
 * Une physique avancée des wagonnets avec déraillement et plus encore
 * Excellente prise en charge du modding grâce au puissant scripting Lua de Luanti

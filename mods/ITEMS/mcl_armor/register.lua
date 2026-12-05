@@ -86,31 +86,7 @@ mcl_armor.register_set({
 	craft_material = "mcl_core:diamond",
 	sound_equip = "mcl_armor_equip_diamond",
 	sound_unequip = "mcl_armor_unequip_diamond",
-	_mcl_upgradable = true,
-	_mcl_upgrade_item_material = "_netherite",
-})
 
-mcl_armor.register_set({
-	name = "netherite",
-	descriptions = {
-		head = S("Netherite Helmet"),
-		torso = S("Netherite Chestplate"),
-		legs = S("Netherite Leggings"),
-		feet = S("Netherite Boots"),
-	},
-	durability = 555,
-	enchantability = 10,
-	points = {
-		head = 3,
-		torso = 8,
-		legs = 6,
-		feet = 3,
-	},
-	groups = { fire_immune=1 },
-	toughness = 2,
-	craft_material = "mcl_nether:netherite_ingot",
-	sound_equip = "mcl_armor_equip_diamond",
-	sound_unequip = "mcl_armor_unequip_diamond",
 })
 
 mcl_armor.register_protection_enchantment({
@@ -217,43 +193,3 @@ mcl_enchanting.enchantments.thorns = {
 	inv_combat_tab = true,
 	inv_tool_tab = false,
 }
-
--- Elytra
-
-minetest.register_tool("mcl_armor:elytra", {
-	description = S("Elytra"),
-	_doc_items_longdesc = mcl_armor.longdesc,
-	_doc_items_usagehelp = mcl_armor.usage,
-	inventory_image = "mcl_armor_inv_elytra.png",
-	groups = {armor = 1, non_combat_armor = 1, armor_torso = 1, non_combat_torso = 1, mcl_armor_uses = 10, enchantability = -1, elytra = 1, transport=1},
-	sounds = {
-		_mcl_armor_equip = "mcl_armor_equip_leather",
-		_mcl_armor_unequip = "mcl_armor_unequip_leather",
-	},
-	on_place = mcl_armor.equip_on_use,
-	on_secondary_use = mcl_armor.equip_on_use,
-	_mcl_armor_element = "torso",
-	_mcl_armor_texture = function(obj, itemstack)
-		if obj:is_player() then
-			local cape = mcl_skins.player_skins[obj].cape
-			if cape ~= "blank.png" then
-				return cape:gsub("_body", "_elytra")
-			end
-		end
-		return "mcl_armor_elytra.png"
-	end,
-	_on_equip =  function(obj, itemstack)
-		if not obj:is_player() then return end
-		local cape = mcl_skins.player_skins[obj].cape
-		if cape ~= "blank.png" then
-			local skinval = mcl_player.player_get_skin(obj)
-			skinval = skinval:gsub("%^" .. cape, "")
-			mcl_player.player_set_skin(obj, skinval)
-			-- this doesn't mess with the data mcl_skins has, so when mcl_skins reloads (which happens when the elytra is unequipped), the normal cape returns
-		end
-	end,
-	_on_unequip = function(obj, itemstack)
-		if not obj:is_player() then return end
-		mcl_skins.update_player_skin(obj)
-	end
-})

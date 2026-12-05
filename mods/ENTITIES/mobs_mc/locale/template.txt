@@ -70,8 +70,8 @@ Zombie Villager=
 Witch=
 ##[ elementals.lua ]##
 Fire Elemental=
-##[ ender_dragon.lua ]##
-Ender Dragon=
+
+
 ##[ endermite.lua ]##
 Endermite=
 ##[ villager_illusioner.lua ]##
@@ -119,8 +119,8 @@ Spider=
 Cave Spider=
 ##[ vex.lua ]##
 Vex=
-##[ wither.lua ]##
-Wither=
+
+
 ##[ cod.lua ]##
 Cod=
 ##[ salmon.lua ]##

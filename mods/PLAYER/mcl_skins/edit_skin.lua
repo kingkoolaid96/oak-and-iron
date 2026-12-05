@@ -209,13 +209,6 @@ function mcl_skins.update_player_skin(player)
 
 	if not skin.cape then skin.cape = "blank.png" end
 
-	if player:get_inventory():get_stack("armor", 3):get_name() == "mcl_armor:elytra" then
-		skinval = skinval:gsub("%^" .. skin.cape, "")
-		-- don't render the "normal" cape on players while wearing the elytra.
-		-- this is NOT used when the player puts an elytra on, see register.lua in mcl_armor for that.
-		-- this is used when a player joins or changes something regarding their skin.
-	end
-
 	mcl_player.player_set_skin(player, skinval)
 
 	local slim_arms
@@ -575,7 +568,6 @@ minetest.register_on_player_receive_fields(function(player, formname, fields)
 		local player_skins = get_player_skins(player)
 		player_skins.cape = "blank.png"
 		mcl_skins.update_player_skin(player)
-		mcl_armor.update(player) --update elytra cape
 		mcl_skins.show_formspec(player, active_tab, page_num)
 		return true
 	elseif active_tab == "cape" then
@@ -589,7 +581,6 @@ minetest.register_on_player_receive_fields(function(player, formname, fields)
 				local player_skins = get_player_skins(player)
 				player_skins.cape = cape.mask -- the actual overlay image
 				mcl_skins.update_player_skin(player)
-				mcl_armor.update(player) --update elytra cape
 				mcl_skins.show_formspec(player, active_tab, page_num)
 				return true
 			end
@@ -743,12 +734,3 @@ local function init()
 end
 
 init()
-
-local keep_inventory = vl_tuning.setting("gamerule:keepInventory")
-assert(keep_inventory)
-minetest.register_on_respawnplayer(function(player)
-	if not keep_inventory.getter() then
-		mcl_skins.update_player_skin(player) -- ensures players have their cape again after dying with an elytra
-	end
-end)
-

@@ -55,7 +55,6 @@ VoxeLibre to nadgrajuje s številnimi lepimi dodatki, ki so jih ustvarili naši
 * Dosledna in lepa grafična podoba
 * Edinstveni predmeti, vključno s Hamburgerjem za privabljanje vaščanov
 * Edinstvene strukture za raziskovanje
-* Portali za Nether poljubnih zaprtih oblik (srca, krofi itd.)
 * Table s podporo za številne jezike
 * Napredna fizika rudarskih vozičkov z iztirjenjem in več
 * Odlična podpora za modifikacije, ki uporablja Luantijevo zmogljivo skriptiranje Lua

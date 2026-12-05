@@ -72,9 +72,7 @@ Calculate the rail adjacency information for rail placement. Arguments are:
 
 - `node_position` - the location of the node to calculate adjacency for.
 - `options` - A table containing any of these options:
-  - `legacy`- if true, don't check that a connection proceeds out in a direction
-    a cart can travel. Used for converting legacy rail to newer equivalents.
-  - `ignore_neightbor_connections` - if true, don't check that a cart could leave
+  - `ignore_neighbor_connections` - if true, don't check that a cart could leave
     the neighboring node from this direction.
 
 `mcl_minecarts.is_rail(position, railtype)`

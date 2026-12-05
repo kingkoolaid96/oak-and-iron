@@ -4,32 +4,9 @@ core.register_craft({ -- temporary
 	output = "vl_fireworks:firework_star",
 	recipe = {"mcl_mobitems:gunpowder", "mcl_core:clay_lump"}
 })
-core.register_craft({ -- temporary
-	type = "shapeless",
-	output = "vl_fireworks:firework_star",
-	recipe = {"mcl_mobitems:gunpowder", "mcl_core:clay_lump", "mcl_fire:fire_charge"}
-})
-core.register_craft({ -- temporary
-	type = "shapeless",
-	output = "vl_fireworks:firework_star",
-	recipe = {"mcl_mobitems:gunpowder", "mcl_core:clay_lump", "mcl_end:crystal"}
-})
-
 local function craft_star(itemstack, player, old_grid)
 	if itemstack:get_name() ~= "vl_fireworks:firework_star" then return end
 	local size = 1
-
-	-- analyze the recipe used
-	for _, item in pairs(old_grid) do
-		if item:get_name() == "mcl_fire:fire_charge" then
-			size = 2
-			break
-		end
-		if item:get_name() == "mcl_end:crystal" then
-			size = 3
-			break
-		end
-	end
 
 	local effect = {
 		fn = "generic",

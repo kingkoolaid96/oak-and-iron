@@ -186,17 +186,6 @@ local professions = {
 			{
 			--FIXME: supposed to be tripwire hook{ { "tripwirehook", 8, 8 }, E1 },
 			{ { "mcl_core:emerald", 8, 22 } , { "mcl_bows:crossbow_enchanted", 1, 1 } },
-			{ { "mcl_core:emerald", 2, 2, "mcl_bows:arrow", 5, 5 }, { "mcl_potions:healing_arrow", 5, 5 } },
-			{ { "mcl_core:emerald", 2, 2, "mcl_bows:arrow", 5, 5 }, { "mcl_potions:harming_arrow", 5, 5 } },
-			{ { "mcl_core:emerald", 2, 2, "mcl_bows:arrow", 5, 5 }, { "mcl_potions:night_vision_arrow", 5, 5 } },
-			{ { "mcl_core:emerald", 2, 2, "mcl_bows:arrow", 5, 5 }, { "mcl_potions:swiftness_arrow", 5, 5 } },
-			{ { "mcl_core:emerald", 2, 2, "mcl_bows:arrow", 5, 5 }, { "mcl_potions:slowness_arrow", 5, 5 } },
-			{ { "mcl_core:emerald", 2, 2, "mcl_bows:arrow", 5, 5 }, { "mcl_potions:leaping_arrow", 5, 5 } },
-			{ { "mcl_core:emerald", 2, 2, "mcl_bows:arrow", 5, 5 }, { "mcl_potions:poison_arrow", 5, 5 } },
-			{ { "mcl_core:emerald", 2, 2, "mcl_bows:arrow", 5, 5 }, { "mcl_potions:regeneration_arrow", 5, 5 } },
-			{ { "mcl_core:emerald", 2, 2, "mcl_bows:arrow", 5, 5 }, { "mcl_potions:invisibility_arrow", 5, 5 } },
-			{ { "mcl_core:emerald", 2, 2, "mcl_bows:arrow", 5, 5 }, { "mcl_potions:water_breathing_arrow", 5, 5 } },
-			{ { "mcl_core:emerald", 2, 2, "mcl_bows:arrow", 5, 5 }, { "mcl_potions:fire_resistance_arrow", 5, 5 } },
 			},
 		}
 	},
@@ -578,23 +567,14 @@ local professions = {
 			{ E1, { "mcl_core:lapis", 1, 1 } },
 			},
 
-			{
-			{ { "mcl_mobitems:rabbit_foot", 2, 2 }, E1 },
-			{ { "mcl_core:emerald", 4, 4 }, { "mcl_nether:glowstone", 1, 1 } },
-			},
+
 
 			{
 			--{ { "FIXME: scute", 4, 4 }, E1 },
 			{ { "mcl_potions:glass_bottle", 9, 9 }, E1 },
-			{ { "mcl_core:emerald", 5, 5 }, { "mcl_throwing:ender_pearl", 1, 1 } },
 			},
 
-			{
-			{ { "mcl_nether:nether_wart_item", 22, 22 }, E1 },
-			{ { "mcl_core:emerald", 3, 3 }, { "mcl_experience:bottle", 1, 1 } },
-			{ { "mcl_core:emerald", 15, 15 }, { "mcl_mobitems:aery_charge", 1, 1 } }, -- TODO reconsider
-			{ { "mcl_core:emerald", 15, 15 }, { "mcl_mobitems:earthen_ash", 1, 1 } }, -- TODO reconsider
-			},
+
 		},
 	},
 	mason =	{
@@ -623,7 +603,6 @@ local professions = {
 			},
 
 			{
-			{ { "mcl_nether:quartz", 12, 12 }, E1 },
 			{ E1, { "mcl_colorblocks:hardened_clay_white", 1, 1 } },
 			{ E1, { "mcl_colorblocks:hardened_clay_grey", 1, 1 } },
 			{ E1, { "mcl_colorblocks:hardened_clay_silver", 1, 1 } },
@@ -659,10 +638,7 @@ local professions = {
 			{ E1, { "mcl_colorblocks:glazed_terracotta_purple", 1, 1 } },
 			},
 
-			{
-			{ E1, { "mcl_nether:quartz_pillar", 1, 1 } },
-			{ E1, { "mcl_nether:quartz_block", 1, 1 } },
-			},
+
 		},
 	},
 	nitwit = {
@@ -672,6 +648,36 @@ local professions = {
 		trades = nil,
 	}
 }
+
+if vl_unittests and vl_unittests.enabled then
+	local function is_removed_trade_item(name)
+		return type(name) == "string" and (name:match("^mcl_nether:") ~= nil
+			or name:match("^mcl_end:") ~= nil or name:match("^mcl_blackstone:") ~= nil
+			or name:match("^mcl_crimson:") ~= nil or name:match("_netherite$") ~= nil
+			or name:match("_lingering$") ~= nil or name:match("_arrow$") ~= nil)
+	end
+	vl_unittests.test_final("villager trades reference registered, retained items", function()
+		local function check_item(name, profession, tier, index)
+			local context = profession .. " tier " .. tier .. " trade " .. index
+			assert(type(name) == "string" and name ~= "", context .. ": invalid item")
+			assert(not is_removed_trade_item(name), context .. ": removed item " .. name)
+			assert(core.registered_items[ItemStack(name):get_name()], context .. ": unregistered item " .. name)
+		end
+		for profession_name, profession in pairs(professions) do
+			for tier_index, tier in ipairs(profession.trades or {}) do
+				for trade_index, trade in ipairs(tier) do
+					check_item(trade[1][1], profession_name, tier_index, trade_index)
+					if trade[1][4] then
+						check_item(trade[1][4], profession_name, tier_index, trade_index)
+					end
+					check_item(trade[2][1], profession_name, tier_index, trade_index)
+				end
+			end
+		end
+	end)
+
+
+end
 
 local WORK = "work"
 local SLEEP = "sleep"
@@ -1046,7 +1052,7 @@ local function summon_golem(self)
 
 		local summon = mcl_mobs.spawn(n, "mobs_mc:iron_golem")
 		if summon then
-			minetest.sound_play("mcl_portals_open_end_portal", {pos=n, gain=0.5, max_hear_distance = 16}, true)
+			minetest.sound_play("mobs_mc_iron_golem_random", {pos=n, gain=0.5, max_hear_distance = 16}, true)
 			return summon
 		end
 	end
@@ -1502,6 +1508,9 @@ local function update_max_tradenum(self)
 		return
 	end
 	local trades = minetest.deserialize(self._trades)
+	if type(trades) ~= "table" then
+		return
+	end
 	for t=1, #trades do
 		local trade = trades[t]
 		if trade.tier > self._max_trade_tier then
@@ -1535,7 +1544,7 @@ local function init_trades(self, inv)
 			local offered_stack = ItemStack({name = offered_item, count = offered_count})
 			if mcl_enchanting.is_enchanted(offered_item) then
 				if mcl_enchanting.is_book(offered_item) then
-					offered_stack = mcl_enchanting.enchant_uniform_randomly(offered_stack, {"soul_speed", "swift_sneak"})
+					offered_stack = mcl_enchanting.enchant_uniform_randomly(offered_stack, {"swift_sneak"})
 				else
 					mcl_enchanting.enchant_randomly(offered_stack, math.random(5, 19), false, false, true)
 					mcl_enchanting.unload_enchantments(offered_stack)
@@ -2097,7 +2106,7 @@ mcl_mobs.register_mob("mobs_mc:villager", {
 	},
 	head_swivel = "head.control",
 	head_eye_height = 1.5,
-	head_bone_position = vector.new( 0, 6.3, 0 ), -- for minetest <= 5.8
+	head_bone_position = vector.new( 0, 6.3, 0 ),
 	curiosity = 10,
 	runaway = true,
 	visual = "mesh",

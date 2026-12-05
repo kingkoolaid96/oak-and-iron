@@ -16,7 +16,98 @@ local alt_max = 200
 local checks = 128 * 128
 -- Starting point for biome checks. This also sets the y co-ordinate for all
 -- points checked, so the suitable biomes must be active at this y.
-local start_pos = minetest.setting_get_pos("static_spawnpoint") or {x = 0, y = 8, z = 0}
+local start_pos = core.settings:get_pos("static_spawnpoint") or {x = 0, y = 8, z = 0}
+
+if vl_unittests and vl_unittests.enabled then
+	vl_unittests.test("invalid spawn points use a safe fallback", function()
+		local old_dimension_spawn = {x = 0, y = mcl_vars.mg_overworld_min - 128, z = 0}
+		local shallow_void_spawn = {x = 0, y = mcl_vars.mg_overworld_min - 1, z = 0}
+		local overworld_spawn = {x = 0, y = mcl_vars.mg_overworld_min + 8, z = 0}
+		local safe = mcl_spawn.get_safe_void_spawn_pos(shallow_void_spawn, overworld_spawn)
+		vl_unittests.assert_equal(safe.x, overworld_spawn.x)
+		vl_unittests.assert_equal(safe.y, overworld_spawn.y)
+		vl_unittests.assert_equal(safe.z, overworld_spawn.z)
+
+		local original = mcl_spawn.find_safe_surface_spawn
+		mcl_spawn.find_safe_surface_spawn = function() return overworld_spawn end
+		local ok, fallback = pcall(mcl_spawn.get_safe_void_spawn_pos, old_dimension_spawn, old_dimension_spawn)
+		mcl_spawn.find_safe_surface_spawn = original
+		vl_unittests.assert_equal(ok, true)
+		vl_unittests.assert_equal(fallback, overworld_spawn)
+	end)
+	vl_unittests.test("void world spawn falls back through the respawn path", function()
+		local void_world_spawn = {x = 0, y = mcl_vars.mg_overworld_min - 128, z = 0}
+		local values = {}
+		local meta = {
+			get_string = function(_, key) return values[key] or "" end,
+			set_string = function(_, key, value) values[key] = value end,
+		}
+		local actual_spawn
+		local player = {
+			is_player = function() return true end,
+			get_meta = function() return meta end,
+			get_player_name = function() return "migration-test" end,
+			set_pos = function(_, pos) actual_spawn = pos end,
+		}
+		local original_world_spawn = mcl_spawn.get_world_spawn_pos
+		local original_find = mcl_spawn.find_safe_surface_spawn
+		local safe = {x = 16, y = mcl_vars.mg_overworld_min + 20, z = 16}
+		mcl_spawn.get_world_spawn_pos = function() return void_world_spawn end
+		mcl_spawn.find_safe_surface_spawn = function() return safe end
+		local ok = pcall(mcl_spawn.spawn, player)
+		mcl_spawn.find_safe_surface_spawn = original_find
+		mcl_spawn.get_world_spawn_pos = original_world_spawn
+		vl_unittests.assert_equal(ok, true)
+		vl_unittests.assert_equal(actual_spawn.x, safe.x)
+		vl_unittests.assert_equal(actual_spawn.y, safe.y)
+		vl_unittests.assert_equal(actual_spawn.z, safe.z)
+	end)
+	vl_unittests.test("surface fallback never returns invented coordinates", function()
+		local old = {x = 0, y = mcl_vars.mg_overworld_min - 128, z = 0}
+		local original = mcl_spawn.find_safe_surface_spawn
+		mcl_spawn.find_safe_surface_spawn = function() return nil end
+		local ok, fallback = pcall(mcl_spawn.get_safe_void_spawn_pos, old, old)
+		mcl_spawn.find_safe_surface_spawn = original
+		vl_unittests.assert_equal(ok, true)
+		vl_unittests.assert_equal(fallback, nil)
+	end)
+	vl_unittests.test("surface spawn requires loaded terrain, solid ground and clear dry headroom", function()
+		local pos = {x = 0, y = mcl_vars.mg_overworld_min + 20, z = 0}
+		local old_get_node, old_get_node_or_nil = core.get_node, core.get_node_or_nil
+		local old_protected = core.is_protected
+		local nodes, protected = {}, false
+		local function get_node(p)
+			local name = nodes[p.y - pos.y]
+			return name and {name = name} or nil
+		end
+		core.get_node = get_node
+		core.get_node_or_nil = get_node
+		core.is_protected = function() return protected end
+		local ok, err = pcall(function()
+			nodes = {[-1] = "mcl_core:stone", [0] = "air", [1] = "air"}
+			vl_unittests.assert_equal(mcl_spawn.is_safe_surface_spawn(pos, "test"), true)
+			nodes[1] = "mcl_core:stone"
+			vl_unittests.assert_equal(mcl_spawn.is_safe_surface_spawn(pos, "test"), false)
+			nodes[1] = "air"
+			nodes[0] = "mcl_core:water_source"
+			vl_unittests.assert_equal(mcl_spawn.is_safe_surface_spawn(pos, "test"), false)
+			nodes[0] = "mcl_core:lava_source"
+			vl_unittests.assert_equal(mcl_spawn.is_safe_surface_spawn(pos, "test"), false)
+			nodes[0] = "air"
+			nodes[-1] = "air"
+			vl_unittests.assert_equal(mcl_spawn.is_safe_surface_spawn(pos, "test"), false)
+			nodes[-1] = "mcl_core:stone"
+			protected = true
+			vl_unittests.assert_equal(mcl_spawn.is_safe_surface_spawn(pos, "test"), false)
+			protected = false
+			nodes[1] = nil
+			vl_unittests.assert_equal(mcl_spawn.is_safe_surface_spawn(pos, "test"), false)
+		end)
+		core.get_node, core.get_node_or_nil = old_get_node, old_get_node_or_nil
+		core.is_protected = old_protected
+		if not ok then error(err) end
+	end)
+end
 
 -- Bed spawning offsets
 local node_search_list =
@@ -71,8 +162,8 @@ local function good_for_respawn(pos, player)
 		or minetest.is_protected(pos0, player or "")
 		or minetest.is_protected(pos1, player or "")
 		or minetest.is_protected(pos2, player or "")
-		or (not player and minetest.get_node_light(pos1, 0.5) < 8)
-		or (not player and minetest.get_node_light(pos2, 0.5) < 8)
+		or (not player and (minetest.get_node_light(pos1, 0.5) or 0) < 8)
+		or (not player and (minetest.get_node_light(pos2, 0.5) or 0) < 8)
 		or nn0 == "ignore"
 		or nn1 == "ignore"
 		or nn2 == "ignore"
@@ -83,9 +174,13 @@ local function good_for_respawn(pos, player)
 	local def0 = minetest.registered_nodes[nn0]
 	local def1 = minetest.registered_nodes[nn1]
 	local def2 = minetest.registered_nodes[nn2]
-	return def0.walkable and (not def1.walkable) and (not def2.walkable) and
-		(def1.damage_per_second == nil or def2.damage_per_second <= 0) and
-		(def1.damage_per_second == nil or def2.damage_per_second <= 0)
+	if not (def0 and def1 and def2) then return false end
+	local function harmless(def)
+		return (def.damage_per_second or 0) <= 0
+			and (not def.liquidtype or def.liquidtype == "none")
+	end
+	return def0.walkable and not def1.walkable and not def2.walkable
+		and harmless(def0) and harmless(def1) and harmless(def2)
 end
 
 
@@ -93,7 +188,7 @@ function mcl_spawn.get_world_spawn_pos()
 	local pos
 
 	-- Static spawn position
-	pos = core.setting_get_pos("static_spawnpoint")
+	pos = core.settings:get_pos("static_spawnpoint")
 	if pos then return pos end
 
 	-- World spawn position
@@ -135,7 +230,7 @@ end
 -- Returns a spawn position of player.
 -- If player is nil or not a player, nil is returned.
 -- The second return value is true if returned spawn point is set from a bed
--- or a respawn anchor, false otherwise.
+-- false otherwise.
 function mcl_spawn.get_player_spawnpoint(player)
 	local pos, on_bed = nil, false
 	if player and player:is_player() then
@@ -143,10 +238,7 @@ function mcl_spawn.get_player_spawnpoint(player)
 		if params[1] and params[2] then
 			pos = core.string_to_pos(params[1])
 			on_bed = params[2] == "true"
-		elseif player:get_meta():get_string("mcl_beds:spawn") ~= "" then
-			-- For compatibility with old worlds
-			pos = core.string_to_pos(player:get_meta():get_string("mcl_beds:spawn"))
-			on_bed = true
+
 		end
 	end
 	return pos, on_bed
@@ -168,7 +260,7 @@ end
 
 -- Sets the player's spawn position to pos.
 -- Set pos to nil to clear the spawn position.
--- Set on_bed to true if the spawn position is set from a bed or a respawn anchor,
+-- Set on_bed to true if the spawn position is set from a bed,
 -- otherwise set to false.
 -- If message is set to true, informs the player with a chat message when the spawn
 -- position changed, otherwise set to false.
@@ -179,7 +271,6 @@ function mcl_spawn.set_player_spawn_pos(player, pos, on_bed, message)
 	local reset_old_bed = old_on_bed
 	if pos == nil then
 		meta:set_string("mcl_spawn:spawnpoint", "")
-		meta:set_string("mcl_beds:spawn", "") -- For compatibility
 
 		if oldpos then
 			spawn_changed = true
@@ -189,7 +280,6 @@ function mcl_spawn.set_player_spawn_pos(player, pos, on_bed, message)
 		end
 	elseif not mcl_worlds.is_in_void(pos) then
 		meta:set_string("mcl_spawn:spawnpoint", core.pos_to_string(pos) .. ";" .. tostring(on_bed))
-		meta:set_string("mcl_beds:spawn", "") -- For compatibility
 
 		if on_bed then
 			-- Set player ownership on bed
@@ -252,14 +342,68 @@ function mcl_spawn.set_player_spawn_pos(player, pos, on_bed, message)
 	return spawn_changed
 end
 
--- DEPRECATED: Sets the player's spawn position to pos.
--- Set pos to nil to clear the spawn position.
--- If message is set to true, informs the player with a chat message when the
--- spawn position changed, otherwise set to false.
--- The spawn position set using this function will always be marked as on bed
--- for compatibility.
-function mcl_spawn.set_spawn_pos(player, pos, message)
-	return mcl_spawn.set_player_spawn_pos(player, pos, true, message)
+
+-- Find a real Overworld surface, not an arbitrary coordinate. Only use
+-- terrain that has been loaded and checked for headroom, liquids and damage.
+function mcl_spawn.is_safe_surface_spawn(pos, player_name)
+	if not pos or mcl_worlds.is_in_void(pos) then return false end
+	pos = vector.round(pos)
+	-- Avoid synchronous disk loads for every candidate in the surface search.
+	-- An unloaded candidate is not safe until the recovery code emerges it.
+	for dy = -1, 1 do
+		local node = core.get_node_or_nil(vector.offset(pos, 0, dy, 0))
+		if not node or node.name == "ignore" then return false end
+	end
+	return good_for_respawn(pos, player_name or "")
+end
+
+function mcl_spawn.get_surface_spawn_candidates()
+	local candidates = {}
+	for _, radius in ipairs({0, 16, 32, 64, 128, 256}) do
+		for _, x in ipairs(radius == 0 and {0} or {-radius, 0, radius}) do
+			for _, z in ipairs(radius == 0 and {0} or {-radius, 0, radius}) do
+				if radius == 0 or math.abs(x) == radius or math.abs(z) == radius then
+					local y = core.get_spawn_level(x, z)
+					if y and y >= mcl_vars.mg_overworld_min then
+						candidates[#candidates + 1] = {x = x, y = y, z = z}
+					end
+				end
+			end
+		end
+	end
+	return candidates
+end
+
+function mcl_spawn.find_safe_surface_spawn(candidates, player_name)
+	for _, candidate in ipairs(candidates or mcl_spawn.get_surface_spawn_candidates()) do
+		for dy = -3, 3 do
+			local pos = vector.offset(candidate, 0, dy, 0)
+			if mcl_spawn.is_safe_surface_spawn(pos, player_name) then
+				return pos
+			end
+		end
+	end
+	return nil
+end
+
+-- Reject invalid player/world spawn coordinates below the playable world.
+function mcl_spawn.get_safe_void_spawn_pos(player_spawn, world_spawn)
+	local function is_void(pos)
+		if not pos then
+			return false
+		end
+		local in_void = mcl_worlds.is_in_void(pos)
+		return in_void
+	end
+
+	local spawn = player_spawn
+	if not spawn or is_void(spawn) then
+		spawn = world_spawn
+	end
+	if not spawn or is_void(spawn) then
+		spawn = mcl_spawn.find_safe_surface_spawn()
+	end
+	return spawn
 end
 
 -- Returns a spawn position of player (for spawning).
@@ -267,29 +411,22 @@ end
 -- false otherwise.
 function mcl_spawn.get_player_spawn_pos(player)
 	local pos, on_bed = mcl_spawn.get_player_spawnpoint(player)
+	local world_spawn = mcl_spawn.get_safe_void_spawn_pos(nil, mcl_spawn.get_world_spawn_pos())
+	if pos and mcl_worlds.is_in_void(pos) then
+		-- Invalid spawn coordinates cannot remain active.
+		mcl_spawn.set_player_spawn_pos(player, nil, false, false)
+		return world_spawn, false
+	end
 	if pos and on_bed then
 		-- Check if bed is still there
 		local node_bed = get_far_node(pos)
 		local bgroup = core.get_item_group(node_bed.name, "bed")
 		if bgroup ~= 1 and bgroup ~= 2 then
 			-- Bed is destroyed:
-			local checknode = core.get_node(pos)
-			if (string.match(checknode.name, "mcl_beds:respawn_anchor_charged_")) then
-				local charge_level = tonumber(string.sub(checknode.name, -1))
-				if not charge_level and return_spawn then
-					core.log("warning","could not get level of players respawn anchor, sending him back to spawn!")
-					mcl_spawn.set_player_spawn_pos(player, nil, false, false)
-					core.chat_send_player(player:get_player_name(), S("Couldn't get level of your respawn anchor!"))
-					return mcl_spawn.get_world_spawn_pos(), false
-				elseif charge_level ~= 1 then
-					core.set_node(pos, {name="mcl_beds:respawn_anchor_charged_".. charge_level-1})
-				else
-					core.set_node(pos, {name="mcl_beds:respawn_anchor"})
-				end
-			elseif return_spawn then
+			if return_spawn then
 				mcl_spawn.set_player_spawn_pos(player, nil, false, false)
-				core.chat_send_player(player:get_player_name(), S("Your spawn bed was missing or blocked, and you had no charged respawn anchor!"))
-				return mcl_spawn.get_world_spawn_pos(), false
+				core.chat_send_player(player:get_player_name(), S("Your spawn bed was missing or blocked!"))
+				return world_spawn, false
 			end
 		end
 
@@ -316,11 +453,16 @@ function mcl_spawn.get_player_spawn_pos(player)
 		-- The spawn point is set via command, ignore obstructions
 		return pos, true
 	end
-	return mcl_spawn.get_world_spawn_pos(), false
+	return world_spawn, false
 end
 
 function mcl_spawn.spawn(player)
 	local pos, is_psp = mcl_spawn.get_player_spawn_pos(player)
+	if not pos then
+		-- Let the engine handle its normal spawn search; never set a nil or
+		-- fabricated position.
+		return false
+	end
 	local custom_spawn = true
 	if (not is_psp) and pos == start_pos then
 		-- We here if we have neither player's nor world's spawn point
@@ -340,7 +482,7 @@ core.register_privilege("setspawn", {
 })
 
 core.register_chatcommand("spawnpoint", {
-	description = S("Sets the spawn point for a player, works in all dimensions."),
+	description = S("Sets the spawn point for a player."),
 	params = S("[<player>] [<x> <y> <z>]"),
 	privs = {setspawn = true},
 	func = function(name, param)
@@ -389,14 +531,6 @@ core.register_chatcommand("spawnpoint", {
 
 		if mcl_worlds.is_in_void(pos) then
 			return false, S("Invalid respawn position")
-		end
-
-		-- Warn command executor if the respawn point is set in the end
-		if mcl_worlds.pos_to_dimension(pos) == "end" then
-			local oldpos = mcl_spawn.get_player_spawnpoint(target)
-			if not (oldpos and mcl_worlds.pos_to_dimension(oldpos) == "end") then
-				core.chat_send_player(name, S("Warning: The respawn point of @1 is set in the end. Use /clearspawn command to get out if the player is stuck.", target_name))
-			end
 		end
 
 		mcl_spawn.set_player_spawn_pos(target, pos, false, true)
