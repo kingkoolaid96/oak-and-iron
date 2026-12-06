@@ -1084,32 +1084,51 @@ mcl_potions.register_effect({
 })
 
 -- implementation of haste and fatigue effects
-function mcl_potions.update_haste_and_fatigue(player)
-	if mcl_gamemode.get_gamemode(player) == "creative" then return end
+function mcl_potions.update_haste_and_fatigue(player, wield_only)
+	if not player or not player:is_player() or mcl_gamemode.get_gamemode(player) == "creative" then return end
 	local item = player:get_wielded_item()
 	local meta = item:get_meta()
 	local item_haste = meta:get_float("mcl_potions:haste")
 	local item_fatig = 1 - meta:get_float("mcl_potions:fatigue")
 	local h_fac = mcl_potions.get_total_haste(player)
 	local f_fac = mcl_potions.get_total_fatigue(player)
-	if item_haste ~= h_fac or item_fatig ~= f_fac then
+	local skill_level = oak_mining.speed_level(player, item)
+	if item_haste ~= h_fac or item_fatig ~= f_fac
+		or oak_mining.cached_speed_level(item) ~= skill_level then
 		if h_fac ~= 0 then meta:set_float("mcl_potions:haste", h_fac)
 		else meta:set_string("mcl_potions:haste", "") end
 		if f_fac ~= 1 then meta:set_float("mcl_potions:fatigue", 1 - f_fac)
 		else meta:set_string("mcl_potions:fatigue", "") end
 		meta:set_tool_capabilities()
-		meta:set_string("groupcaps_hash","")
+		meta:set_string("groupcaps_hash", "")
 		mcl_enchanting.load_enchantments(item)
-		if h_fac == 0 and f_fac == 1 then
-			player:set_wielded_item(item)
-			return
+		if h_fac ~= 0 or f_fac ~= 1 or skill_level > 1 then
+			local toolcaps = item:get_tool_capabilities()
+			if h_fac ~= 0 or f_fac ~= 1 then
+				toolcaps = mcl_potions.apply_haste_fatigue(toolcaps, h_fac, f_fac)
+			end
+			meta:set_tool_capabilities(oak_mining.apply_speed(toolcaps, skill_level))
 		end
-		local toolcaps = item:get_tool_capabilities()
-		meta:set_tool_capabilities(mcl_potions.apply_haste_fatigue(toolcaps, h_fac, f_fac))
+		oak_mining.set_cached_speed_level(item, skill_level)
 		player:set_wielded_item(item)
 	end
-	haste_fatigue_hand_update(player, h_fac, f_fac)
+	if not wield_only then haste_fatigue_hand_update(player, h_fac, f_fac) end
 end
+
+-- Refresh a newly selected pick and immediately after skill progression,
+-- without continuously rewriting unchanged inventory stacks.
+local mining_refresh_elapsed = 0
+minetest.register_globalstep(function(dtime)
+	mining_refresh_elapsed = mining_refresh_elapsed + dtime
+	if mining_refresh_elapsed < 0.1 then return end
+	mining_refresh_elapsed = 0
+	for _, player in ipairs(minetest.get_connected_players()) do
+		local stack = player:get_wielded_item()
+		if oak_mining.cached_speed_level(stack) ~= oak_mining.speed_level(player, stack) then
+			mcl_potions.update_haste_and_fatigue(player, true)
+		end
+	end
+end)
 minetest.register_on_punchnode(function(pos, node, puncher, pointed_thing)
 	mcl_potions.update_haste_and_fatigue(puncher)
 end)

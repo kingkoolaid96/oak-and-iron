@@ -19,6 +19,7 @@ function mcl_enchanting.unload_enchantments(itemstack)
 	if itemdef.tool_capabilities then
 		meta:set_tool_capabilities(nil)
 		meta:set_string("groupcaps_hash", "")
+		meta:set_string("oak_mining:speed_level", "")
 	end
 	if meta:get_string("name") == "" then
 		meta:set_string("description", "")
