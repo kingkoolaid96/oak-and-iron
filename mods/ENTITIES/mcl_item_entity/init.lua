@@ -387,7 +387,7 @@ end
 
 local doTileDrops = minetest.settings:get_bool("mcl_doTileDrops", true)
 
-function minetest.handle_node_drops(pos, drops, digger, mining_context)
+function minetest.handle_node_drops(pos, drops, digger)
 	-- NOTE: This function override allows digger to be nil.
 	-- This means there is no digger. This is a special case which allows this function to be called
 	-- by hand. Creative Mode is intentionally ignored in this case.
@@ -494,7 +494,6 @@ function minetest.handle_node_drops(pos, drops, digger, mining_context)
 			count = item:get_count()
 		end
 		local drop_item = ItemStack(item)
-		oak_mining.grade_drop(drop_item, mining_context, silk_touch_drop)
 		drop_item:set_count(1)
 		for i = 1, count do
 			local dpos = table.copy(pos)
@@ -576,7 +575,7 @@ function minetest.node_dig(pos, node, digger)
 	end
 
 	-- Handle drops
-	minetest.handle_node_drops(pos, drops, digger, mining_context)
+	minetest.handle_node_drops(pos, drops, digger)
 
 	if wielded and not node._vl_indirectly_mined then
 		local wdef = wielded:get_definition()
