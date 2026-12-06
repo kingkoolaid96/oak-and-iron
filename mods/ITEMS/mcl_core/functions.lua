@@ -49,6 +49,7 @@ minetest.register_abm({
 			-- Lava on top of water: Water turns into stone
 			if water[w].y < pos.y and water[w].x == pos.x and water[w].z == pos.z then
 				minetest.set_node(water[w], {name="mcl_core:stone"})
+				oak_mining.mark_non_natural(water[w])
 				minetest.sound_play("fire_extinguish_flame", {pos = water[w], gain = 0.25, max_hear_distance = 16}, true)
 			-- Flowing lava vs water on same level: Lava turns into cobblestone
 			elseif lavatype == "flowing" and water[w].y == pos.y and (water[w].x == pos.x or water[w].z == pos.z) then
@@ -59,6 +60,7 @@ minetest.register_abm({
 					((water[w].y > pos.y and water[w].x == pos.x and water[w].z == pos.z) or
 					(water[w].y == pos.y and (water[w].x == pos.x or water[w].z == pos.z))) then
 				minetest.set_node(pos, {name="mcl_core:obsidian"})
+				oak_mining.mark_non_natural(pos)
 				minetest.sound_play("fire_extinguish_flame", {pos = pos, gain = 0.25, max_hear_distance = 16}, true)
 			-- water above flowing lava: Lava turns into cobblestone
 			elseif lavatype == "flowing" and water[w].y > pos.y and water[w].x == pos.x and water[w].z == pos.z then

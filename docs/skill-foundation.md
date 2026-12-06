@@ -1,6 +1,6 @@
 # Oak & Iron skill foundation
 
-Status: foundation preview. Mining is registered, but no actual mining, crafting or combat action awards XP yet. Existing gameplay is unchanged. Open the read-only skill overview with /skills while online.
+Status: mining pilot. Eligible natural blocks now award mining XP. Crafting and combat skills are not integrated. Open the read-only skill overview with /skills while online.
 
 ## Rules (initial tuning, subject to playtesting)
 
@@ -24,4 +24,14 @@ After a validated action completes, call oak_skills.record_action(player, id, di
 
 The mod registers tests in vl_unittests, which the existing headless CI runs. Tests cover thresholds, progress, isolation, mocked metadata persistence, caps, challenge, invalid inputs and registry integrity. A real player reconnect and server restart test remains necessary.
 
-Next: integrate mining as a vertical slice. Define eligible natural nodes and server-derived difficulty, decide how tool tier and skill affect effectiveness, prevent artificial resource grinding, verify actual node removal, and test both successful and rejected actions. Item quality and the rest of the skills follow after this pilot is validated.
+## Mining pilot
+
+Normal hold-to-dig controls, tool-tier requirements, base drops, Fortune, Silk Touch and tool wear remain in place. Skill changes only pickaxe dig speed and the grade of extracted ore. No skill-based drop quantity, durability or harvest-tier change is introduced.
+
+- Speed multiplier: 1 + (level - 1) / 99, from 1x at level 1 to 2x at level 100. Applied to pickaxe dig groups only, after existing enchantment and potion calculations; other capabilities are preserved. The wielded tool's cached modifier is refreshed for its current holder on punch and a 0.1-second check; an excessive cached bonus blocks a dig until refreshed.
+- Quality: integer 1–100, equal to the mining level before the action. Extracted coal, raw copper/iron/gold, lapis, redstone, emerald and diamond get the oak_quality:value ItemStack metadata and a visible tooltip. Different qualities stack separately. Silk Touch ore blocks are not graded. No conversion or smelting quality propagation is implemented yet.
+- Difficulty: coal 5; stone/sandstone 10; granite/andesite/diorite 15; copper/tuff 20; deepslate 25; iron 35; lapis 40; redstone 50; gold 55; obsidian 65; emerald 75; diamond 85. Deepslate ore variants add 5. All values are provisional.
+- XP is awarded after node removal, only for supported natural blocks mined directly by a noncreative player using a pickaxe capable of harvesting the block. Player-placed eligible blocks and stone/obsidian created by the lava-cooling ABM are marked with node metadata and excluded from XP and grade. Indirect mining and non-player drops are excluded. This is a practical first-pass provenance check, not a complete mapgen origin database: blocks placed before the pilot or by other mods without placement callbacks cannot always be distinguished. Test fresh worlds.
+- Tool capability caching uses the existing item metadata mechanism. Multiplayer transfer, rapid switching, enchantments and potion interactions require live playtesting. Existing smelting and compression recipes may discard grades; metallurgy and quality-aware crafting will address that separately.
+
+Five additional Lua tests cover speed scope, actual harvest tiers, grade serialization and stack splitting, actual engine dig time/wear invariants, and cache removal. Real player reconnect/restart, protected digs, place/dig loops, normal/enchanted pickaxes, item transfer and actual quality drops must still be exercised in-game.

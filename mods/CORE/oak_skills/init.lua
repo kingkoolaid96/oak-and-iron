@@ -3,8 +3,10 @@ local path = core.get_modpath(core.get_current_modname())
 local new_registry = dofile(path .. "/engine.lua")
 oak_skills = new_registry()
 
--- First pilot skill; gameplay integration will follow separately.
+-- First integrated skill.
 oak_skills.register_skill("mining", { label = "Mining" })
+dofile(path .. "/mining.lua")
+dofile(path .. "/mining_tests.lua")
 
 local function show_skills(player)
 	local rows = {}

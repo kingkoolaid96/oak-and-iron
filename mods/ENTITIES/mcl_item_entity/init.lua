@@ -387,7 +387,7 @@ end
 
 local doTileDrops = minetest.settings:get_bool("mcl_doTileDrops", true)
 
-function minetest.handle_node_drops(pos, drops, digger)
+function minetest.handle_node_drops(pos, drops, digger, mining_context)
 	-- NOTE: This function override allows digger to be nil.
 	-- This means there is no digger. This is a special case which allows this function to be called
 	-- by hand. Creative Mode is intentionally ignored in this case.
@@ -494,6 +494,7 @@ function minetest.handle_node_drops(pos, drops, digger)
 			count = item:get_count()
 		end
 		local drop_item = ItemStack(item)
+		oak_mining.grade_drop(drop_item, mining_context, silk_touch_drop)
 		drop_item:set_count(1)
 		for i = 1, count do
 			local dpos = table.copy(pos)
@@ -550,10 +551,14 @@ function minetest.node_dig(pos, node, digger)
 		return false
 	end
 
+	local wielded = digger and digger:get_wielded_item()
+	-- A transferred pickaxe cannot use another player's cached speed. The
+	-- wield/punch refresh will rebuild its capabilities for the new wielder.
+	if oak_mining.has_excess_speed(digger, wielded) then return false end
+	local mining_context = oak_mining.begin_action(pos, node, digger, wielded)
+
 	log('action', diggername .. " digs "
 		.. node.name .. " at " .. minetest.pos_to_string(pos))
-
-	local wielded = digger and digger:get_wielded_item()
 	local drops = minetest.get_node_drops(node, wielded and wielded:get_name())
 
 	-- Check to see if metadata should be preserved.
@@ -571,7 +576,7 @@ function minetest.node_dig(pos, node, digger)
 	end
 
 	-- Handle drops
-	minetest.handle_node_drops(pos, drops, digger)
+	minetest.handle_node_drops(pos, drops, digger, mining_context)
 
 	if wielded and not node._vl_indirectly_mined then
 		local wdef = wielded:get_definition()
@@ -602,6 +607,9 @@ function minetest.node_dig(pos, node, digger)
 
 	-- Remove node and update
 	minetest.remove_node(pos)
+	if mining_context and minetest.get_node(pos).name ~= node.name then
+		oak_mining.finish_action(mining_context, digger)
+	end
 
 	-- Play sound if it was done by a player
 	if diggername ~= "" and def and def.sounds and def.sounds.dug then
